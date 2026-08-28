@@ -1,0 +1,6 @@
+/* 自定义样式：加宽文章页正文（默认 max-w-prose 为 65ch） */
+#single_header,
+.article-content,
+footer.max-w-prose {
+  max-width: 80ch;
+}
