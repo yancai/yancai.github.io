@@ -1,6 +1,9 @@
-/* 自定义样式：加宽文章页正文（默认 max-w-prose 为 65ch） */
-#single_header,
-.article-content,
-footer.max-w-prose {
-  max-width: 80ch;
+/* 自定义样式：大屏下加宽文章页正文（默认 max-w-prose 为 65ch） */
+/* 仅 lg(≥1024px) 生效；低于此宽度（手机/平板）保持主题默认，不影响移动端阅读 */
+@media (min-width: 1024px) {
+  #single_header,
+  .article-content,
+  footer.max-w-prose {
+    max-width: 80ch;
+  }
 }
