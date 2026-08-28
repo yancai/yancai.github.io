@@ -1,5 +1,6 @@
 ---
 title: go开发环境配置
+summary: 介绍 Go 开发环境的配置方法。
 date: '2018-09-05T15:30:57+08:00'
 tags:
 - go
@@ -8,7 +9,6 @@ tags:
 # 简介
 本文介绍[Go](https://golang.org/)开发环境的配置方法
 
-<!--more-->
 
 # SDK 安装
 

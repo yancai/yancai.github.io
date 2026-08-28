@@ -1,5 +1,6 @@
 ---
 title: 发布你的个人docker镜像
+summary: 介绍使用 Docker Hub 和阿里云容器镜像服务发布个人 docker 镜像的方法。
 date: '2018-08-24T16:31:43+08:00'
 tags:
 - docker
@@ -12,8 +13,6 @@ tags:
  - 你是否想过拥有一个自己的镜像仓库呢？
 
 本文将介绍如何使用[Docker Hub](https://hub.docker.com/)和[阿里云](https://www.aliyun.com/)的容器镜像服务来创建自己的docker镜像仓库
-
-<!--more-->
 
 # Dockerfile
 
@@ -71,7 +70,6 @@ MAINTAINER yancai yancai915@gamil.com
     ```
     ![docker-hub-09](docker-hub-09.png)  
     ![docker-hub-10](docker-hub-10.png)
-
 
 Docker Hub提供的镜像构建服务挺好用的，唯一就是构建好之后下载镜像时候，由于网络原因可能会十分慢。可以借用国内的一些类似Docker Hub的镜像服务来进行镜像构建和下载。  
 以下将介绍如何在[阿里云容器Hub](https://dev.aliyun.com)上进行Docker镜像构建和下载。

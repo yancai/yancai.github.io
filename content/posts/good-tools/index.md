@@ -1,5 +1,6 @@
 ---
 title: 好工具集合
+summary: 整理作者日常使用的一些实用好工具，持续补充中。
 date: '2018-07-27T10:38:42+08:00'
 tags:
 - tools
@@ -13,8 +14,6 @@ tags:
 </blockquote>
 
 好的工具对于日常工作效率提升是很有帮助的，以下为我自己总结的一些很有用的好工具，更多的工具将逐步补充完善。
-
-<!--more-->
 
 # 工具列表目录
 
@@ -67,7 +66,6 @@ tags:
 **使用场景**：  
 电脑卡卡卡、慢慢慢
 
-
 ### Windows原生快速启动  
 **适用系统**：  
 `Windows`
@@ -82,7 +80,6 @@ Windows上基本都可以，Win10上体验更好。如此一来就不再安装[L
 
 **使用场景**：  
 我的那啥应用在哪？
-
 
 ### Everything
 **主页**：  
@@ -99,7 +96,6 @@ Windows文件查找利器
 **使用场景**：  
 我的那个啥文件在哪？
 
-
 ### Ditto
 **主页**：  
 [https://ditto-cp.sourceforge.io/](https://ditto-cp.sourceforge.io/)  
@@ -115,7 +111,6 @@ Clipboard Manager
 **使用场景**：
 复制过的再复制，啊呀，又要复制下刚才的东西
 
-
 ### Snipaste
 **主页**：  
 [https://www.snipaste.com/](https://www.snipaste.com/)
@@ -130,7 +125,6 @@ Snip & Paste
 
 **使用场景**：  
 截图，贴图功能很好用
-
 
 ### Listary
 
@@ -251,7 +245,6 @@ Code editing. Redefined.
 **使用场景**：  
 开发利器，一个~~轻量级~~（现在不轻了）开发好工具
 
-
 ### Typora
 
 **主页**：  
@@ -267,7 +260,6 @@ Typora — a markdown editor, markdown reader.
 
 **使用场景**：  
 两个栏写markdown太复杂了，编辑直接看
-
 
 ## 设计
 
@@ -286,7 +278,6 @@ UML Design Tools and UML CASE tools for software development
 **使用场景**：  
 是时候找个强大专业的工具来设计下我的工程了
 
-
 ### Visio
 **主页**：  
 [https://products.office.com/en-US/visio](https://products.office.com/en-US/visio)
@@ -301,7 +292,6 @@ Office绘制UML小帮手
 
 **使用场景**：  
 画个漂亮的流程图
-
 
 ## 远程工具
 
@@ -321,7 +311,6 @@ Mac, Linux上自带，Windows10之后也提供了可选安装的OpenSSH客户端
 **使用场景**：  
 快！我要连上那个服务器！
 
-
 ### MobaXterm
 **主页**：  
 [https://mobaxterm.mobatek.net/](https://mobaxterm.mobatek.net/)
@@ -336,7 +325,6 @@ Windows上简单、免费、好用、功能强大的远程工具，除了SSH还�
 
 **使用场景**：  
 换个赏心悦目的远程工具吧
-
 
 ### PuTTY
 **主页**：  
@@ -354,7 +342,6 @@ Windows10上安装了系统自带的SSH客户端后，我觉得PuTTY作用已经
 
 **使用场景**：  
 我不嫌丑，就想来个轻便而不简陋的SSH客户端
-
 
 ### Xshell
 **主页**：  
@@ -389,7 +376,6 @@ native MongoDB management tool (Admin UI)
 **使用场景**：  
 来个轻便好用的MongoDB开发者工具
 
-
 ### MongoDB Compass
 **主页**：  
 [https://www.mongodb.com/products/compass](https://www.mongodb.com/products/compass)
@@ -404,7 +390,6 @@ The easiest way to explore and manipulate your MongoDB data
 
 **使用场景**：  
 官方工具闪亮登场
-
 
 ### DBeaver
 **主页**：  

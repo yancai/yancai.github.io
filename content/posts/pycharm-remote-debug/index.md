@@ -1,5 +1,6 @@
 ---
 title: PyCharm远程调试Python代码
+summary: 介绍如何使用 PyCharm 远程调试 Python 代码。
 date: '2018-06-18T10:37:56+08:00'
 tags:
 - Python
@@ -10,8 +11,6 @@ tags:
 # 简介
 
 本文将介绍如何使用[PyCharm](https://www.jetbrains.com/pycharm/)进行远程调试Python代码。
-
-<!--more-->
 
 # 准备
 
@@ -28,12 +27,10 @@ tags:
 
     import socket
 
-
     def hello_world(name="world!"):
         print("hello " + name)
         hostname = socket.gethostname()
         print(hostname)
-
 
     if __name__ == "__main__":
         hello_world()
@@ -73,7 +70,6 @@ tags:
  5. 开始调试或运行  
     在保证远程Python解释器环境安装了工程所需的依赖包后，开始调试或者运行即可
 
-
 # 方法二：使用pycharm-debug包调试
 
  1. 准备代码  
@@ -84,12 +80,10 @@ tags:
 
     import socket
 
-
     def hello_world(name="world!"):
         print("hello " + name)
         hostname = socket.gethostname()
         print(socket.gethostname())
-
 
     if __name__ == "__main__":
         hello_world()
@@ -128,13 +122,11 @@ tags:
 
     import pydevd
 
-
     def hello_world(name="world!"):
         print("hello " + name)
         pydevd.settrace('10.60.84.78', port=6666, stdoutToServer=True, stderrToServer=True)
         hostname = socket.gethostname()
         print(hostname)
-
 
     if __name__ == "__main__":
         hello_world()

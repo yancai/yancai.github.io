@@ -1,5 +1,6 @@
 ---
 title: 个人开发的博客介绍
+summary: 自我推荐一个自己开发的、基于 Flask 和 Python Markdown 的简易博客。
 date: '2018-04-08T00:00:00+08:00'
 tags:
 - blog
@@ -12,18 +13,14 @@ tags:
 自我推荐一个自己开发的简易博客。  
 [https://github.com/yancai/blog](https://github.com/yancai/blog)
 
-
 此博客是一个基于[Flask](http://flask.pocoo.org/)和[Python Markdown](https://pythonhosted.org/Markdown/)开发的简易博客。
 本博客支持基本的Markdown语法，并且支持table和Meta信息，具体参见[About.md](in/About.md)
-
-<!--more-->
 
 # 工程依赖包安装
 
 本工程主要依赖于Flask、Jinja2，具体参见requirement.txt
 
     pip install -r requirements.txt
-
 
 # 基本用法
 

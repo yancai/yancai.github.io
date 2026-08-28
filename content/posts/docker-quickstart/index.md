@@ -1,14 +1,12 @@
 ---
 title: docker快速上手指南
-description: 简介docker的基本使用方法
+summary: 简介 docker 的基本使用方法。
 date: '2018-04-09T22:43:13+08:00'
 tags:
 - docker
 ---
 
 本文将简单介绍docker的基本使用方法。本文以使用[nginx](https://nginx.org/)的[镜像](https://hub.docker.com/_/nginx/)为例说明如何快速上手使用docker。
-
-<!--more-->
 
 # docker 安装
 参见: [https://docs.docker.com/install/](https://docs.docker.com/install/)

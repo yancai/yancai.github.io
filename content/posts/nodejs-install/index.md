@@ -1,5 +1,6 @@
 ---
 title: Node.js安装配置
+summary: 介绍 Node.js 以及 npm、yarn 的安装与代理配置方法。
 date: '2018-04-22T22:59:43+08:00'
 tags:
 - Node.js
@@ -10,9 +11,6 @@ tags:
 # 简介
 
 本文简介Node.js的安装和npm, yarn的安装与代理配置方法。
-
-
-<!--more-->
 
 # 安装包准备
 
@@ -43,7 +41,6 @@ export PATH=$PATH:$NODE_HOME/bin
 v8.11.1
 ```
 
-
 # 配置cnpm
 
 使用淘宝的npm（[TAONPM](https://npm.taobao.org/)）镜像下载包时候很快
@@ -60,12 +57,10 @@ alias cnpm="npm --registry=https://registry.npm.taobao.org --cache=$HOME/.npm/.c
 这里说的yarn是facebook推出的Node.js包管理工具[yarn](https://yarnpkg.com/)，和Hadoop家族中的[Hadoop YARN](https://hadoop.apache.org/)是不一样的东西。  
 yarn的包安装速度比npm快不少。  
 
-
 使用cnpm安装yarn
 ```bash
 cnpm install yarn -g
 ```
-
 
 将yarn目录添加至环境变量  
 在`~/.zshrc`或`~/.bashrc`中添加如下内容

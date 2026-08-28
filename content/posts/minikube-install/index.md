@@ -1,5 +1,6 @@
 ---
 title: minikube 安装介绍
+summary: 介绍使用 minikube 单机部署 kubernetes 的方法。
 date: '2018-08-24T15:58:18+08:00'
 tags:
 - kubernetes
@@ -8,8 +9,6 @@ tags:
 
 # 简介
 本文将介绍使用[minikube](https://github.com/kubernetes/minikube)单机部署[kubernetes](https://kubernetes.io/)的方法。
-
-<!--more-->
 
 # 版本
 

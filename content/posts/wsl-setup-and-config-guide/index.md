@@ -1,6 +1,6 @@
 ---
 title: WSL安装及WSL Linux环境常用配置手册
-description: 介绍Windows上安装WSL及配置WSL虚拟机的基本方法
+summary: 介绍Windows上安装WSL及配置WSL虚拟机的基本方法
 date: '2026-07-22T20:08:00+08:00'
 tags:
 - WSL

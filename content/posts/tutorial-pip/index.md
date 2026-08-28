@@ -1,5 +1,6 @@
 ---
 title: tutorial-pip
+summary: 介绍 Python 包的概念、安装方法以及常用包管理工具 pip 的使用与配置。
 date: '2019-02-15T21:41:59+08:00'
 tags:
 - Python
@@ -13,8 +14,6 @@ tags:
 - Python包是什么？
 - 如何安装Python包？
 - 以及Python的常用包管理工具[pip](https://pip.pypa.io/en/stable/)(Package Installer for Python)的常用方法和配置方式。
-
-<!--more-->
 
 # Python包
 

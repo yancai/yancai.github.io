@@ -1,5 +1,6 @@
 ---
 title: jupyter快速部署
+summary: 介绍 jupyter 的快速部署方法。
 date: '2018-04-08T00:00:00+08:00'
 tags:
 - Python
@@ -9,9 +10,6 @@ tags:
 # 简介
 本文简介如何部署[jupyter](https://jupyter.org/)  
 jupyter类似web版的ipython，吊炸天，帅爆了，很适合写代码示例或者技术文档
-
-
-<!--more-->
 
 # 部署步骤
 

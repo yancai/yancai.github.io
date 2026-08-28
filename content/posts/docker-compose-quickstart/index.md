@@ -1,5 +1,6 @@
 ---
 title: 使用docker-compose编排容器快速上手指南
+summary: 介绍使用 docker-compose 编排多个 docker 服务的基本方法。
 date: '2018-04-23T22:47:47+08:00'
 tags:
 - docker
@@ -15,8 +16,6 @@ tags:
 一个好的办法就是用[docker-compose](https://docs.docker.com/compose/)来管理编排多个服务。
 
 本文将简单介绍使用docker-compose编排服务的基本使用方法。
-
-<!--more-->
 
 # docker-compose安装
 
@@ -102,7 +101,6 @@ networks:
  2. 创建了两个网络层面，分别为`front`和`backend`；
  3. `nginx`和`python`使用网络平面`front`，`python`和`mysql`使用网络平面`backend`，`nginx`无法访问`mysql`；
 
-
 ## 启动和验证
 
 进入`demo`目录，使用如下命令拉起容器：
@@ -127,7 +125,6 @@ ping nginx
 ping mysql
 ```
 容器`python`可以ping通容器`nginx`和容器`mysql`。 而`nginx`和`mysql`之间无法ping通。
-
 
 ## 停止和删除
 
@@ -183,7 +180,6 @@ Creating webapp02 ... done
 ```
 
 进入容器`webapp02`后，测试可以ping通容器`nginx`和容器`python`，而无法ping通容器`mysql`。如需访问容器`mysql`删掉上面的`#`取消注释，重新使用命令`sudo docker-compose up -d`拉起即可。
-
 
 ------
 

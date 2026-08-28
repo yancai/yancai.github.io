@@ -1,5 +1,6 @@
 ---
 title: 使用dockerfile构建docker镜像快速上手指南
+summary: 介绍使用 Dockerfile 构建自定义 docker 镜像的基本方法，以 ubuntu 镜像为例。
 date: '2018-04-10T22:24:53+08:00'
 tags:
 - docker
@@ -13,10 +14,7 @@ tags:
 本文将简单介绍使用dockerfile构建docker镜像的基本使用方法。
 本文以使用[ubuntu](http://www.ubuntu.com/)的[镜像](https://hub.docker.com/_/ubuntu/)为例说明如何根据已有的镜像为基础构建自己需要的镜像。
 
-
 本例中将演示以`Ubuntu 16.04`为基础，安装`ssh`, `jdk`, `vim`等软件。
-
-<!--more-->
 
 # 安装包准备
 

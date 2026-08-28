@@ -1,5 +1,6 @@
 ---
 title: Hadoop分布式部署
+summary: 介绍 Hadoop 各角色使用独立用户的分布式部署方式。
 date: '2018-05-07T17:02:36+08:00'
 tags:
 - Hadoop
@@ -14,8 +15,6 @@ tags:
  - [ ] yarn 部署
  - [ ] hive 部署
  - [ ] HBase 部署
-
-<!--more-->
 
 # 环境准备
 
@@ -33,13 +32,11 @@ node3 | datanode, JournalNode, zookeeper, httpfs
 
 # 安装步骤
 
-
 ## 配置zookeeper
 
 ```bash
 # 添加zookeeper用户
 useradd zookeeper
-
 
 # 解压并安装zookeeper包
 tar -xvf zookeeper-3.4.12.tar.gz
@@ -85,7 +82,6 @@ su zookeeper -c "/opt/zookeeper/bin/zkServer.sh start"
 # 停止
 su zookeeper -c "/opt/zookeeper/bin/zkServer.sh stop"
 ```
-
 
 ## SSH 配置
 
@@ -165,7 +161,6 @@ export JAVA_HOME=/usr/java/jdk1.8.0_171
 
 </configuration>
 ```
-
 
 执行`vim hdfs-site.xml`，其中`<configuration>`节点修改为如下内容
 
@@ -282,7 +277,6 @@ su hdfs -c "/opt/hadoop/sbin/hadoop-daemon.sh start journalnode"
 使用jps可以查到JournalNode进程  
 如果无法使用jps则需要先导入java环境变量，例如使用`source /etc/profile`
 
-
  3. 初始化namenode  
     ```
     # node1上执行
@@ -361,7 +355,6 @@ su hdfs -c "/opt/hadoop/sbin/hadoop-daemon.sh start journalnode"
 
 构建`centos7-base`镜像所使用的相关文件如下
 
-
 目录结构
 ```
 ├── Dockerfile
@@ -371,7 +364,6 @@ su hdfs -c "/opt/hadoop/sbin/hadoop-daemon.sh start journalnode"
 
 jdk下载地址：  
 [jdk-8u171-linux-x64.tar.gz](http://download.oracle.com/otn-pub/java/jdk/8u171-b11/512cd62ec5174c3487ac17c61aaa89e8/jdk-8u171-linux-x64.tar.gz)
-
 
 Dockerfile内容
 ```dockerfile
@@ -396,9 +388,7 @@ RUN echo "export JAVA_HOME=/usr/java/jdk1.8.0_171" >> /etc/profile \
     && ln -vs /usr/java/jdk1.8.0_171/bin/java /usr/bin/java
 ```
 
-
 在`Dockerfile`所在目录使用`sudo docker build --tag="centos7-base" .`构建镜像
-
 
 ## docker-compose.yml
 

@@ -1,5 +1,6 @@
 ---
 title: 使用rancher部署kubernetes介绍
+summary: 介绍在 VMware 虚拟环境中使用 Rancher 部署 Kubernetes。
 date: '2018-09-10T17:02:52+08:00'
 tags:
 - Rancher
@@ -8,9 +9,6 @@ tags:
 
 # 简介
 本文将介绍在VMware虚拟环境下使用[Rancher](https://rancher.com/)部署[Kubernetes](https://kubernetes.io/)
-
-
-<!--more-->
 
 # 依赖版本
 

@@ -1,5 +1,6 @@
 ---
 title: flume和kafka单节点部署和使用的方法
+summary: 介绍 flume 和 kafka 单节点部署与使用的方法。
 date: '2018-04-08T00:00:00+08:00'
 tags:
 - FlumeNG
@@ -10,13 +11,10 @@ tags:
 
 本文介绍了flume和kafka单节点部署和使用的方法
 
-
 # 安装包准备
 
  - kafka: `kafka_2.11-1.0.0.tgz`
  - flume: `apache-flume-1.8.0-bin.tar.gz`
-
-<!--more-->
 
 # kafka部署配置
 

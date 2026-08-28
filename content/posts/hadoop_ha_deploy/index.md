@@ -1,5 +1,6 @@
 ---
 title: 分布式 HA HDFS YARN SPARK HBASE部署
+summary: 介绍支持 HA 的 HDFS、YARN、HBase、Spark 分布式部署方式。
 date: '2018-04-08T00:00:00+08:00'
 tags:
 - Hadoop
@@ -12,7 +13,6 @@ tags:
 
 本文介绍了支持HA方式的HDFS + YARN + HBase + Spark的部署方式
 
-
 # 部署计划
 
 ## 机器环境
@@ -21,8 +21,6 @@ tags:
 
 默认在`/root`中执行操作  
 如果对网络端口设置不熟悉，请先关闭防火墙  
-
-<!--more-->
 
 ```sh
 # 停止firewall
