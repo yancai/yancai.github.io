@@ -16,3 +16,15 @@
     max-width: 80ch;
   }
 }
+
+/* 页面背景：浅色模式 淡蓝 → 淡绿 渐变（160deg，颜色很淡） */
+/* 主题 body 的底色是 background-color(.bg-neutral / .dark:bg-neutral-800)，
+   background-image 无竞争规则，渐变可正常覆盖；深色模式关掉渐变，保持主题默认深色底 */
+body {
+  /* background-color: #eff6ff; /* 兜底色，渐变覆盖不到时使用 */
+  background-image: linear-gradient(160deg, #eff6ff 0%, #f0fdf4 100%);
+  background-attachment: fixed; /* 背景相对视口固定，滚动时不跟随 */
+}
+.dark body {
+  background-image: none;
+}
