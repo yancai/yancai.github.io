@@ -1,0 +1,11 @@
+# 构建产物
+public/
+resources/
+
+# 系统缓存
+.DS_Store
+*.swp
+*.swo
+
+# 运行缓存
+.hugo_build.lock
