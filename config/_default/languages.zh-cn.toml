@@ -2,7 +2,7 @@ disabled = false
 locale = "zh-cn"
 label = "简体中文"
 weight = 1
-title = "YanCai's some notes"
+title = "我的个人笔记"
 description = "一点点记录"
 
 [params]
@@ -20,8 +20,8 @@ description = "一点点记录"
   # 头像:把图片放到 static/img/ 后取消下面一行注释,例如 static/img/avatar.jpg
   # image = "img/avatar.jpg"
   imageQuality = 96
-  headline = "写写代码，记录生活"
-  bio = "记录 Docker、Kubernetes、Python、Go、Hadoop 等技术的踩坑与实践"
+  headline = "写写文章，记录生活"
+  # bio = "记录 Docker、Kubernetes、Python、Go、Hadoop 等技术的踩坑与实践"
   links = [
     { email = "mailto:yancai915@gmail.com" },
     { github = "https://github.com/yancai" },
