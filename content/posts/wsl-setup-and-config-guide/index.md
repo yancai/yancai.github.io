@@ -23,7 +23,14 @@ tags:
 
 2. 打开`WSL Settings`软件，**网络**-**网络模式**设置为`Mirrored`，这样的话WSL中虚机和主机共享一个网络
 
-3. 其他常用命令
+3. 在wsl虚拟机中修改`/etc/wsl.conf`追加如下内容，禁止把Windows PATH追加进WSL环境变量，这样在wsl中就不会使用到Windows环境中的工具或命令了
+
+   ```
+   [interop]
+   appendWindowsPath = false
+   ```
+
+4. 其他常用命令
 
    ```powershell
    # 查看当前有哪些虚拟机及状态
