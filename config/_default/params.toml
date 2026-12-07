@@ -28,7 +28,7 @@ enableStructuredBreadcrumbs = true          # SEO 面包屑结构化数据
   showRecent = true
   showRecentItems = 10
   showMoreLink = true
-  showMoreLinkDest = "/posts/"
+  showMoreLinkDest = "/archives/"
   cardView = false
   cardViewScreenWidth = false
 

@@ -1,0 +1,99 @@
+{{ define "main" }}
+  {{- $pages := where .Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
+
+  <header>
+    {{ if .Params.showBreadcrumbs | default (.Site.Params.list.showBreadcrumbs | default false) }}
+      {{ partial "breadcrumbs.html" . }}
+    {{ end }}
+    <h1 class="mt-5 text-4xl font-extrabold text-neutral-900 dark:text-neutral">{{ .Title }}</h1>
+    <div class="mt-2 mb-2 text-base text-neutral-500 dark:text-neutral-400 print:hidden">
+      <div class="flex flex-row flex-wrap items-center">
+        <span>共 {{ len $pages }} 篇内容</span>
+        {{ range .Site.Params.mainSections }}
+          {{- $secName := . -}}
+          {{- $secCount := len (where $pages "Section" $secName) -}}
+          {{- with $.Site.GetPage $secName -}}
+            <span class="px-2 text-primary-500">&middot;</span>
+            <a class="hover:underline" href="{{ .RelPermalink }}">{{ .Title }} {{ $secCount }} 篇</a>
+          {{- end -}}
+        {{ end }}
+      </div>
+    </div>
+  </header>
+
+  {{ if .Content }}
+    <section class="mt-0 prose flex max-w-full flex-col dark:prose-invert lg:flex-row mb-8">
+      <div class="min-w-0 min-h-0 max-w-prose w-full">
+        {{ .Content }}
+      </div>
+    </section>
+  {{ end }}
+
+  {{ if gt (len $pages) 0 }}
+    <section class="archive-timeline" aria-label="全站时间线">
+      {{ range $pages.GroupByDate "2006" }}
+        <div class="archive-year-group">
+          <div class="archive-year">
+            <h2 class="archive-year-label">{{ .Key }}</h2>
+            <span class="archive-year-count">{{ len .Pages }} 篇</span>
+          </div>
+
+          {{ range .Pages.GroupByDate "01" }}
+            <div class="archive-month-group">
+              <div class="archive-month">
+                <h3 class="archive-month-label">{{ strings.TrimLeft "0" .Key }}月</h3>
+              </div>
+
+              <ul class="archive-list">
+                {{ range .Pages }}
+                  {{- $isWork := eq .Section "ai-works" -}}
+                  {{- $href := .RelPermalink -}}
+                  {{- $isExt := false -}}
+                  {{- with .Params.externalUrl -}}
+                    {{- $href = . -}}
+                    {{- $isExt = true -}}
+                  {{- end -}}
+                  <li class="archive-item{{ if $isWork }} archive-item--work{{ end }}">
+                    <div class="archive-card">
+                      <div class="archive-meta">
+                        <time class="archive-date" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+                          {{ .Date.Format "01-02" }}
+                        </time>
+                        {{- $secLabel := .FirstSection.Title | default .Section -}}
+                        <a
+                          class="archive-badge {{ if $isWork }}archive-badge--work{{ else }}archive-badge--post{{ end }}"
+                          href="{{ .FirstSection.RelPermalink }}">{{ $secLabel }}</a>
+                        {{ with .GetTerms "tags" }}
+                          <span class="archive-tags">
+                            {{ range . }}
+                              <a class="archive-tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+                            {{ end }}
+                          </span>
+                        {{ end }}
+                      </div>
+
+                      <a
+                        class="archive-title"
+                        href="{{ $href }}"
+                        {{ if $isExt }}target="_blank" rel="external"{{ end }}>
+                        <span>{{ .Title | emojify }}</span>
+                        {{- if $isExt -}}
+                          <span class="archive-ext-icon" aria-hidden="true">&#8599;</span>
+                        {{- end -}}
+                      </a>
+
+                      {{- $desc := .Params.summary | default .Params.description -}}
+                      {{- if $desc -}}
+                        <p class="archive-summary">{{ $desc }}</p>
+                      {{- end -}}
+                    </div>
+                  </li>
+                {{ end }}
+              </ul>
+            </div>
+          {{ end }}
+        </div>
+      {{ end }}
+    </section>
+  {{ end }}
+{{ end }}
