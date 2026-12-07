@@ -7,7 +7,7 @@ defaultAppearance = "light"    # light 或 dark
 autoSwitchAppearance = true    # 跟随系统切换明暗
 
 # 功能开关
-mainSections = ["posts"]                    # 主要内容区（首页 showRecent 的取文范围）
+mainSections = ["posts", "ai-works"]        # 主要内容区（首页 showRecent 的取文范围）
 enableA11y = true                           # 无障碍支持
 enableSearch = true                         # 站内搜索（依赖 outputs.home 的 JSON）
 enableCodeCopy = true                       # 代码块复制按钮（需 markup 中 noClasses = false）

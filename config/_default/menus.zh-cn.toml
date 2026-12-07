@@ -3,14 +3,19 @@
 # Acceptable parameters are name, pageRef, page, url, title, weight.
 
 [[main]]
-  name = "博客"
+  name = "个人博客"
   pageRef = "posts"
   weight = 10
 
 [[main]]
+  name = "AI作品集"
+  pageRef = "ai-works"
+  weight = 20
+
+[[main]]
   name = "标签"
   pageRef = "tags"
-  weight = 20
+  weight = 30
 
 # -- Footer Menu --
 # The footer menu is displayed at the bottom of the page, just before
