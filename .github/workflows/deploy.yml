@@ -34,11 +34,6 @@ jobs:
           hugo-version: 'latest'
           extended: true
 
-      - name: Update hugo modules
-        run: |
-          hugo mod get -u
-          hugo mod tidy
-
       - name: Build site
         env:
           HUGO_ENV: production
