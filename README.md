@@ -78,7 +78,7 @@ tags:
 
 ## 添加独立 HTML 页面（AI作品集）
 
-独立单页 HTML（如 AI 生成的 3D 交互、可视化模拟器等）通过 **`static/ai-works/` 原样托管 + `content/ai-works/` 元数据挂载** 的方式接入：构建后不会套用主题样式或被 `--minify` 改写，同时会自动出现在**首页最近文章**、**顶栏「AI作品集」**、**标签页**和**站内搜索**中。
+独立单页 HTML（如 AI 生成的 3D 交互、可视化模拟器等）通过 **`static/ai-works/` 原样托管 + `content/ai-works/` 元数据挂载** 的方式接入：构建后不会套用主题样式或被 `--minify` 改写，同时会自动出现在**首页最近文章**、**顶栏「AI作品集」**、**时间线（`/archives/`）**、**标签页**和**站内搜索**中。
 
 ### 文件对应关系
 
@@ -133,7 +133,7 @@ showWordCount: false
 .
 ├── .github/workflows/deploy.yml  # GitHub Actions 部署配置
 ├── archetypes/                   # 文章模板
-├── assets/css/custom.css         # 自定义样式覆盖
+├── assets/css/custom.css         # 自定义样式（正文宽度、背景渐变、时间线布局）
 ├── config/_default/              # Hugo + Blowfish 配置
 │   ├── hugo.toml                 # 站点基础配置（baseURL、taxonomies 等）
 │   ├── params.toml               # Blowfish 主题参数（mainSections 包含 posts 和 ai-works）
@@ -143,8 +143,11 @@ showWordCount: false
 │   └── menus.zh-cn.toml          # 导航菜单
 ├── content/
 │   ├── posts/                    # 个人博客文章 (Markdown + 图片)
-│   └── ai-works/                 # AI作品集元数据 (externalUrl 挂载与标签)
-├── layouts/                      # 自定义模板片段（如百度统计注入）
+│   ├── ai-works/                 # AI作品集元数据 (externalUrl 挂载与标签)
+│   └── archives/                 # 全站时间线归档页（/archives/，自动汇总 mainSections）
+├── layouts/
+│   ├── _default/archives.html    # 全站时间线模板（按年/月纵向串联，动态读取栏目名）
+│   └── partials/extend-head.html # 自定义模板片段（如百度统计注入）
 ├── static/ai-works/              # 独立托管的单体 HTML 作品
 ├── go.mod / go.sum               # Go module 依赖
 └── README.md
