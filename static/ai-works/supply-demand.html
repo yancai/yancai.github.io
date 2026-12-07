@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>供需均衡、弹性、税收与价格管制交互模拟器 [v1.0 · 2026-12-05]</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --c-d: #2563eb;
+      --c-s: #dc2626;
+      --c-cs: #0ea5e9;
+      --c-cs-fill: rgba(14, 165, 233, 0.20);
+      --c-ps: #10b981;
+      --c-ps-fill: rgba(16, 185, 129, 0.20);
+      --c-tax-b: #f59e0b;
+      --c-tax-b-fill: rgba(245, 158, 11, 0.28);
+      --c-tax-s: #ea580c;
+      --c-tax-s-fill: rgba(234, 88, 12, 0.24);
+      --c-dwl: #7c3aed;
+      --c-dwl-fill: rgba(124, 58, 237, 0.20);
+      --c-ctrl: #0f172a;
+      --c-shortage: #e11d48;
+      --c-surplus: #d97706;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 22px 32px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-secondary);
+      background: #e2e8f0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.free { background: #dcfce7; color: #166534; }
+    .badge.tax { background: #fef3c7; color: #92400e; }
+    .badge.shortage { background: #ffe4e6; color: #9f1239; }
+    .badge.surplus { background: #ffedd5; color: #9a3412; }
+    .badge.neutral { background: #e2e8f0; color: #334155; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn.active-lock {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(350px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-card.cs-card { border-color: #bae6fd; background: linear-gradient(180deg, #f0f9ff 0%, #fff 100%); }
+    .kpi-card.ps-card { border-color: #a7f3d0; background: linear-gradient(180deg, #ecfdf5 0%, #fff 100%); }
+    .kpi-card.tax-card { border-color: #fde68a; background: linear-gradient(180deg, #fffbeb 0%, #fff 100%); }
+    .kpi-card.dwl-card { border-color: #ddd6fe; background: linear-gradient(180deg, #f5f3ff 0%, #fff 100%); }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin-top: 3px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      min-height: 16px;
+    }
+
+    .delta-pos { color: #059669; font-weight: 700; }
+    .delta-neg { color: #e11d48; font-weight: 700; }
+    .delta-zero { color: #64748b; font-weight: 600; }
+
+    /* Chart Card */
+    .chart-card {
+      padding: 14px 16px 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drag-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 11px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    svg.econ-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .drag-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18;
+      cursor: grab;
+    }
+
+    .drag-hit.v-drag {
+      cursor: ns-resize;
+    }
+
+    .drag-hit:active {
+      cursor: grabbing;
+    }
+
+    .drag-hit:hover + .curve-vis,
+    .curve-vis.dragging {
+      filter: drop-shadow(0 0 6px rgba(15, 23, 42, 0.25));
+      stroke-width: 3.8;
+    }
+
+    .tooltip-box {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 9px 11px;
+      border-radius: 9px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+      font-variant-numeric: tabular-nums;
+      min-width: 196px;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+
+    .tooltip-box.visible {
+      opacity: 1;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tooltip-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* Welfare & Tax Incidence Breakdown Card */
+    .breakdown-card {
+      padding: 13px 16px 14px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bar-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bar-title small {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .stacked-bar {
+      height: 24px;
+      border-radius: 7px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .bar-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.15s ease;
+    }
+
+    .bar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar-legend i {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Right Panel */
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-section {
+      padding: 13px 15px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Segmented Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .mode-tab:hover {
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+    }
+
+    .mode-panel {
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .radio-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .radio-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .radio-pill.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+
+    .preset-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .preset-name {
+      font-size: 12px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .preset-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* Curve Controls */
+    .control-group {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fcfdff;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .group-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .elast-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-elast {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .qbtn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .qbtn:hover {
+      border-color: #94a3b8;
+      color: var(--text);
+    }
+
+    .qbtn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .slider-row {
+      margin-bottom: 8px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      margin-bottom: 3px;
+    }
+
+    .slider-meta label {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #2563eb);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #2563eb);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    .slider-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Toggles */
+    .toggle-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      user-select: none;
+    }
+
+    .toggle-item input {
+      accent-color: #2563eb;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Analysis */
+    .analysis-box {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .analysis-box p {
+      margin-bottom: 6px;
+    }
+
+    .analysis-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .analysis-box strong {
+      color: var(--text);
+    }
+
+    /* Formula Card */
+    .formula-card {
+      padding: 13px 16px 14px;
+      margin-top: 14px;
+    }
+
+    .formula-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .formula-head h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .formula-head small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .formula-banner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.65;
+      margin-bottom: 9px;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .formula-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #fcfdff;
+    }
+
+    .formula-box.cs-box { border-top: 3px solid var(--c-cs); }
+    .formula-box.ps-box { border-top: 3px solid var(--c-ps); }
+
+    .formula-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .formula-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.68;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .formula-line strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>
+          供需均衡、弹性、税收与价格管制模拟器
+          <span class="version-badge">v1.0 · 2026-12-05</span>
+          <span id="statusBadge" class="badge free">自由市场出清均衡</span>
+        </h1>
+        <p>动态调节供需曲线斜率（涵盖完全弹性与完全非弹性）、税收楔子及最高/最低限价，直观观察短缺、过剩、消费者/生产者剩余与税负转嫁</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnLockBaseline" class="btn" title="冻结当前状态作为虚线对比基准">
+          📌 <span id="lockLabel">锁定对比基准</span>
+        </button>
+        <button id="btnReset" class="btn">↺ 重置默认</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left Column: KPIs + Chart + Welfare Breakdown -->
+      <section>
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">成交量 Q <span>市场实际交易</span></div>
+            <div id="kpiQ" class="kpi-value">--</div>
+            <div id="kpiQSub" class="kpi-sub">均衡量 Q* = --</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">价格 P <span>买价 / 卖价</span></div>
+            <div id="kpiP" class="kpi-value" style="color: var(--c-d);">--</div>
+            <div id="kpiPSub" class="kpi-sub">均衡价 P* = --</div>
+          </div>
+          <div class="kpi-card cs-card">
+            <div class="kpi-label">消费者剩余 CS <span>买家净福利</span></div>
+            <div id="kpiCS" class="kpi-value" style="color: #0284c7;">--</div>
+            <div id="kpiCSSub" class="kpi-sub">|E_d| = --</div>
+          </div>
+          <div class="kpi-card ps-card">
+            <div class="kpi-label">生产者剩余 PS <span>卖家净福利</span></div>
+            <div id="kpiPS" class="kpi-value" style="color: #059669;">--</div>
+            <div id="kpiPSSub" class="kpi-sub">E_s = --</div>
+          </div>
+          <div class="kpi-card tax-card">
+            <div id="kpiExtraLabel" class="kpi-label">政府税收 / 失衡 <span>T · Q</span></div>
+            <div id="kpiExtra" class="kpi-value" style="color: #b45309;">--</div>
+            <div id="kpiExtraSub" class="kpi-sub">--</div>
+          </div>
+          <div class="kpi-card dwl-card">
+            <div class="kpi-label">无谓损失 DWL <span>社会净损失</span></div>
+            <div id="kpiDWL" class="kpi-value" style="color: var(--c-dwl);">--</div>
+            <div id="kpiDWLSub" class="kpi-sub">总剩余 TS = --</div>
+          </div>
+        </div>
+
+        <!-- Main Supply & Demand Chart -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <div class="chart-title">
+              <span>供给与需求曲线图（P — Q）</span>
+              <span class="drag-hint">💡 可直接拖拽需求曲线 D、供给曲线 S 或限价线</span>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="legend-line" style="background:var(--c-d)"></i>需求 D</span>
+              <span class="legend-item"><i class="legend-line" style="background:var(--c-s)"></i>供给 S</span>
+              <span class="legend-item"><i class="legend-box" style="background:var(--c-cs-fill); border:1.5px solid var(--c-cs)"></i>消费者剩余 CS</span>
+              <span class="legend-item"><i class="legend-box" style="background:var(--c-ps-fill); border:1.5px solid var(--c-ps)"></i>生产者剩余 PS</span>
+              <span id="legTax" class="legend-item" style="display:none;"><i class="legend-box" style="background:var(--c-tax-b-fill); border:1.5px solid var(--c-tax-b)"></i>政府税收</span>
+              <span id="legDWL" class="legend-item" style="display:none;"><i class="legend-box" style="background:var(--c-dwl-fill); border:1.5px dashed var(--c-dwl)"></i>无谓损失 DWL</span>
+            </div>
+          </div>
+
+          <div class="svg-wrap" id="chartWrap">
+            <svg id="mainChart" class="econ-chart" viewBox="0 0 780 490" aria-label="供给与需求曲线交互图"></svg>
+            <div id="chartTooltip" class="tooltip-box"></div>
+          </div>
+        </div>
+
+        <!-- Welfare & Tax Burden Breakdown -->
+        <div class="card breakdown-card">
+          <div class="breakdown-grid">
+            <div>
+              <div class="bar-title">
+                <span>社会总福利构成（以无干预总剩余为基准）</span>
+                <small id="welfareSummaryText">效率 100%</small>
+              </div>
+              <div id="welfareBar" class="stacked-bar"></div>
+              <div id="welfareLegend" class="bar-legend"></div>
+            </div>
+            <div>
+              <div class="bar-title">
+                <span id="sideBarTitle">弹性对比与税负归宿</span>
+                <small id="sideBarSub">弹性越小，承担税负越多</small>
+              </div>
+              <div id="incidenceBar" class="stacked-bar"></div>
+              <div id="incidenceLegend" class="bar-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live CS / PS Formula Substitution Card -->
+        <div class="card formula-card">
+          <div class="formula-head">
+            <h2>CS、PS 与无谓损失计算公式（实时数值代入）</h2>
+            <small>自动适配三角形、梯形（限价）、税收及完全弹性 / 完全非弹性特例</small>
+          </div>
+          <div id="sdFormulaBanner" class="formula-banner"></div>
+          <div class="formula-grid">
+            <div class="formula-box cs-box">
+              <div class="formula-box-title" style="color:#0284c7;">
+                <span>消费者剩余 CS 计算</span>
+                <span id="csShapeTag" style="font-size:11px; font-weight:600; color:var(--text-muted);">三角形</span>
+              </div>
+              <div id="sdFormulaCS" class="formula-line"></div>
+            </div>
+            <div class="formula-box ps-box">
+              <div class="formula-box-title" style="color:#059669;">
+                <span>生产者剩余 PS 计算</span>
+                <span id="psShapeTag" style="font-size:11px; font-weight:600; color:var(--text-muted);">三角形</span>
+              </div>
+              <div id="sdFormulaPS" class="formula-line"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Mode, Presets, Curves, Analysis -->
+      <aside class="panel-stack">
+        <!-- Market Policy Mode -->
+        <div class="card panel-section">
+          <div class="section-title">
+            <span>市场政策与干预模式</span>
+          </div>
+          <div class="mode-tabs" id="modeTabs">
+            <button class="mode-tab active" data-mode="free">自由均衡</button>
+            <button class="mode-tab" data-mode="tax">征收从量税</button>
+            <button class="mode-tab" data-mode="ceiling">最高限价</button>
+            <button class="mode-tab" data-mode="floor">最低限价</button>
+          </div>
+
+          <div id="modePanelFree" class="mode-panel">
+            <div style="font-size:12px; color:var(--text-secondary);">
+              无政府干预时，价格自发调节至 <strong>Q<sub>d</sub> = Q<sub>s</sub></strong>，不存在短缺或过剩，<strong>CS + PS</strong> 达到社会最大化（DWL = 0）。
+            </div>
+          </div>
+
+          <div id="modePanelTax" class="mode-panel" style="display:none;">
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderTax">每单位从量税额 T（税收楔子）</label>
+                <span id="valTax" class="slider-val">20</span>
+              </div>
+              <input id="sliderTax" type="range" min="0" max="55" step="1" value="20" style="--thumb-color: #f59e0b;" />
+            </div>
+            <div class="radio-pills" id="taxPayerPills">
+              <button type="button" class="radio-pill active" data-payer="seller">向卖方征税（S 上移）</button>
+              <button type="button" class="radio-pill" data-payer="buyer">向买方征税（D 下移）</button>
+            </div>
+            <div class="slider-note">切换法定纳税人仅改变虚线平移对象，最终买价 P<sub>b</sub>、卖价 P<sub>s</sub> 与税负分担完全不变！</div>
+          </div>
+
+          <div id="modePanelCeiling" class="mode-panel" style="display:none;">
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderCeiling">最高限价 P<sub>max</sub>（价格上限）</label>
+                <span id="valCeiling" class="slider-val">34</span>
+              </div>
+              <input id="sliderCeiling" type="range" min="5" max="95" step="1" value="34" style="--thumb-color: var(--c-shortage);" />
+              <div class="slider-note">当 P<sub>max</sub> &lt; P* 时限价有效，导致 <strong>Q<sub>d</sub> &gt; Q<sub>s</sub>（市场短缺）</strong></div>
+            </div>
+          </div>
+
+          <div id="modePanelFloor" class="mode-panel" style="display:none;">
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderFloor">最低限价 P<sub>min</sub>（价格下限）</label>
+                <span id="valFloor" class="slider-val">66</span>
+              </div>
+              <input id="sliderFloor" type="range" min="5" max="95" step="1" value="66" style="--thumb-color: var(--c-surplus);" />
+              <div class="slider-note">当 P<sub>min</sub> &gt; P* 时限价有效，导致 <strong>Q<sub>s</sub> &gt; Q<sub>d</sub>（市场过剩）</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Curated Presets -->
+        <div class="card panel-section">
+          <div class="section-title"><span>经典情景一键切换</span></div>
+          <div class="preset-grid" id="presetGrid">
+            <button class="preset-btn active" data-preset="free">
+              <span class="preset-name">① 自由市场均衡</span>
+              <span class="preset-desc">CS + PS 最大，无失衡</span>
+            </button>
+            <button class="preset-btn" data-preset="shortage">
+              <span class="preset-name">② 价格上限 → 短缺</span>
+              <span class="preset-desc">房租管制，Q_d &gt; Q_s</span>
+            </button>
+            <button class="preset-btn" data-preset="surplus">
+              <span class="preset-name">③ 价格下限 → 过剩</span>
+              <span class="preset-desc">最低保护价，Q_s &gt; Q_d</span>
+            </button>
+            <button class="preset-btn" data-preset="taxBalanced">
+              <span class="preset-name">④ 从量税与无谓损失</span>
+              <span class="preset-desc">税收楔子、税负均摊、DWL</span>
+            </button>
+            <button class="preset-btn" data-preset="taxInelasticD">
+              <span class="preset-name">⑤ 需求缺乏弹性征税</span>
+              <span class="preset-desc">买方承担绝大部分税负</span>
+            </button>
+            <button class="preset-btn" data-preset="perfectInelasticD">
+              <span class="preset-name">⑥ 需求完全非弹性</span>
+              <span class="preset-desc">|E_d|=0，买方承担 100% 税负</span>
+            </button>
+            <button class="preset-btn" data-preset="perfectElasticD">
+              <span class="preset-name">⑦ 需求完全弹性</span>
+              <span class="preset-desc">|E_d|=∞，卖方全担，CS=0</span>
+            </button>
+            <button class="preset-btn" data-preset="perfectInelasticS">
+              <span class="preset-name">⑧ 供给完全非弹性</span>
+              <span class="preset-desc">E_s=0，经济租 PS，DWL=0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Demand & Supply Curve Controls -->
+        <div class="card panel-section">
+          <div class="section-title">
+            <span>需求与供给曲线参数（含弹性）</span>
+          </div>
+
+          <!-- Demand Control -->
+          <div class="control-group">
+            <div class="group-head">
+              <span class="group-title">
+                <i class="group-dot" style="background: var(--c-d);"></i>
+                需求曲线 D（弹性与位置）
+              </span>
+              <span id="pillEd" class="elast-pill">|E_d| = 1.00</span>
+            </div>
+
+            <div class="quick-elast" data-target="dAngle">
+              <button type="button" class="qbtn" data-val="0">完全弹性 ∞</button>
+              <button type="button" class="qbtn" data-val="22">富有弹性</button>
+              <button type="button" class="qbtn active" data-val="45">正常 45°</button>
+              <button type="button" class="qbtn" data-val="70">缺乏弹性</button>
+              <button type="button" class="qbtn" data-val="90">完全非弹性 0</button>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderDAngle">需求倾斜角 θ<sub>D</sub>（0°水平 → 90°垂直）</label>
+                <span id="valDAngle" class="slider-val">45°</span>
+              </div>
+              <input id="sliderDAngle" type="range" min="0" max="90" step="1" value="45" style="--thumb-color: var(--c-d);" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderDShift">需求水平平移（需求增减）</label>
+                <span id="valDShift" class="slider-val">0</span>
+              </div>
+              <input id="sliderDShift" type="range" min="-30" max="30" step="1" value="0" style="--thumb-color: var(--c-d);" />
+            </div>
+          </div>
+
+          <!-- Supply Control -->
+          <div class="control-group">
+            <div class="group-head">
+              <span class="group-title">
+                <i class="group-dot" style="background: var(--c-s);"></i>
+                供给曲线 S（弹性与位置）
+              </span>
+              <span id="pillEs" class="elast-pill">E_s = 1.00</span>
+            </div>
+
+            <div class="quick-elast" data-target="sAngle">
+              <button type="button" class="qbtn" data-val="0">完全弹性 ∞</button>
+              <button type="button" class="qbtn" data-val="22">富有弹性</button>
+              <button type="button" class="qbtn active" data-val="45">正常 45°</button>
+              <button type="button" class="qbtn" data-val="70">缺乏弹性</button>
+              <button type="button" class="qbtn" data-val="90">完全非弹性 0</button>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderSAngle">供给倾斜角 θ<sub>S</sub>（0°水平 → 90°垂直）</label>
+                <span id="valSAngle" class="slider-val">45°</span>
+              </div>
+              <input id="sliderSAngle" type="range" min="0" max="90" step="1" value="45" style="--thumb-color: var(--c-s);" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderSShift">供给水平平移（供给增减/成本变化）</label>
+                <span id="valSShift" class="slider-val">0</span>
+              </div>
+              <input id="sliderSShift" type="range" min="-30" max="30" step="1" value="0" style="--thumb-color: var(--c-s);" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer Toggles -->
+        <div class="card panel-section">
+          <div class="section-title"><span>图层显示选项</span></div>
+          <div class="toggle-list">
+            <label class="toggle-item"><input id="chkSurplus" type="checkbox" checked />显示 CS / PS 面积</label>
+            <label class="toggle-item"><input id="chkTaxSplit" type="checkbox" checked />区分买/卖方税负</label>
+            <label class="toggle-item"><input id="chkShifted" type="checkbox" checked />显示税后平移虚线</label>
+            <label class="toggle-item"><input id="chkAnnotations" type="checkbox" checked />显示区域文字标注</label>
+          </div>
+        </div>
+
+        <!-- Live Economic Explanation -->
+        <div class="card panel-section">
+          <div class="section-title"><span>实时经济学解读</span></div>
+          <div id="analysisBox" class="analysis-box"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const Q_MAX = 100;
+      const P_MAX = 100;
+      const CHART = { w: 780, h: 490, padL: 56, padR: 34, padT: 26, padB: 44 };
+      const DEG = Math.PI / 180;
+
+      // Reference center (50, 50)
+      const BASE_CENTER = 50;
+
+      const PRESETS = {
+        free: {
+          mode: "free", dAngle: 45, dShift: 0, sAngle: 45, sShift: 0,
+          tax: 20, taxPayer: "seller", ceiling: 34, floor: 66
+        },
+        shortage: {
+          mode: "ceiling", dAngle: 45, dShift: 0, sAngle: 45, sShift: 0,
+          tax: 20, taxPayer: "seller", ceiling: 32, floor: 66
+        },
+        surplus: {
+          mode: "floor", dAngle: 45, dShift: 0, sAngle: 45, sShift: 0,
+          tax: 20, taxPayer: "seller", ceiling: 34, floor: 68
+        },
+        taxBalanced: {
+          mode: "tax", dAngle: 45, dShift: 0, sAngle: 45, sShift: 0,
+          tax: 24, taxPayer: "seller", ceiling: 34, floor: 66
+        },
+        taxInelasticD: {
+          mode: "tax", dAngle: 74, dShift: 0, sAngle: 24, sShift: 0,
+          tax: 24, taxPayer: "seller", ceiling: 34, floor: 66
+        },
+        perfectInelasticD: {
+          mode: "tax", dAngle: 90, dShift: 0, sAngle: 45, sShift: 0,
+          tax: 22, taxPayer: "seller", ceiling: 34, floor: 66
+        },
+        perfectElasticD: {
+          mode: "tax", dAngle: 0, dShift: 0, sAngle: 45, sShift: 0,
+          tax: 22, taxPayer: "seller", ceiling: 34, floor: 66
+        },
+        perfectInelasticS: {
+          mode: "tax", dAngle: 45, dShift: 0, sAngle: 90, sShift: 0,
+          tax: 22, taxPayer: "seller", ceiling: 34, floor: 66
+        },
+      };
+
+      const state = { ...PRESETS.free };
+      let baseline = null; // { params, res }
+      let hoverPt = null;  // { q, p }
+      let dragging = null; // 'D' | 'S' | 'CTRL'
+      let dragStart = null;
+
+      // ---------- DOM Refs ----------
+      const els = {
+        chart: document.getElementById("mainChart"),
+        tooltip: document.getElementById("chartTooltip"),
+        statusBadge: document.getElementById("statusBadge"),
+        btnLockBaseline: document.getElementById("btnLockBaseline"),
+        lockLabel: document.getElementById("lockLabel"),
+        btnReset: document.getElementById("btnReset"),
+
+        kpiQ: document.getElementById("kpiQ"),
+        kpiQSub: document.getElementById("kpiQSub"),
+        kpiP: document.getElementById("kpiP"),
+        kpiPSub: document.getElementById("kpiPSub"),
+        kpiCS: document.getElementById("kpiCS"),
+        kpiCSSub: document.getElementById("kpiCSSub"),
+        kpiPS: document.getElementById("kpiPS"),
+        kpiPSSub: document.getElementById("kpiPSSub"),
+        kpiExtraLabel: document.getElementById("kpiExtraLabel"),
+        kpiExtra: document.getElementById("kpiExtra"),
+        kpiExtraSub: document.getElementById("kpiExtraSub"),
+        kpiDWL: document.getElementById("kpiDWL"),
+        kpiDWLSub: document.getElementById("kpiDWLSub"),
+
+        legTax: document.getElementById("legTax"),
+        legDWL: document.getElementById("legDWL"),
+
+        welfareSummaryText: document.getElementById("welfareSummaryText"),
+        welfareBar: document.getElementById("welfareBar"),
+        welfareLegend: document.getElementById("welfareLegend"),
+        sideBarTitle: document.getElementById("sideBarTitle"),
+        sideBarSub: document.getElementById("sideBarSub"),
+        incidenceBar: document.getElementById("incidenceBar"),
+        incidenceLegend: document.getElementById("incidenceLegend"),
+
+        modeTabs: Array.from(document.querySelectorAll(".mode-tab")),
+        modePanelFree: document.getElementById("modePanelFree"),
+        modePanelTax: document.getElementById("modePanelTax"),
+        modePanelCeiling: document.getElementById("modePanelCeiling"),
+        modePanelFloor: document.getElementById("modePanelFloor"),
+
+        sliderTax: document.getElementById("sliderTax"),
+        valTax: document.getElementById("valTax"),
+        taxPayerPills: Array.from(document.querySelectorAll("#taxPayerPills .radio-pill")),
+        sliderCeiling: document.getElementById("sliderCeiling"),
+        valCeiling: document.getElementById("valCeiling"),
+        sliderFloor: document.getElementById("sliderFloor"),
+        valFloor: document.getElementById("valFloor"),
+
+        sliderDAngle: document.getElementById("sliderDAngle"),
+        valDAngle: document.getElementById("valDAngle"),
+        sliderDShift: document.getElementById("sliderDShift"),
+        valDShift: document.getElementById("valDShift"),
+        pillEd: document.getElementById("pillEd"),
+
+        sliderSAngle: document.getElementById("sliderSAngle"),
+        valSAngle: document.getElementById("valSAngle"),
+        sliderSShift: document.getElementById("sliderSShift"),
+        valSShift: document.getElementById("valSShift"),
+        pillEs: document.getElementById("pillEs"),
+
+        quickElastGroups: Array.from(document.querySelectorAll(".quick-elast")),
+        presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+
+        chkSurplus: document.getElementById("chkSurplus"),
+        chkTaxSplit: document.getElementById("chkTaxSplit"),
+        chkShifted: document.getElementById("chkShifted"),
+        chkAnnotations: document.getElementById("chkAnnotations"),
+        analysisBox: document.getElementById("analysisBox"),
+        sdFormulaBanner: document.getElementById("sdFormulaBanner"),
+        sdFormulaCS: document.getElementById("sdFormulaCS"),
+        sdFormulaPS: document.getElementById("sdFormulaPS"),
+        csShapeTag: document.getElementById("csShapeTag"),
+        psShapeTag: document.getElementById("psShapeTag"),
+      };
+
+      // ---------- Curve Math ----------
+      // Demand: cD * P + sD * Q = R_D
+      //   When shift increases: demand rises (higher P if horizontal, higher Q if vertical, right/up if diagonal)
+      //   We set pivot (Qd0, Pd0) = (50 + dShift, 50 + dShift) -> notice:
+      //   R_D = cD*(50 + dShift) + sD*(50 + dShift) = (cD + sD)*(50 + dShift)!
+      //   When dAngle=0 (horizontal): P = 50 + dShift (shifts UP smoothly!)
+      //   When dAngle=90 (vertical): Q = 50 + dShift (shifts RIGHT smoothly!)
+      //   When dAngle=45: P + Q = 100 + 2*dShift (shifts outward smoothly!)
+      // Supply: cS * P - sS * Q = R_S
+      //   When sShift increases: supply INCREASES (shifts RIGHT / DOWN, i.e. lower cost / more quantity):
+      //   pivot (Qs0, Ps0) = (50 + sShift, 50 - sShift) ->
+      //   R_S = cS*(50 - sShift) - sS*(50 + sShift)
+      //   When sAngle=0 (horizontal): P = 50 - sShift (higher supply = lower price!)
+      //   When sAngle=90 (vertical): Q = 50 + sShift (higher supply = larger fixed quantity!)
+      //   When sAngle=45: P - Q = -2*sShift (shifts right/down smoothly!)
+      function getLineCoeffs(p) {
+        const thD = p.dAngle * DEG;
+        const thS = p.sAngle * DEG;
+        const cD = p.dAngle === 90 ? 0 : Math.cos(thD);
+        const sD = p.dAngle === 0 ? 0 : Math.sin(thD);
+        const cS = p.sAngle === 90 ? 0 : Math.cos(thS);
+        const sS = p.sAngle === 0 ? 0 : Math.sin(thS);
+
+        const qd0 = BASE_CENTER + p.dShift;
+        const pd0 = BASE_CENTER + p.dShift;
+        const qs0 = BASE_CENTER + p.sShift;
+        const ps0 = BASE_CENTER - p.sShift;
+
+        const RD = cD * pd0 + sD * qd0;
+        const RS = cS * ps0 - sS * qs0;
+
+        return { cD, sD, RD, cS, sS, RS, qd0, pd0, qs0, ps0 };
+      }
+
+      // Helper: Demand price at Q (null if vertical)
+      function priceD(L, q, shiftP = 0) {
+        if (L.cD === 0) return null;
+        return (L.RD - L.sD * q) / L.cD + shiftP;
+      }
+
+      // Helper: Demand quantity at P (null if horizontal)
+      function qtyD(L, p, shiftP = 0) {
+        if (L.sD === 0) return null;
+        return (L.RD - L.cD * (p - shiftP)) / L.sD;
+      }
+
+      // Helper: Supply price at Q (null if vertical)
+      function priceS(L, q, shiftP = 0) {
+        if (L.cS === 0) return null;
+        return (L.RS + L.sS * q) / L.cS + shiftP;
+      }
+
+      // Helper: Supply quantity at P (null if horizontal)
+      function qtyS(L, p, shiftP = 0) {
+        if (L.sS === 0) return null;
+        return (L.cS * (p - shiftP) - L.RS) / L.sS;
+      }
+
+      // Exact CS for traded quantity Qact at buyer price Pb
+      function computeCS(L, Qact, Pb) {
+        if (Qact <= 0) return { val: 0, infinite: false, poly: [] };
+        if (L.sD === 0) {
+          // Perfectly elastic demand (horizontal at pd0)
+          const pd = L.RD / L.cD;
+          const val = Math.max(0, (pd - Pb) * Qact);
+          const poly = val > 0.01 ? [[0, Pb], [Qact, Pb], [Qact, pd], [0, pd]] : [];
+          return { val, infinite: false, poly };
+        }
+        if (L.cD === 0) {
+          // Perfectly inelastic demand (vertical at qd0): willingness to pay is infinite
+          return {
+            val: Infinity,
+            infinite: true,
+            poly: [[0, Pb], [Qact, Pb], [Qact, P_MAX + 5], [0, P_MAX + 5]],
+          };
+        }
+        const p0 = priceD(L, 0);
+        const pQ = priceD(L, Qact);
+        const val = Math.max(0, 0.5 * ((p0 - Pb) + (pQ - Pb)) * Qact);
+        const poly = [[0, Pb], [Qact, Pb], [Qact, Math.max(Pb, pQ)], [0, Math.max(Pb, p0)]];
+        return { val, infinite: false, poly };
+      }
+
+      // Exact PS for traded quantity Qact at seller price Ps (respecting P >= 0 floor)
+      function computePS(L, Qact, Ps) {
+        if (Qact <= 0 || Ps <= 0) return { val: 0, poly: [] };
+        if (L.sS === 0) {
+          // Perfectly elastic supply (horizontal at ps0)
+          const psLine = L.RS / L.cS;
+          const val = Math.max(0, (Ps - psLine) * Qact);
+          const poly = val > 0.01 ? [[0, psLine], [Qact, psLine], [Qact, Ps], [0, Ps]] : [];
+          return { val, poly };
+        }
+        if (L.cS === 0) {
+          // Perfectly inelastic supply (vertical at qs0): entire rectangle from P=0 to Ps (economic rent)
+          const val = Math.max(0, Ps * Qact);
+          return { val, poly: [[0, 0], [Qact, 0], [Qact, Ps], [0, Ps]] };
+        }
+
+        const p0 = priceS(L, 0);
+        const pQ = priceS(L, Qact);
+        if (p0 >= 0) {
+          const val = Math.max(0, 0.5 * ((Ps - p0) + (Ps - pQ)) * Qact);
+          return { val, poly: [[0, p0], [Qact, Math.min(Ps, pQ)], [Qact, Ps], [0, Ps]] };
+        } else {
+          // Supply crosses Q-axis at q0 = -RS / sS > 0
+          const q0 = -L.RS / L.sS;
+          if (Qact <= q0) {
+            return { val: Ps * Qact, poly: [[0, 0], [Qact, 0], [Qact, Ps], [0, Ps]] };
+          } else {
+            const rectPart = Ps * q0;
+            const trapPart = 0.5 * (Ps + Math.max(0, Ps - pQ)) * (Qact - q0);
+            return {
+              val: Math.max(0, rectPart + trapPart),
+              poly: [[0, 0], [q0, 0], [Qact, Math.max(0, Math.min(Ps, pQ))], [Qact, Ps], [0, Ps]],
+            };
+          }
+        }
+      }
+
+      // Exact DWL between Qact and Qeq
+      function computeDWL(L, Qact, Qeq, Peq) {
+        if (Qact >= Qeq - 1e-4) return { val: 0, poly: [] };
+        if (L.cD === 0 || L.cS === 0) {
+          // If one curve is vertical and Qact < Qeq (e.g. price ceiling on vertical D or price floor on vertical S)
+          if (L.cD === 0) {
+            return {
+              val: Infinity,
+              infinite: true,
+              poly: [[Qact, Math.max(0, priceS(L, Qact))], [Qeq, Peq], [Qeq, P_MAX + 5], [Qact, P_MAX + 5]],
+            };
+          }
+          // Vertical supply (cS === 0): S height is 0 for q < Qeq
+          const pDAct = priceD(L, Qact);
+          const val = 0.5 * (pDAct + Peq) * (Qeq - Qact);
+          return { val: Math.max(0, val), infinite: false, poly: [[Qact, 0], [Qeq, 0], [Qeq, Peq], [Qact, pDAct]] };
+        }
+        const pDAct = priceD(L, Qact);
+        const pSAct = Math.max(0, priceS(L, Qact));
+        const val = Math.max(0, 0.5 * (pDAct - pSAct) * (Qeq - Qact));
+        return {
+          val,
+          infinite: false,
+          poly: [[Qact, pSAct], [Qeq, Peq], [Qact, pDAct]],
+        };
+      }
+
+      function computeElasticities(L, Q, P) {
+        let ed = null, es = null;
+        if (L.sD === 0) ed = Infinity;
+        else if (L.cD === 0) ed = 0;
+        else if (Q > 0.01 && P >= 0) ed = (L.cD / L.sD) * (P / Q);
+
+        if (L.sS === 0) es = Infinity;
+        else if (L.cS === 0) es = 0;
+        else if (Q > 0.01 && P >= 0) es = (L.cS / L.sS) * (P / Q);
+
+        return { ed, es };
+      }
+
+      function solveMarket(p) {
+        const L = getLineCoeffs(p);
+        const det = L.cD * L.sS + L.sD * L.cS;
+
+        // Degenerate parallel curves (both horizontal or both vertical)
+        if (det < 1e-6) {
+          return {
+            degenerate: true,
+            reason: L.sD === 0 ? "需求与供给均为完全弹性（两条平行水平线）" : "需求与供给均为完全非弹性（两条平行垂直线）",
+            L,
+          };
+        }
+
+        // Free market equilibrium (T = 0)
+        const Peq = (L.sS * L.RD + L.sD * L.RS) / det;
+        const Qeq = (L.cS * L.RD - L.cD * L.RS) / det;
+        const hasValidEq = Qeq > 0 && Peq >= 0;
+        const QeqSafe = Math.max(0, Qeq);
+        const PeqSafe = Math.max(0, Peq);
+
+        const freeCS = computeCS(L, QeqSafe, PeqSafe);
+        const freePS = computePS(L, QeqSafe, PeqSafe);
+        const elast = computeElasticities(L, QeqSafe, PeqSafe);
+
+        // Initialize outcome with free-market defaults
+        let Qact = QeqSafe;
+        let Pb = PeqSafe;
+        let Ps = PeqSafe;
+        let cs = freeCS;
+        let ps = freePS;
+        let dwl = { val: 0, infinite: false, poly: [] };
+        let taxRev = 0, buyerTaxRev = 0, sellerTaxRev = 0;
+        let buyerShare = 0.5, sellerShare = 0.5;
+        let shortage = 0, surplus = 0;
+        let qdCtrl = QeqSafe, qsCtrl = QeqSafe;
+        let isBinding = false;
+        let statusType = "free";
+        let statusText = "自由市场出清均衡";
+
+        // Tax share theoretically depends solely on relative slopes (angles)
+        const slopeSum = L.sD * L.cS + L.cD * L.sS;
+        buyerShare = slopeSum > 0 ? (L.sD * L.cS) / slopeSum : 0.5;
+        sellerShare = 1 - buyerShare;
+
+        if (!hasValidEq) {
+          statusType = "neutral";
+          statusText = "当前参数无正均衡交易";
+        } else if (p.mode === "tax" && p.tax > 0) {
+          const T = p.tax;
+          let Qt = (L.cS * (L.RD - L.cD * T) - L.cD * L.RS) / det;
+          let PsT = (L.sS * (L.RD - L.cD * T) + L.sD * L.RS) / det;
+          let PbT = PsT + T;
+
+          if (Qt <= 0) {
+            // Tax is prohibitive -> market shuts down
+            Qact = 0;
+            Pb = L.cD > 0 ? priceD(L, 0) : PeqSafe;
+            Ps = L.cS > 0 ? Math.max(0, priceS(L, 0)) : 0;
+            cs = { val: 0, infinite: false, poly: [] };
+            ps = { val: 0, poly: [] };
+            dwl = computeDWL(L, 0, QeqSafe, PeqSafe);
+            taxRev = 0;
+            statusType = "tax";
+            statusText = "禁止性税率（交易归零）";
+          } else {
+            Qact = Qt;
+            Pb = PbT;
+            Ps = PsT;
+            cs = computeCS(L, Qact, Pb);
+            ps = computePS(L, Qact, Ps);
+            dwl = computeDWL(L, Qact, QeqSafe, PeqSafe);
+            taxRev = T * Qact;
+            buyerTaxRev = Math.max(0, (Pb - PeqSafe) * Qact);
+            sellerTaxRev = Math.max(0, (PeqSafe - Ps) * Qact);
+            statusType = "tax";
+            statusText = `从量税 T=${T}（买方担 ${Math.round(buyerShare * 100)}% / 卖方担 ${Math.round(sellerShare * 100)}%）`;
+          }
+        } else if (p.mode === "ceiling") {
+          const Pmax = p.ceiling;
+          if (Pmax < PeqSafe - 0.05) {
+            isBinding = true;
+            // Compute Qd and Qs at Pmax
+            if (L.sD === 0) qdCtrl = Q_MAX; // horizontal demand above Pmax -> infinite demand
+            else qdCtrl = Math.max(0, qtyD(L, Pmax));
+
+            if (L.sS === 0) qsCtrl = 0; // horizontal supply above Pmax -> 0 supply
+            else qsCtrl = Math.max(0, qtyS(L, Pmax));
+
+            Qact = Math.min(qdCtrl, qsCtrl);
+            Pb = Pmax;
+            Ps = Pmax;
+            shortage = Math.max(0, qdCtrl - qsCtrl);
+            cs = computeCS(L, Qact, Pmax);
+            ps = computePS(L, Qact, Pmax);
+            dwl = computeDWL(L, Qact, QeqSafe, PeqSafe);
+            statusType = "shortage";
+            statusText = `有效价格上限 → 短缺 ${L.sD === 0 ? "∞" : shortage.toFixed(1)}`;
+          } else {
+            statusType = "neutral";
+            statusText = "无效价格上限（高于均衡价，无短缺）";
+          }
+        } else if (p.mode === "floor") {
+          const Pmin = p.floor;
+          if (Pmin > PeqSafe + 0.05) {
+            isBinding = true;
+            if (L.sD === 0) qdCtrl = 0; // horizontal demand below Pmin -> 0 demand
+            else qdCtrl = Math.max(0, qtyD(L, Pmin));
+
+            if (L.sS === 0) qsCtrl = Q_MAX; // horizontal supply below Pmin -> huge supply
+            else qsCtrl = Math.max(0, qtyS(L, Pmin));
+
+            Qact = Math.min(qdCtrl, qsCtrl);
+            Pb = Pmin;
+            Ps = Pmin;
+            surplus = Math.max(0, qsCtrl - qdCtrl);
+            cs = computeCS(L, Qact, Pmin);
+            ps = computePS(L, Qact, Pmin);
+            dwl = computeDWL(L, Qact, QeqSafe, PeqSafe);
+            statusType = "surplus";
+            statusText = `有效价格下限 → 过剩 ${L.sS === 0 ? "∞" : surplus.toFixed(1)}`;
+          } else {
+            statusType = "neutral";
+            statusText = "无效价格下限（低于均衡价，无过剩）";
+          }
+        }
+
+        const totalSurplus = (cs.infinite ? Infinity : cs.val) + ps.val + taxRev;
+        const freeTotalSurplus = (freeCS.infinite ? Infinity : freeCS.val) + freePS.val;
+
+        return {
+          degenerate: false,
+          L,
+          hasValidEq,
+          Qeq: QeqSafe,
+          Peq: PeqSafe,
+          Qact,
+          Pb,
+          Ps,
+          cs,
+          ps,
+          freeCS,
+          freePS,
+          dwl,
+          taxRev,
+          buyerTaxRev,
+          sellerTaxRev,
+          buyerShare,
+          sellerShare,
+          shortage,
+          surplus,
+          qdCtrl,
+          qsCtrl,
+          isBinding,
+          elast,
+          totalSurplus,
+          freeTotalSurplus,
+          statusType,
+          statusText,
+        };
+      }
+
+      // ---------- SVG Coordinate Mapping ----------
+      function xMap(q) {
+        return CHART.padL + (q / Q_MAX) * (CHART.w - CHART.padL - CHART.padR);
+      }
+      function yMap(p) {
+        return CHART.padT + (1 - p / P_MAX) * (CHART.h - CHART.padT - CHART.padB);
+      }
+      function invX(px) {
+        return ((px - CHART.padL) / (CHART.w - CHART.padL - CHART.padR)) * Q_MAX;
+      }
+      function invY(py) {
+        return (1 - (py - CHART.padT) / (CHART.h - CHART.padT - CHART.padB)) * P_MAX;
+      }
+
+      // Compute clipped line segment endpoints inside [-10..110, -10..110] for a line a*P + b*Q = r
+      function lineSegment(a, b, r) {
+        const pts = [];
+        const minC = -5, maxC = 105;
+        if (Math.abs(a) > 1e-8) {
+          for (const q of [minC, maxC]) {
+            const p = (r - b * q) / a;
+            if (p >= minC - 1 && p <= maxC + 1) pts.push([q, p]);
+          }
+        }
+        if (Math.abs(b) > 1e-8) {
+          for (const p of [minC, maxC]) {
+            const q = (r - a * p) / b;
+            if (q >= minC - 1 && q <= maxC + 1) pts.push([q, p]);
+          }
+        }
+        // Deduplicate & take two farthest points
+        if (pts.length < 2) return null;
+        let best = [pts[0], pts[1]], bestDist = -1;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const d = (pts[i][0] - pts[j][0]) ** 2 + (pts[i][1] - pts[j][1]) ** 2;
+            if (d > bestDist) {
+              bestDist = d;
+              best = [pts[i], pts[j]];
+            }
+          }
+        }
+        return best;
+      }
+
+      function polyToPoints(poly) {
+        return poly.map(([q, p]) => `${xMap(q).toFixed(1)},${yMap(p).toFixed(1)}`).join(" ");
+      }
+
+      function polyCentroid(poly) {
+        let sq = 0, sp = 0;
+        for (const [q, p] of poly) {
+          sq += Math.max(0, Math.min(Q_MAX, q));
+          sp += Math.max(0, Math.min(P_MAX, p));
+        }
+        return [sq / poly.length, sp / poly.length];
+      }
+
+      function fmt(n, d = 1) {
+        if (n === Infinity) return "∞";
+        if (!Number.isFinite(n)) return "—";
+        return n.toFixed(d);
+      }
+
+      function fmtElast(e) {
+        if (e === Infinity) return "∞ (完全弹性)";
+        if (e === 0) return "0 (完全非弹性)";
+        if (!Number.isFinite(e)) return "—";
+        const tag = e > 1.05 ? "富有弹性" : e < 0.95 ? "缺乏弹性" : "单位弹性";
+        return `${e.toFixed(2)} (${tag})`;
+      }
+
+      function deltaHtml(curr, base, digits = 1, invertGood = false) {
+        if (curr === Infinity || base === Infinity || !Number.isFinite(curr) || !Number.isFinite(base)) {
+          return `<span class="delta-zero">基准对比 —</span>`;
+        }
+        const diff = curr - base;
+        if (Math.abs(diff) < Math.pow(10, -digits) * 0.6) {
+          return `<span class="delta-zero">较基准 0</span>`;
+        }
+        const pos = diff > 0;
+        const good = invertGood ? !pos : pos;
+        return `<span class="${good ? "delta-pos" : "delta-neg"}">较基准 ${pos ? "+" : ""}${diff.toFixed(digits)}</span>`;
+      }
+
+      // ---------- Render Main SVG ----------
+      function renderChart(res) {
+        const showSurplus = els.chkSurplus.checked;
+        const showTaxSplit = els.chkTaxSplit.checked;
+        const showShifted = els.chkShifted.checked;
+        const showAnn = els.chkAnnotations.checked;
+
+        els.legTax.style.display = state.mode === "tax" && state.tax > 0 ? "inline-flex" : "none";
+        els.legDWL.style.display = !res.degenerate && (res.dwl.val > 0.5 || res.dwl.infinite) ? "inline-flex" : "none";
+
+        const plotW = CHART.w - CHART.padL - CHART.padR;
+        const plotH = CHART.h - CHART.padT - CHART.padB;
+
+        let svg = `
+          <defs>
+            <clipPath id="sdClip">
+              <rect x="${CHART.padL}" y="${CHART.padT}" width="${plotW}" height="${plotH}" />
+            </clipPath>
+            <linearGradient id="csInfGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.28" />
+              <stop offset="85%" stop-color="#0ea5e9" stop-opacity="0.10" />
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02" />
+            </linearGradient>
+            <pattern id="dwlPattern" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="rgba(124,58,237,0.16)"></rect>
+              <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(124,58,237,0.45)" stroke-width="1.6"></line>
+            </pattern>
+            <marker id="arrowShortage" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--c-shortage)" />
+            </marker>
+            <marker id="arrowSurplus" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--c-surplus)" />
+            </marker>
+          </defs>
+        `;
+
+        // Grid & Axes
+        svg += `<g>`;
+        for (let q = 0; q <= Q_MAX; q += 10) {
+          const x = xMap(q);
+          svg += `<line x1="${x}" y1="${CHART.padT}" x2="${x}" y2="${CHART.h - CHART.padB}" stroke="${q === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${q === 0 ? 1.6 : 1}" />`;
+          svg += `<text x="${x}" y="${CHART.h - CHART.padB + 18}" text-anchor="middle" font-size="11.5" fill="#64748b">${q}</text>`;
+        }
+        for (let p = 0; p <= P_MAX; p += 10) {
+          const y = yMap(p);
+          svg += `<line x1="${CHART.padL}" y1="${y}" x2="${CHART.w - CHART.padR}" y2="${y}" stroke="${p === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${p === 0 ? 1.6 : 1}" />`;
+          svg += `<text x="${CHART.padL - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#64748b">${p}</text>`;
+        }
+        svg += `
+          <text x="${CHART.w - CHART.padR}" y="${CHART.h - 7}" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">数量 Q</text>
+          <text x="${CHART.padL - 44}" y="${CHART.padT - 9}" text-anchor="start" font-size="12.5" font-weight="700" fill="#334155">价格 P</text>
+        </g>`;
+
+        // Clipped Plot Area
+        svg += `<g clip-path="url(#sdClip)">`;
+
+        // 1. Baseline ghost lines if locked
+        if (baseline && !baseline.res.degenerate) {
+          const bL = baseline.res.L;
+          const bDSeg = lineSegment(bL.cD, bL.sD, bL.RD);
+          const bSSeg = lineSegment(bL.cS, -bL.sS, bL.RS);
+          svg += `<g opacity="0.32">`;
+          if (bDSeg) svg += `<line x1="${xMap(bDSeg[0][0])}" y1="${yMap(bDSeg[0][1])}" x2="${xMap(bDSeg[1][0])}" y2="${yMap(bDSeg[1][1])}" stroke="var(--c-d)" stroke-width="2" stroke-dasharray="5 5" />`;
+          if (bSSeg) svg += `<line x1="${xMap(bSSeg[0][0])}" y1="${yMap(bSSeg[0][1])}" x2="${xMap(bSSeg[1][0])}" y2="${yMap(bSSeg[1][1])}" stroke="var(--c-s)" stroke-width="2" stroke-dasharray="5 5" />`;
+          svg += `<circle cx="${xMap(baseline.res.Qeq)}" cy="${yMap(baseline.res.Peq)}" r="4" fill="#475569" />`;
+          svg += `</g>`;
+        }
+
+        // 2. Shaded Surplus, Tax Revenue, and DWL Areas
+        if (!res.degenerate && res.hasValidEq) {
+          if (showSurplus) {
+            // CS
+            if (res.cs.poly.length >= 3) {
+              const fill = res.cs.infinite ? "url(#csInfGrad)" : "var(--c-cs-fill)";
+              svg += `<polygon points="${polyToPoints(res.cs.poly)}" fill="${fill}" stroke="var(--c-cs)" stroke-width="1" stroke-opacity="0.5" />`;
+              if (showAnn && (res.cs.infinite || res.cs.val > 45)) {
+                const [cq, cp] = polyCentroid(res.cs.poly);
+                const cy = res.cs.infinite ? yMap(Math.min(90, res.Pb + (P_MAX - res.Pb) * 0.45)) : yMap(cp);
+                svg += `<text x="${xMap(cq)}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">CS${res.cs.infinite ? " = ∞" : ""}</text>`;
+              }
+            }
+            // PS
+            if (res.ps.poly.length >= 3) {
+              svg += `<polygon points="${polyToPoints(res.ps.poly)}" fill="var(--c-ps-fill)" stroke="var(--c-ps)" stroke-width="1" stroke-opacity="0.5" />`;
+              if (showAnn && res.ps.val > 45) {
+                const [cq, cp] = polyCentroid(res.ps.poly);
+                svg += `<text x="${xMap(cq)}" y="${yMap(cp) + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">${state.sAngle === 90 ? "PS (经济租)" : "PS"}</text>`;
+              }
+            }
+          }
+
+          // Tax Revenue Rectangle (split by buyer/seller incidence if checked)
+          if (state.mode === "tax" && state.tax > 0 && res.Qact > 0.1) {
+            const x0 = xMap(0);
+            const xQ = xMap(res.Qact);
+            const yPb = yMap(res.Pb);
+            const yPs = yMap(res.Ps);
+            const yPeq = yMap(res.Peq);
+
+            if (showTaxSplit) {
+              // Buyer burden: [Peq, Pb]
+              if (res.Pb - res.Peq > 0.2) {
+                svg += `<rect x="${x0}" y="${yPb}" width="${xQ - x0}" height="${Math.max(1, yPeq - yPb)}" fill="var(--c-tax-b-fill)" stroke="var(--c-tax-b)" stroke-width="1.2" />`;
+                if (showAnn && yPeq - yPb > 18 && xQ - x0 > 65) {
+                  svg += `<text x="${(x0 + xQ) / 2}" y="${(yPb + yPeq) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">买方税负 (${Math.round(res.buyerShare * 100)}%)</text>`;
+                }
+              }
+              // Seller burden: [Ps, Peq]
+              if (res.Peq - res.Ps > 0.2) {
+                svg += `<rect x="${x0}" y="${yPeq}" width="${xQ - x0}" height="${Math.max(1, yPs - yPeq)}" fill="var(--c-tax-s-fill)" stroke="var(--c-tax-s)" stroke-width="1.2" />`;
+                if (showAnn && yPs - yPeq > 18 && xQ - x0 > 65) {
+                  svg += `<text x="${(x0 + xQ) / 2}" y="${(yPeq + yPs) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#9a3412">卖方税负 (${Math.round(res.sellerShare * 100)}%)</text>`;
+                }
+              }
+            } else {
+              svg += `<rect x="${x0}" y="${yPb}" width="${xQ - x0}" height="${Math.max(1, yPs - yPb)}" fill="var(--c-tax-b-fill)" stroke="var(--c-tax-b)" stroke-width="1.3" />`;
+              if (showAnn && yPs - yPb > 20 && xQ - x0 > 60) {
+                svg += `<text x="${(x0 + xQ) / 2}" y="${(yPb + yPs) / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">政府税收 = ${fmt(res.taxRev, 0)}</text>`;
+              }
+            }
+
+            // Tax wedge vertical bracket at Qact
+            svg += `<line x1="${xQ}" y1="${yPb}" x2="${xQ}" y2="${yPs}" stroke="#b45309" stroke-width="2.8" />`;
+          }
+
+          // DWL Polygon
+          if (res.dwl.poly.length >= 3 && (res.dwl.infinite || res.dwl.val > 0.5)) {
+            svg += `<polygon points="${polyToPoints(res.dwl.poly)}" fill="url(#dwlPattern)" stroke="var(--c-dwl)" stroke-width="1.3" stroke-dasharray="4 3" />`;
+            if (showAnn && (res.dwl.infinite || res.dwl.val > 25)) {
+              const [dq, dp] = polyCentroid(res.dwl.poly);
+              svg += `<text x="${xMap(dq)}" y="${yMap(dp) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6" stroke="#fff" stroke-width="3" paint-order="stroke">DWL</text>`;
+            }
+          }
+        }
+
+        // 3. Shifted Tax Curve (dashed S+T or D-T)
+        if (state.mode === "tax" && state.tax > 0 && showShifted) {
+          const L = res.L;
+          if (state.taxPayer === "seller" && L.cS > 0) {
+            // S + T: cS*(P - T) - sS*Q = RS => cS*P - sS*Q = RS + cS*T
+            const seg = lineSegment(L.cS, -L.sS, L.RS + L.cS * state.tax);
+            if (seg) {
+              svg += `<line x1="${xMap(seg[0][0])}" y1="${yMap(seg[0][1])}" x2="${xMap(seg[1][0])}" y2="${yMap(seg[1][1])}" stroke="var(--c-s)" stroke-width="2" stroke-dasharray="6 4" opacity="0.72" />`;
+            }
+          } else if (state.taxPayer === "buyer" && L.cD > 0) {
+            // D - T: cD*(P + T) + sD*Q = RD => cD*P + sD*Q = RD - cD*T
+            const seg = lineSegment(L.cD, L.sD, L.RD - L.cD * state.tax);
+            if (seg) {
+              svg += `<line x1="${xMap(seg[0][0])}" y1="${yMap(seg[0][1])}" x2="${xMap(seg[1][0])}" y2="${yMap(seg[1][1])}" stroke="var(--c-d)" stroke-width="2" stroke-dasharray="6 4" opacity="0.72" />`;
+            }
+          }
+        }
+
+        // 4. Main Demand (D) and Supply (S) Curves (Draggable!)
+        const dSeg = lineSegment(res.L.cD, res.L.sD, res.L.RD);
+        const sSeg = lineSegment(res.L.cS, -res.L.sS, res.L.RS);
+
+        if (dSeg) {
+          const [p1, p2] = dSeg;
+          svg += `
+            <g>
+              <line x1="${xMap(p1[0])}" y1="${yMap(p1[1])}" x2="${xMap(p2[0])}" y2="${yMap(p2[1])}" class="drag-hit" data-drag="D" />
+              <line x1="${xMap(p1[0])}" y1="${yMap(p1[1])}" x2="${xMap(p2[0])}" y2="${yMap(p2[1])}" class="curve-vis ${dragging === "D" ? "dragging" : ""}" stroke="var(--c-d)" stroke-width="3" stroke-linecap="round" pointer-events="none" />
+            </g>
+          `;
+        }
+        if (sSeg) {
+          const [p1, p2] = sSeg;
+          svg += `
+            <g>
+              <line x1="${xMap(p1[0])}" y1="${yMap(p1[1])}" x2="${xMap(p2[0])}" y2="${yMap(p2[1])}" class="drag-hit" data-drag="S" />
+              <line x1="${xMap(p1[0])}" y1="${yMap(p1[1])}" x2="${xMap(p2[0])}" y2="${yMap(p2[1])}" class="curve-vis ${dragging === "S" ? "dragging" : ""}" stroke="var(--c-s)" stroke-width="3" stroke-linecap="round" pointer-events="none" />
+            </g>
+          `;
+        }
+
+        // Curve End Labels (D and S)
+        svg += renderLineTag(res.L, "D", "var(--c-d)");
+        svg += renderLineTag(res.L, "S", "var(--c-s)");
+
+        // 5. Price Ceiling / Price Floor Line & Shortage / Surplus Bracket
+        if ((state.mode === "ceiling" || state.mode === "floor") && !res.degenerate) {
+          const pCtrl = state.mode === "ceiling" ? state.ceiling : state.floor;
+          const yCtrl = yMap(pCtrl);
+          const col = res.isBinding
+            ? (state.mode === "ceiling" ? "var(--c-shortage)" : "var(--c-surplus)")
+            : "#64748b";
+          const labelTxt = state.mode === "ceiling"
+            ? (res.isBinding ? `最高限价 P_max = ${pCtrl}（有效）` : `最高限价 P_max = ${pCtrl}（无效，高于 P*）`)
+            : (res.isBinding ? `最低限价 P_min = ${pCtrl}（有效）` : `最低限价 P_min = ${pCtrl}（无效，低于 P*）`);
+
+          svg += `
+            <g>
+              <line x1="${xMap(0)}" y1="${yCtrl}" x2="${xMap(Q_MAX)}" y2="${yCtrl}" class="drag-hit v-drag" data-drag="CTRL" />
+              <line x1="${xMap(0)}" y1="${yCtrl}" x2="${xMap(Q_MAX)}" y2="${yCtrl}" class="curve-vis ${dragging === "CTRL" ? "dragging" : ""}" stroke="${col}" stroke-width="2.4" stroke-dasharray="8 4" pointer-events="none" />
+              <text x="${xMap(Q_MAX) - 6}" y="${yCtrl - 7}" text-anchor="end" font-size="11.5" font-weight="800" fill="${col}" stroke="#fff" stroke-width="3.5" paint-order="stroke" pointer-events="none">${labelTxt}</text>
+            </g>
+          `;
+
+          // Shortage / Surplus double-headed arrow bracket
+          if (res.isBinding) {
+            const qLeft = Math.max(0, Math.min(Q_MAX, Math.min(res.qdCtrl, res.qsCtrl)));
+            const qRight = Math.max(0, Math.min(Q_MAX, Math.max(res.qdCtrl, res.qsCtrl)));
+            const isShort = state.mode === "ceiling";
+            const yBr = isShort ? yCtrl + 18 : yCtrl - 18;
+
+            // Vertical dashed drop lines from Qd and Qs
+            svg += `<line x1="${xMap(qLeft)}" y1="${yCtrl}" x2="${xMap(qLeft)}" y2="${yMap(0)}" stroke="${col}" stroke-width="1.3" stroke-dasharray="3 3" />`;
+            svg += `<line x1="${xMap(qRight)}" y1="${yCtrl}" x2="${xMap(qRight)}" y2="${yMap(0)}" stroke="${col}" stroke-width="1.3" stroke-dasharray="3 3" />`;
+            svg += `<circle cx="${xMap(qLeft)}" cy="${yCtrl}" r="4.8" fill="${col}" stroke="#fff" stroke-width="1.8" />`;
+            svg += `<circle cx="${xMap(qRight)}" cy="${yCtrl}" r="4.8" fill="${col}" stroke="#fff" stroke-width="1.8" />`;
+
+            if (xMap(qRight) - xMap(qLeft) > 22) {
+              const marker = isShort ? "url(#arrowShortage)" : "url(#arrowSurplus)";
+              svg += `<line x1="${xMap(qLeft) + 4}" y1="${yBr}" x2="${xMap(qRight) - 4}" y2="${yBr}" stroke="${col}" stroke-width="2.2" marker-start="${marker}" marker-end="${marker}" />`;
+              const gapLabel = isShort
+                ? `短缺 (Q_d − Q_s = ${res.L.sD === 0 ? "∞" : fmt(res.shortage, 1)})`
+                : `过剩 (Q_s − Q_d = ${res.L.sS === 0 ? "∞" : fmt(res.surplus, 1)})`;
+              svg += `<text x="${(xMap(qLeft) + xMap(qRight)) / 2}" y="${isShort ? yBr + 16 : yBr - 7}" text-anchor="middle" font-size="12" font-weight="800" fill="${col}" stroke="#fff" stroke-width="3.5" paint-order="stroke">${gapLabel}</text>`;
+            }
+          }
+        }
+
+        // 6. Equilibrium Markers & Guide Lines
+        if (!res.degenerate && res.hasValidEq) {
+          // Free-market equilibrium E0
+          const eqX = xMap(res.Qeq);
+          const eqY = yMap(res.Peq);
+          svg += `<line x1="${eqX}" y1="${yMap(0)}" x2="${eqX}" y2="${eqY}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />`;
+          svg += `<line x1="${xMap(0)}" y1="${eqY}" x2="${eqX}" y2="${eqY}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" />`;
+          svg += `<circle cx="${eqX}" cy="${eqY}" r="5.4" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />`;
+          svg += `<text x="${eqX + 9}" y="${eqY - 7}" font-size="11.5" font-weight="800" fill="#0f172a" stroke="#fff" stroke-width="3" paint-order="stroke">E* (${fmt(res.Qeq, 1)}, ${fmt(res.Peq, 1)})</text>`;
+
+          // Tax equilibrium points (Pb, Ps)
+          if (state.mode === "tax" && state.tax > 0 && res.Qact > 0.1) {
+            const qtX = xMap(res.Qact);
+            svg += `<line x1="${qtX}" y1="${yMap(0)}" x2="${qtX}" y2="${yMap(res.Pb)}" stroke="#b45309" stroke-width="1.3" stroke-dasharray="4 3" />`;
+            svg += `<line x1="${xMap(0)}" y1="${yMap(res.Pb)}" x2="${qtX}" y2="${yMap(res.Pb)}" stroke="var(--c-tax-b)" stroke-width="1.3" stroke-dasharray="4 3" />`;
+            svg += `<line x1="${xMap(0)}" y1="${yMap(res.Ps)}" x2="${qtX}" y2="${yMap(res.Ps)}" stroke="var(--c-tax-s)" stroke-width="1.3" stroke-dasharray="4 3" />`;
+            svg += `<circle cx="${qtX}" cy="${yMap(res.Pb)}" r="5" fill="var(--c-tax-b)" stroke="#fff" stroke-width="1.8" />`;
+            svg += `<circle cx="${qtX}" cy="${yMap(res.Ps)}" r="5" fill="var(--c-tax-s)" stroke="#fff" stroke-width="1.8" />`;
+          }
+        }
+
+        // Degenerate Warning Overlay
+        if (res.degenerate) {
+          svg += `
+            <rect x="${CHART.padL + 110}" y="${CHART.padT + 150}" width="460" height="72" rx="12" fill="rgba(255,255,255,0.95)" stroke="#cbd5e1" stroke-width="1.5" />
+            <text x="${CHART.padL + 340}" y="${CHART.padT + 181}" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">${res.reason}</text>
+            <text x="${CHART.padL + 340}" y="${CHART.padT + 205}" text-anchor="middle" font-size="12" fill="#475569">请调节其中一条曲线的倾斜角，使其与另一条相交产生唯一均衡</text>
+          `;
+        }
+
+        // Crosshair Layer
+        svg += `<g id="crosshairLayer" pointer-events="none"></g>`;
+        svg += `</g>`; // end clip
+
+        // Axis Callout Pills (outside clip)
+        if (!res.degenerate && res.hasValidEq) {
+          // Qact pill
+          if (res.Qact >= 0 && res.Qact <= Q_MAX) {
+            const qx = xMap(res.Qact);
+            svg += `
+              <rect x="${qx - 20}" y="${CHART.h - CHART.padB + 4}" width="40" height="19" rx="5" fill="#0f172a" />
+              <text x="${qx}" y="${CHART.h - CHART.padB + 17}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${fmt(res.Qact, 1)}</text>
+            `;
+          }
+          // Price pills
+          if (state.mode === "tax" && state.tax > 0 && res.Qact > 0.1) {
+            if (res.Pb >= 0 && res.Pb <= P_MAX) {
+              svg += `<rect x="3" y="${yMap(res.Pb) - 9.5}" width="46" height="19" rx="5" fill="var(--c-tax-b)" />`;
+              svg += `<text x="26" y="${yMap(res.Pb) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Pb ${fmt(res.Pb, 0)}</text>`;
+            }
+            if (res.Ps >= 0 && res.Ps <= P_MAX && Math.abs(res.Pb - res.Ps) > 5) {
+              svg += `<rect x="3" y="${yMap(res.Ps) - 9.5}" width="46" height="19" rx="5" fill="var(--c-tax-s)" />`;
+              svg += `<text x="26" y="${yMap(res.Ps) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Ps ${fmt(res.Ps, 0)}</text>`;
+            }
+          } else {
+            const pShow = res.isBinding ? (state.mode === "ceiling" ? state.ceiling : state.floor) : res.Peq;
+            if (pShow >= 0 && pShow <= P_MAX) {
+              const col = res.isBinding ? (state.mode === "ceiling" ? "var(--c-shortage)" : "var(--c-surplus)") : "var(--c-d)";
+              svg += `<rect x="3" y="${yMap(pShow) - 9.5}" width="46" height="19" rx="5" fill="${col}" />`;
+              svg += `<text x="26" y="${yMap(pShow) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">P ${fmt(pShow, 0)}</text>`;
+            }
+          }
+        }
+
+        els.chart.innerHTML = svg;
+      }
+
+      function renderLineTag(L, which, color) {
+        let q = 84, p = 50, text = which;
+        if (which === "D") {
+          if (state.dAngle === 0) {
+            q = 86; p = L.RD / L.cD; text = "D (完全弹性)";
+          } else if (state.dAngle === 90) {
+            q = L.RD / L.sD; p = 92; text = "D (完全非弹性)";
+          } else {
+            // Find nice spot near right-bottom
+            for (let testQ = 90; testQ >= 10; testQ -= 4) {
+              const tp = priceD(L, testQ);
+              if (tp >= 8 && tp <= 92) { q = testQ; p = tp; break; }
+            }
+            text = "D";
+          }
+        } else {
+          if (state.sAngle === 0) {
+            q = 86; p = L.RS / L.cS; text = "S (完全弹性)";
+          } else if (state.sAngle === 90) {
+            q = -L.RS / L.sS; p = 92; text = "S (完全非弹性)";
+          } else {
+            for (let testQ = 90; testQ >= 10; testQ -= 4) {
+              const tp = priceS(L, testQ);
+              if (tp >= 8 && tp <= 92) { q = testQ; p = tp; break; }
+            }
+            text = "S";
+          }
+        }
+        q = Math.max(8, Math.min(92, q));
+        p = Math.max(8, Math.min(94, p));
+        return `<text x="${xMap(q) + (which === "D" ? -4 : 4)}" y="${yMap(p) - 9}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${color}" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" pointer-events="none">${text}</text>`;
+      }
+
+      function renderCrosshair(res) {
+        const g = document.getElementById("crosshairLayer");
+        if (!g) return;
+        if (!hoverPt || res.degenerate) {
+          g.innerHTML = "";
+          return;
+        }
+        const x = xMap(hoverPt.q);
+        const y = yMap(hoverPt.p);
+        g.innerHTML = `
+          <line x1="${x}" y1="${CHART.padT}" x2="${x}" y2="${CHART.h - CHART.padB}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+          <line x1="${CHART.padL}" y1="${y}" x2="${CHART.w - CHART.padR}" y2="${y}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+          <circle cx="${x}" cy="${y}" r="3.5" fill="#0f172a" stroke="#fff" stroke-width="1.4" />
+        `;
+      }
+
+      // ---------- Update KPIs, Bars & Analysis ----------
+      function updateUI(res) {
+        if (res.degenerate) {
+          els.statusBadge.className = "badge neutral";
+          els.statusBadge.textContent = "平行曲线（无唯一交点）";
+          els.kpiQ.textContent = "—";
+          els.kpiP.textContent = "—";
+          els.kpiCS.textContent = "—";
+          els.kpiPS.textContent = "—";
+          els.kpiExtra.textContent = "—";
+          els.kpiDWL.textContent = "—";
+          els.analysisBox.innerHTML = `<p><strong>提示：</strong>${res.reason}。请调整需求或供给的倾斜角以观察均衡与福利变化。</p>`;
+          return;
+        }
+
+        // Badge
+        els.statusBadge.className = "badge " + res.statusType;
+        els.statusBadge.textContent = res.statusText;
+
+        // KPI Values
+        els.kpiQ.textContent = fmt(res.Qact, 1);
+        els.kpiP.textContent = state.mode === "tax" && state.tax > 0 && res.Qact > 0
+          ? `${fmt(res.Pb, 1)} / ${fmt(res.Ps, 1)}`
+          : fmt(res.Pb, 1);
+        els.kpiCS.textContent = res.cs.infinite ? "∞" : fmt(res.cs.val, 0);
+        els.kpiPS.textContent = fmt(res.ps.val, 0);
+        els.kpiDWL.textContent = res.dwl.infinite ? "∞" : fmt(res.dwl.val, 0);
+
+        // Extra KPI card adapts to mode
+        if (state.mode === "tax") {
+          els.kpiExtraLabel.innerHTML = `政府税收 T·Q <span>买/卖分担</span>`;
+          els.kpiExtra.textContent = fmt(res.taxRev, 0);
+          els.kpiExtra.style.color = "#b45309";
+          els.kpiExtraSub.textContent = `买 ${Math.round(res.buyerShare * 100)}% ｜ 卖 ${Math.round(res.sellerShare * 100)}%`;
+        } else if (state.mode === "ceiling") {
+          els.kpiExtraLabel.innerHTML = `市场短缺量 <span>Q_d − Q_s</span>`;
+          els.kpiExtra.textContent = res.isBinding ? (res.L.sD === 0 ? "∞" : fmt(res.shortage, 1)) : "0";
+          els.kpiExtra.style.color = res.isBinding ? "var(--c-shortage)" : "#64748b";
+          els.kpiExtraSub.textContent = res.isBinding ? `Q_d=${res.L.sD === 0 ? "∞" : fmt(res.qdCtrl, 1)}, Q_s=${fmt(res.qsCtrl, 1)}` : "限价未生效";
+        } else if (state.mode === "floor") {
+          els.kpiExtraLabel.innerHTML = `市场过剩量 <span>Q_s − Q_d</span>`;
+          els.kpiExtra.textContent = res.isBinding ? (res.L.sS === 0 ? "∞" : fmt(res.surplus, 1)) : "0";
+          els.kpiExtra.style.color = res.isBinding ? "var(--c-surplus)" : "#64748b";
+          els.kpiExtraSub.textContent = res.isBinding ? `Q_s=${res.L.sS === 0 ? "∞" : fmt(res.qsCtrl, 1)}, Q_d=${fmt(res.qdCtrl, 1)}` : "限价未生效";
+        } else {
+          els.kpiExtraLabel.innerHTML = `短缺 / 过剩 <span>市场失衡</span>`;
+          els.kpiExtra.textContent = "0（出清）";
+          els.kpiExtra.style.color = "#059669";
+          els.kpiExtraSub.textContent = "Q_d = Q_s = Q*";
+        }
+
+        // Subtitles (with baseline comparison if locked)
+        if (baseline && !baseline.res.degenerate) {
+          const b = baseline.res;
+          els.kpiQSub.innerHTML = deltaHtml(res.Qact, b.Qact, 1);
+          els.kpiPSub.innerHTML = deltaHtml(res.Pb, b.Pb, 1);
+          els.kpiCSSub.innerHTML = deltaHtml(res.cs.val, b.cs.val, 0);
+          els.kpiPSSub.innerHTML = deltaHtml(res.ps.val, b.ps.val, 0);
+          els.kpiDWLSub.innerHTML = deltaHtml(res.dwl.val, b.dwl.val, 0, true);
+        } else {
+          els.kpiQSub.textContent = `自由均衡 Q* = ${fmt(res.Qeq, 1)}`;
+          els.kpiPSub.textContent = `自由均衡 P* = ${fmt(res.Peq, 1)}`;
+          els.kpiCSSub.textContent = `|E_d| = ${res.elast.ed === Infinity ? "∞" : fmt(res.elast.ed, 2)}`;
+          els.kpiPSSub.textContent = `E_s = ${res.elast.es === Infinity ? "∞" : fmt(res.elast.es, 2)}`;
+          els.kpiDWLSub.textContent = `总剩余 TS = ${res.totalSurplus === Infinity ? "∞" : fmt(res.totalSurplus, 0)}`;
+        }
+
+        // Elasticity pills on sliders
+        els.pillEd.textContent = "|E_d| = " + fmtElast(res.elast.ed);
+        els.pillEs.textContent = "E_s = " + fmtElast(res.elast.es);
+
+        // Stacked Bars
+        updateBars(res);
+
+        // Live CS / PS Formula Substitution
+        updateFormulas(res);
+
+        // Live Analysis Text
+        updateAnalysis(res);
+      }
+
+      function updateFormulas(res) {
+        const L = res.L;
+        const Q = res.Qact;
+
+        // Banner
+        const taxPart = state.mode === "tax" && state.tax > 0
+          ? ` &nbsp;｜&nbsp; 税收 = T·Q = ${state.tax} × ${fmt(Q, 1)} = <strong>${fmt(res.taxRev, 1)}</strong>`
+          : "";
+        const dwlPart = res.dwl.infinite
+          ? ` &nbsp;｜&nbsp; DWL = <strong style="color:var(--c-dwl);">∞</strong>`
+          : res.dwl.val > 0.2
+          ? ` &nbsp;｜&nbsp; DWL = <strong style="color:var(--c-dwl);">${fmt(res.dwl.val, 1)}</strong>`
+          : ` &nbsp;｜&nbsp; DWL = <strong>0</strong>`;
+        els.sdFormulaBanner.innerHTML =
+          `<strong>通用积分：</strong>CS = ∫₀<sup>Q</sup> [P<sub>D</sub>(q) − P<sub>b</sub>] dq &nbsp;｜&nbsp; PS = ∫₀<sup>Q</sup> [P<sub>s</sub> − P<sub>S</sub>(q)] dq = TR − VC${taxPart}${dwlPart}`;
+
+        // CS Formula
+        if (Q <= 0.01) {
+          els.csShapeTag.textContent = "无交易";
+          els.sdFormulaCS.innerHTML = `实际成交量 Q = 0 ⇒ CS = <strong>0</strong>`;
+        } else if (L.sD === 0) {
+          const pd = L.RD / L.cD;
+          els.csShapeTag.textContent = "完全弹性 (水平线)";
+          if (pd - res.Pb > 0.05) {
+            els.sdFormulaCS.innerHTML =
+              `P<sub>D</sub> 恒为 ${fmt(pd, 1)}（买价 P<sub>b</sub>=${fmt(res.Pb, 1)}）<br>` +
+              `CS = (${fmt(pd, 1)} − ${fmt(res.Pb, 1)}) × ${fmt(Q, 1)} = <strong style="color:#0284c7;">${fmt(res.cs.val, 1)}</strong>`;
+          } else {
+            els.sdFormulaCS.innerHTML =
+              `需求曲线水平（P<sub>D</sub> = P<sub>b</sub> = ${fmt(pd, 1)}）<br>` +
+              `所有买方支付意愿等于市场价 ⇒ CS = <strong style="color:#0284c7;">0</strong>`;
+          }
+        } else if (L.cD === 0) {
+          els.csShapeTag.textContent = "完全非弹性 (垂直线)";
+          els.sdFormulaCS.innerHTML =
+            `需求量固定为 Q = ${fmt(L.RD / L.sD, 1)}（刚需无支付上限）<br>` +
+            `纵截距 P<sub>D</sub>(0) → +∞ ⇒ 理论 CS = <strong style="color:#0284c7;">∞</strong>`;
+        } else {
+          const p0 = priceD(L, 0);
+          const pQ = priceD(L, Q);
+          if (Math.abs(pQ - res.Pb) < 0.2) {
+            els.csShapeTag.textContent = "三角形面积";
+            els.sdFormulaCS.innerHTML =
+              `CS = ½ × (P<sub>D</sub>(0) − P<sub>b</sub>) × Q<br>` +
+              `&nbsp;&nbsp;&nbsp;= ½ × (${fmt(p0, 1)} − ${fmt(res.Pb, 1)}) × ${fmt(Q, 1)} = <strong style="color:#0284c7;">${fmt(res.cs.val, 1)}</strong>`;
+          } else {
+            els.csShapeTag.textContent = "梯形面积 (有效限价)";
+            els.sdFormulaCS.innerHTML =
+              `CS = ½ × [(P<sub>D</sub>(0) − P<sub>b</sub>) + (P<sub>D</sub>(Q) − P<sub>b</sub>)] × Q<br>` +
+              `&nbsp;&nbsp;&nbsp;= ½ × [(${fmt(p0, 1)} − ${fmt(res.Pb, 1)}) + (${fmt(pQ, 1)} − ${fmt(res.Pb, 1)})] × ${fmt(Q, 1)} = <strong style="color:#0284c7;">${fmt(res.cs.val, 1)}</strong>`;
+          }
+        }
+
+        // PS Formula
+        if (Q <= 0.01 || res.Ps <= 0) {
+          els.psShapeTag.textContent = "无交易";
+          els.sdFormulaPS.innerHTML = `实际成交量 Q = 0 ⇒ PS = <strong>0</strong>`;
+        } else if (L.sS === 0) {
+          const psLine = L.RS / L.cS;
+          els.psShapeTag.textContent = "完全弹性 (水平线)";
+          if (res.Ps - psLine > 0.05) {
+            els.sdFormulaPS.innerHTML =
+              `供给线水平（MC = ${fmt(psLine, 1)}，售价 P<sub>s</sub>=${fmt(res.Ps, 1)}）<br>` +
+              `PS = (${fmt(res.Ps, 1)} − ${fmt(psLine, 1)}) × ${fmt(Q, 1)} = <strong style="color:#059669;">${fmt(res.ps.val, 1)}</strong>`;
+          } else {
+            els.sdFormulaPS.innerHTML =
+              `供给曲线水平（P<sub>S</sub> = P<sub>s</sub> = ${fmt(psLine, 1)}）<br>` +
+              `边际成本恒定等于售价 ⇒ PS = <strong style="color:#059669;">0</strong>`;
+          }
+        } else if (L.cS === 0) {
+          els.psShapeTag.textContent = "完全非弹性 (经济租矩形)";
+          els.sdFormulaPS.innerHTML =
+            `供给量固定为 Q = ${fmt(-L.RS / L.sS, 1)}（零边际机会成本）<br>` +
+            `PS = P<sub>s</sub> × Q = ${fmt(res.Ps, 1)} × ${fmt(Q, 1)} = <strong style="color:#059669;">${fmt(res.ps.val, 1)}</strong>`;
+        } else {
+          const p0 = priceS(L, 0);
+          const pQ = priceS(L, Q);
+          if (p0 >= 0) {
+            if (Math.abs(res.Ps - pQ) < 0.2) {
+              els.psShapeTag.textContent = "三角形面积";
+              els.sdFormulaPS.innerHTML =
+                `PS = ½ × (P<sub>s</sub> − P<sub>S</sub>(0)) × Q<br>` +
+                `&nbsp;&nbsp;&nbsp;= ½ × (${fmt(res.Ps, 1)} − ${fmt(p0, 1)}) × ${fmt(Q, 1)} = <strong style="color:#059669;">${fmt(res.ps.val, 1)}</strong>`;
+            } else {
+              els.psShapeTag.textContent = "梯形面积 (有效限价)";
+              els.sdFormulaPS.innerHTML =
+                `PS = ½ × [(P<sub>s</sub> − P<sub>S</sub>(0)) + (P<sub>s</sub> − P<sub>S</sub>(Q))] × Q<br>` +
+                `&nbsp;&nbsp;&nbsp;= ½ × [(${fmt(res.Ps, 1)} − ${fmt(p0, 1)}) + (${fmt(res.Ps, 1)} − ${fmt(pQ, 1)})] × ${fmt(Q, 1)} = <strong style="color:#059669;">${fmt(res.ps.val, 1)}</strong>`;
+            }
+          } else {
+            const q0 = -L.RS / L.sS;
+            els.psShapeTag.textContent = "分段 (矩形 + 梯/三角形)";
+            els.sdFormulaPS.innerHTML =
+              `供给线交横轴于 q₀ = ${fmt(q0, 1)}（P ≥ 0 截断）<br>` +
+              `PS = P<sub>s</sub>·min(q₀,Q) + 右段面积 = <strong style="color:#059669;">${fmt(res.ps.val, 1)}</strong>`;
+          }
+        }
+      }
+
+      function updateBars(res) {
+        // 1. Welfare Breakdown Bar
+        if (res.cs.infinite) {
+          els.welfareSummaryText.textContent = "需求完全非弹性：理论 CS 趋于 ∞";
+          els.welfareBar.innerHTML = `
+            <div class="bar-seg" style="width:55%; background:var(--c-cs);">CS = ∞</div>
+            <div class="bar-seg" style="width:25%; background:var(--c-ps);">PS ${fmt(res.ps.val, 0)}</div>
+            ${res.taxRev > 0 ? `<div class="bar-seg" style="width:20%; background:var(--c-tax-b);">税 ${fmt(res.taxRev, 0)}</div>` : ""}
+          `;
+          els.welfareLegend.innerHTML = `
+            <span><i style="background:var(--c-cs)"></i>CS: ∞</span>
+            <span><i style="background:var(--c-ps)"></i>PS: ${fmt(res.ps.val, 0)}</span>
+            ${res.taxRev > 0 ? `<span><i style="background:var(--c-tax-b)"></i>税收: ${fmt(res.taxRev, 0)}</span>` : ""}
+            <span><i style="background:var(--c-dwl)"></i>DWL: ${res.dwl.infinite ? "∞" : fmt(res.dwl.val, 0)}</span>
+          `;
+        } else {
+          const denom = Math.max(1, res.cs.val + res.ps.val + res.taxRev + (res.dwl.infinite ? 0 : res.dwl.val));
+          const eff = ((res.cs.val + res.ps.val + res.taxRev) / denom) * 100;
+          els.welfareSummaryText.textContent = `资源配置效率 ${eff.toFixed(1)}%`;
+
+          const pCS = (res.cs.val / denom) * 100;
+          const pPS = (res.ps.val / denom) * 100;
+          const pTax = (res.taxRev / denom) * 100;
+          const pDWL = ((res.dwl.infinite ? 0 : res.dwl.val) / denom) * 100;
+
+          els.welfareBar.innerHTML = `
+            <div class="bar-seg" style="width:${pCS}%; background:var(--c-cs);">${pCS > 12 ? "CS" : ""}</div>
+            <div class="bar-seg" style="width:${pPS}%; background:var(--c-ps);">${pPS > 12 ? "PS" : ""}</div>
+            <div class="bar-seg" style="width:${pTax}%; background:var(--c-tax-b);">${pTax > 10 ? "税收" : ""}</div>
+            <div class="bar-seg" style="width:${pDWL}%; background:var(--c-dwl);">${pDWL > 10 ? "DWL" : ""}</div>
+          `;
+          els.welfareLegend.innerHTML = `
+            <span><i style="background:var(--c-cs)"></i>CS ${fmt(res.cs.val, 0)}</span>
+            <span><i style="background:var(--c-ps)"></i>PS ${fmt(res.ps.val, 0)}</span>
+            ${res.taxRev > 0 ? `<span><i style="background:var(--c-tax-b)"></i>税收 ${fmt(res.taxRev, 0)}</span>` : ""}
+            <span><i style="background:var(--c-dwl)"></i>DWL ${fmt(res.dwl.val, 0)}</span>
+          `;
+        }
+
+        // 2. Tax Incidence / Relative Elasticity Bar
+        const bPct = res.buyerShare * 100;
+        const sPct = res.sellerShare * 100;
+        if (state.mode === "tax" && state.tax > 0) {
+          els.sideBarTitle.textContent = "税负转嫁比例（由相对弹性决定）";
+          els.sideBarSub.textContent = `ΔPb=+${fmt(res.Pb - res.Peq, 1)} ｜ ΔPs=${fmt(res.Ps - res.Peq, 1)}`;
+        } else {
+          els.sideBarTitle.textContent = "潜在税负分担比例（弹性灵敏度）";
+          els.sideBarSub.textContent = "若征税，弹性越小承担越多";
+        }
+
+        els.incidenceBar.innerHTML = `
+          <div class="bar-seg" style="width:${bPct}%; background:var(--c-tax-b);">${bPct >= 14 ? `买方 ${Math.round(bPct)}%` : ""}</div>
+          <div class="bar-seg" style="width:${sPct}%; background:var(--c-tax-s);">${sPct >= 14 ? `卖方 ${Math.round(sPct)}%` : ""}</div>
+        `;
+        els.incidenceLegend.innerHTML = `
+          <span><i style="background:var(--c-tax-b)"></i>买方承担 ${bPct.toFixed(1)}%</span>
+          <span><i style="background:var(--c-tax-s)"></i>卖方承担 ${sPct.toFixed(1)}%</span>
+        `;
+      }
+
+      function updateAnalysis(res) {
+        const lines = [];
+
+        // Special elasticity callouts
+        if (state.dAngle === 0) {
+          lines.push(`<p><strong>需求完全弹性（|E<sub>d</sub>| = ∞）：</strong>需求曲线为水平线，消费者只愿支付固定价格 <strong>${fmt(res.Peq, 1)}</strong>，任何涨价都会使需求降至零。此时<strong>消费者剩余 CS = 0</strong>，若征税则 <strong>100% 税负由卖方承担</strong>。</p>`);
+        } else if (state.dAngle === 90) {
+          lines.push(`<p><strong>需求完全非弹性（|E<sub>d</sub>| = 0）：</strong>需求曲线为垂直线（如刚需急救药品），无论价格如何变化需求量恒为 <strong>${fmt(res.Qeq, 1)}</strong>。若征税，<strong>100% 税负转嫁给买方</strong>，成交量不变，<strong>无谓损失 DWL = 0</strong>。</p>`);
+        }
+
+        if (state.sAngle === 0) {
+          lines.push(`<p><strong>供给完全弹性（E<sub>s</sub> = ∞）：</strong>供给曲线为水平线（边际成本恒定），<strong>生产者剩余 PS = 0</strong>；若征税，<strong>100% 税负由买方承担</strong>。</p>`);
+        } else if (state.sAngle === 90) {
+          lines.push(`<p><strong>供给完全非弹性（E<sub>s</sub> = 0）：</strong>供给量固定为 <strong>${fmt(res.Qeq, 1)}</strong>（如稀缺土地、名画、球场座位），卖方全部收入构成<strong>生产者剩余（经济租）</strong>；若征税，<strong>100% 税负由卖方承担</strong>且 <strong>DWL = 0</strong>。</p>`);
+        }
+
+        // Policy analysis
+        if (state.mode === "free") {
+          lines.push(`<p><strong>自由市场均衡：</strong>市场在 <strong>Q* = ${fmt(res.Qeq, 1)}，P* = ${fmt(res.Peq, 1)}</strong> 处出清，需求点弹性 <strong>${fmtElast(res.elast.ed)}</strong>，供给点弹性 <strong>${fmtElast(res.elast.es)}</strong>，社会总剩余最大化。</p>`);
+        } else if (state.mode === "tax") {
+          if (state.tax === 0) {
+            lines.push(`<p><strong>零税率：</strong>当前税额 T = 0，市场等同于自由均衡。</p>`);
+          } else if (res.Qact <= 0) {
+            lines.push(`<p><strong>禁止性税收：</strong>税额 T = ${state.tax} 过高，导致所有原本有利可图的交易消失，政府税收为 0，原本的全部社会总剩余转化为无谓损失。</p>`);
+          } else {
+            lines.push(`<p><strong>税收楔子与归宿：</strong>征收从量税 <strong>T = ${state.tax}</strong> 后，买方支付 <strong>P<sub>b</sub> = ${fmt(res.Pb, 1)}</strong>（上涨 +${fmt(res.Pb - res.Peq, 1)}），卖方实得 <strong>P<sub>s</sub> = ${fmt(res.Ps, 1)}</strong>（下降 −${fmt(res.Peq - res.Ps, 1)}），成交量由 ${fmt(res.Qeq, 1)} 缩减至 <strong>${fmt(res.Qact, 1)}</strong>。</p>`);
+            lines.push(`<p><strong>经济规律：</strong>买方承担 <strong>${(res.buyerShare * 100).toFixed(1)}%</strong>、卖方承担 <strong>${(res.sellerShare * 100).toFixed(1)}%</strong> —— <strong>弹性较小的一方承担更多税负</strong>，且与法定向买方还是卖方征税无关。</p>`);
+          }
+        } else if (state.mode === "ceiling") {
+          if (res.isBinding) {
+            lines.push(`<p><strong>有效价格上限（短缺）：</strong>最高限价 <strong>P<sub>max</sub> = ${state.ceiling}</strong> 低于均衡价 ${fmt(res.Peq, 1)}，刺激需求至 <strong>Q<sub>d</sub> = ${res.L.sD === 0 ? "∞" : fmt(res.qdCtrl, 1)}</strong>，但抑制供给至 <strong>Q<sub>s</sub> = ${fmt(res.qsCtrl, 1)}</strong>，造成 <strong>${res.L.sD === 0 ? "∞" : fmt(res.shortage, 1)}</strong> 单位的<strong>市场短缺</strong>。</p>`);
+            lines.push(`<p><strong>福利再分配：</strong>部分生产者剩余转移给仍买到商品的消费者，但因交易量萎缩（短边原则 Q = Q<sub>s</sub>），产生 <strong>DWL = ${res.dwl.infinite ? "∞" : fmt(res.dwl.val, 0)}</strong> 的无谓损失。</p>`);
+          } else {
+            lines.push(`<p><strong>无效价格上限：</strong>最高限价 ${state.ceiling} 高于市场均衡价 ${fmt(res.Peq, 1)}，对市场无约束力，不会引发短缺。</p>`);
+          }
+        } else if (state.mode === "floor") {
+          if (res.isBinding) {
+            lines.push(`<p><strong>有效价格下限（过剩）：</strong>最低限价 <strong>P<sub>min</sub> = ${state.floor}</strong> 高于均衡价 ${fmt(res.Peq, 1)}，刺激供给至 <strong>Q<sub>s</sub> = ${res.L.sS === 0 ? "∞" : fmt(res.qsCtrl, 1)}</strong>，但抑制需求至 <strong>Q<sub>d</sub> = ${fmt(res.qdCtrl, 1)}</strong>，造成 <strong>${res.L.sS === 0 ? "∞" : fmt(res.surplus, 1)}</strong> 单位的<strong>市场过剩</strong>。</p>`);
+            lines.push(`<p><strong>福利影响：</strong>仍能售出的卖家获益（PS 可能增加），但消费者剩余大幅收缩，交易量萎缩至 Q<sub>d</sub> 导致 <strong>DWL = ${fmt(res.dwl.val, 0)}</strong>。</p>`);
+          } else {
+            lines.push(`<p><strong>无效价格下限：</strong>最低限价 ${state.floor} 低于市场均衡价 ${fmt(res.Peq, 1)}，对市场无约束力，不会引发过剩。</p>`);
+          }
+        }
+
+        els.analysisBox.innerHTML = lines.join("");
+      }
+
+      // ---------- Sync Controls & Render ----------
+      function syncControls() {
+        // Mode tabs & panels
+        els.modeTabs.forEach((t) => t.classList.toggle("active", t.dataset.mode === state.mode));
+        els.modePanelFree.style.display = state.mode === "free" ? "block" : "none";
+        els.modePanelTax.style.display = state.mode === "tax" ? "block" : "none";
+        els.modePanelCeiling.style.display = state.mode === "ceiling" ? "block" : "none";
+        els.modePanelFloor.style.display = state.mode === "floor" ? "block" : "none";
+
+        els.taxPayerPills.forEach((b) => b.classList.toggle("active", b.dataset.payer === state.taxPayer));
+
+        // Sliders
+        els.sliderTax.value = state.tax;
+        els.valTax.textContent = state.tax;
+        els.sliderCeiling.value = state.ceiling;
+        els.valCeiling.textContent = state.ceiling;
+        els.sliderFloor.value = state.floor;
+        els.valFloor.textContent = state.floor;
+
+        els.sliderDAngle.value = state.dAngle;
+        els.valDAngle.textContent = `${state.dAngle}°`;
+        els.sliderDShift.value = state.dShift;
+        els.valDShift.textContent = (state.dShift > 0 ? "+" : "") + state.dShift;
+
+        els.sliderSAngle.value = state.sAngle;
+        els.valSAngle.textContent = `${state.sAngle}°`;
+        els.sliderSShift.value = state.sShift;
+        els.valSShift.textContent = (state.sShift > 0 ? "+" : "") + state.sShift;
+
+        // Quick elasticity active states
+        els.quickElastGroups.forEach((grp) => {
+          const key = grp.dataset.target;
+          grp.querySelectorAll(".qbtn").forEach((btn) => {
+            btn.classList.toggle("active", Number(btn.dataset.val) === state[key]);
+          });
+        });
+      }
+
+      function clearPresets() {
+        els.presetBtns.forEach((b) => b.classList.remove("active"));
+      }
+
+      let lastRes = null;
+      function renderAll() {
+        syncControls();
+        lastRes = solveMarket(state);
+        renderChart(lastRes);
+        renderCrosshair(lastRes);
+        updateUI(lastRes);
+      }
+
+      // ---------- Events ----------
+      els.modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          clearPresets();
+          renderAll();
+        });
+      });
+
+      els.taxPayerPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.taxPayer = pill.dataset.payer;
+          renderAll();
+        });
+      });
+
+      function bindRange(el, key) {
+        el.addEventListener("input", () => {
+          state[key] = Number(el.value);
+          clearPresets();
+          renderAll();
+        });
+      }
+      bindRange(els.sliderTax, "tax");
+      bindRange(els.sliderCeiling, "ceiling");
+      bindRange(els.sliderFloor, "floor");
+      bindRange(els.sliderDAngle, "dAngle");
+      bindRange(els.sliderDShift, "dShift");
+      bindRange(els.sliderSAngle, "sAngle");
+      bindRange(els.sliderSShift, "sShift");
+
+      els.quickElastGroups.forEach((grp) => {
+        const key = grp.dataset.target;
+        grp.querySelectorAll(".qbtn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state[key] = Number(btn.dataset.val);
+            clearPresets();
+            renderAll();
+          });
+        });
+      });
+
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          clearPresets();
+          btn.classList.add("active");
+          renderAll();
+        });
+      });
+
+      [els.chkSurplus, els.chkTaxSplit, els.chkShifted, els.chkAnnotations].forEach((c) => {
+        c.addEventListener("change", renderAll);
+      });
+
+      els.btnLockBaseline.addEventListener("click", () => {
+        if (baseline) {
+          baseline = null;
+          els.btnLockBaseline.classList.remove("active-lock");
+          els.lockLabel.textContent = "锁定对比基准";
+        } else {
+          baseline = { params: { ...state }, res: solveMarket(state) };
+          els.btnLockBaseline.classList.add("active-lock");
+          els.lockLabel.textContent = "已锁定对比（点击清除）";
+        }
+        renderAll();
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        Object.assign(state, PRESETS.free);
+        baseline = null;
+        els.btnLockBaseline.classList.remove("active-lock");
+        els.lockLabel.textContent = "锁定对比基准";
+        clearPresets();
+        els.presetBtns[0].classList.add("active");
+        renderAll();
+      });
+
+      // ---------- Chart Dragging & Hover Tooltip ----------
+      function svgCoords(e) {
+        const rect = els.chart.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * CHART.w,
+          y: ((e.clientY - rect.top) / rect.height) * CHART.h,
+          relX: e.clientX - rect.left,
+          relY: e.clientY - rect.top,
+          rect,
+        };
+      }
+
+      function updateTooltip(q, p, relX, relY, rect) {
+        if (!lastRes || lastRes.degenerate) return;
+        const L = lastRes.L;
+        const qd = L.sD === 0 ? (p <= L.RD / L.cD ? "∞" : "0") : fmt(Math.max(0, qtyD(L, p)), 1);
+        const qs = L.sS === 0 ? (p >= L.RS / L.cS ? "∞" : "0") : fmt(Math.max(0, qtyS(L, p)), 1);
+
+        let gapLine = "";
+        if (L.sD !== 0 && L.sS !== 0) {
+          const diff = Math.max(0, qtyD(L, p)) - Math.max(0, qtyS(L, p));
+          if (Math.abs(diff) < 0.8) {
+            gapLine = `<div class="tooltip-row"><span>价格 P 处状态</span><strong style="color:#34d399">接近出清均衡</strong></div>`;
+          } else if (diff > 0) {
+            gapLine = `<div class="tooltip-row"><span>价格 P 处状态</span><strong style="color:#fb7185">短缺 ${diff.toFixed(1)}</strong></div>`;
+          } else {
+            gapLine = `<div class="tooltip-row"><span>价格 P 处状态</span><strong style="color:#fbbf24">过剩 ${Math.abs(diff).toFixed(1)}</strong></div>`;
+          }
+        }
+
+        els.tooltip.innerHTML = `
+          <div style="font-weight:700; margin-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:3px;">
+            指针位置：P = ${fmt(p, 1)} ｜ Q = ${fmt(q, 1)}
+          </div>
+          <div class="tooltip-row"><span><i class="tooltip-dot" style="background:var(--c-d)"></i>该价格下需求量 Q_d</span><strong>${qd}</strong></div>
+          <div class="tooltip-row"><span><i class="tooltip-dot" style="background:var(--c-s)"></i>该价格下供给量 Q_s</span><strong>${qs}</strong></div>
+          ${gapLine}
+        `;
+
+        const tipW = 205, tipH = 104;
+        let left = relX + 16;
+        let top = relY - 12;
+        if (left + tipW > rect.width - 8) left = relX - tipW - 16;
+        if (top + tipH > rect.height - 8) top = rect.height - tipH - 8;
+        if (top < 6) top = 6;
+        els.tooltip.style.left = left + "px";
+        els.tooltip.style.top = top + "px";
+        els.tooltip.classList.add("visible");
+      }
+
+      els.chart.addEventListener("pointerdown", (e) => {
+        const target = e.target;
+        if (target && target.dataset && target.dataset.drag) {
+          dragging = target.dataset.drag;
+          const pt = svgCoords(e);
+          dragStart = {
+            q: invX(pt.x),
+            p: invY(pt.y),
+            dShift: state.dShift,
+            sShift: state.sShift,
+            ceiling: state.ceiling,
+            floor: state.floor,
+          };
+          els.chart.setPointerCapture(e.pointerId);
+          els.tooltip.classList.remove("visible");
+          clearPresets();
+          e.preventDefault();
+        }
+      });
+
+      els.chart.addEventListener("pointermove", (e) => {
+        const pt = svgCoords(e);
+        const curQ = invX(pt.x);
+        const curP = invY(pt.y);
+
+        if (dragging && dragStart) {
+          const dq = curQ - dragStart.q;
+          const dp = curP - dragStart.p;
+          if (dragging === "D") {
+            // Project drag along demand shift direction (cD*dp + sD*dq)/(cD + sD)
+            const th = state.dAngle * DEG;
+            const c = Math.cos(th), s = Math.sin(th);
+            const delta = (c * dp + s * dq) / (c + s);
+            state.dShift = Math.max(-30, Math.min(30, Math.round(dragStart.dShift + delta)));
+          } else if (dragging === "S") {
+            // Supply increase is right (+dq) / down (-dp)
+            const th = state.sAngle * DEG;
+            const c = Math.cos(th), s = Math.sin(th);
+            const delta = (s * dq - c * dp) / (c + s);
+            state.sShift = Math.max(-30, Math.min(30, Math.round(dragStart.sShift + delta)));
+          } else if (dragging === "CTRL") {
+            const pNew = Math.max(5, Math.min(95, Math.round(curP)));
+            if (state.mode === "ceiling") state.ceiling = pNew;
+            else if (state.mode === "floor") state.floor = pNew;
+          }
+          renderAll();
+          return;
+        }
+
+        if (curQ >= 0 && curQ <= Q_MAX && curP >= 0 && curP <= P_MAX) {
+          hoverPt = { q: curQ, p: curP };
+          renderCrosshair(lastRes);
+          updateTooltip(curQ, curP, pt.relX, pt.relY, pt.rect);
+        } else {
+          if (hoverPt) {
+            hoverPt = null;
+            renderCrosshair(lastRes);
+          }
+          els.tooltip.classList.remove("visible");
+        }
+      });
+
+      function endDrag() {
+        if (dragging) {
+          dragging = null;
+          dragStart = null;
+          renderAll();
+        }
+      }
+
+      els.chart.addEventListener("pointerup", endDrag);
+      els.chart.addEventListener("pointercancel", endDrag);
+      els.chart.addEventListener("pointerleave", () => {
+        if (!dragging) {
+          hoverPt = null;
+          els.tooltip.classList.remove("visible");
+          renderCrosshair(lastRes);
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

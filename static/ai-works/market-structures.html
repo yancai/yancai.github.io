@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>完全竞争 vs 垄断竞争 vs 完全垄断 — 三大市场结构交互对比 [v1.0 · 2026-12-05]</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --c-pc: #059669;
+      --c-pc-soft: #ecfdf5;
+      --c-mc-mkt: #2563eb;
+      --c-mc-soft: #eff6ff;
+      --c-mono: #7c3aed;
+      --c-mono-soft: #f5f3ff;
+
+      --c-ar: #2563eb;
+      --c-mr: #7c3aed;
+      --c-mc: #dc2626;
+      --c-atc: #d97706;
+      --c-profit: #059669;
+      --c-profit-fill: rgba(16, 185, 129, 0.20);
+      --c-loss: #e11d48;
+      --c-loss-fill: rgba(225, 29, 72, 0.17);
+      --c-dwl: #9333ea;
+      --c-excess: #ea580c;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 18px 22px 36px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-secondary);
+      background: #e2e8f0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn.animate-btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn.animate-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn.animate-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Legend Banner */
+    .global-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 15px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* 3-Panel Hero Diagrams */
+    .trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .trio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .market-card {
+      padding: 13px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      border-top: 4px solid var(--accent, #2563eb);
+    }
+
+    .market-card.pc { --accent: var(--c-pc); }
+    .market-card.mc { --accent: var(--c-mc-mkt); }
+    .market-card.mono { --accent: var(--c-mono); }
+
+    .market-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .market-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .market-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pill.profit { background: #dcfce7; color: #166534; }
+    .status-pill.zero { background: #fef3c7; color: #92400e; }
+    .status-pill.loss { background: #ffe4e6; color: #9f1239; }
+
+    .svg-wrap {
+      width: 100%;
+      position: relative;
+      user-select: none;
+    }
+
+    svg.tri-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Per-panel Mini KPI Grid */
+    .mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mkpi {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .mkpi-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mkpi-val {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      margin-top: 1px;
+    }
+
+    .mkpi-val.pos { color: var(--c-profit); }
+    .mkpi-val.neg { color: var(--c-loss); }
+    .mkpi-val.warn { color: var(--c-excess); }
+    .mkpi-val.accent { color: var(--accent); }
+
+    .panel-takeaway {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.55;
+    }
+
+    .panel-takeaway strong {
+      color: var(--text);
+    }
+
+    /* Control Strip */
+    .controls-card {
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .controls-top h2 {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-pill:hover {
+      border-color: #94a3b8;
+      color: var(--text);
+    }
+
+    .preset-pill.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    @media (max-width: 1020px) {
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 580px) {
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #fcfdff;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+
+    .slider-meta label {
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #2563eb);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #2563eb);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    .slider-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      accent-color: #2563eb;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Market Power Spectrum */
+    .spectrum-card {
+      padding: 13px 16px;
+      margin-bottom: 14px;
+    }
+
+    .spectrum-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .spectrum-head h2 {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .spectrum-track {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #3b82f6 48%, #7c3aed 100%);
+      margin: 24px 12px 26px;
+    }
+
+    .spec-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      transition: left 0.15s ease;
+    }
+
+    .spec-label {
+      position: absolute;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: left 0.15s ease;
+    }
+
+    .spec-label.top { bottom: 20px; }
+    .spec-label.bot { top: 20px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* Comprehensive Comparison Table */
+    .table-card {
+      padding: 14px 16px 16px;
+    }
+
+    .table-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .table-head h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .table-head small {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.matrix th,
+    table.matrix td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.matrix thead th {
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    table.matrix thead th.col-pc { color: var(--c-pc); border-top: 3px solid var(--c-pc); }
+    table.matrix thead th.col-mc { color: var(--c-mc-mkt); border-top: 3px solid var(--c-mc-mkt); }
+    table.matrix thead th.col-mono { color: var(--c-mono); border-top: 3px solid var(--c-mono); }
+
+    table.matrix tr.section-row td {
+      background: #f1f5f9;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      letter-spacing: 0.02em;
+    }
+
+    table.matrix tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tag.good { background: #dcfce7; color: #166534; }
+    .tag.mid { background: #dbeafe; color: #1e40af; }
+    .tag.warn { background: #ffedd5; color: #9a3412; }
+    .tag.bad { background: #f3e8ff; color: #6b21a8; }
+    .tag.loss { background: #ffe4e6; color: #9f1239; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>
+          完全竞争 vs 垄断竞争 vs 完全垄断 — 三大市场结构对比
+          <span class="version-badge">v1.0 · 2026-12-05</span>
+        </h1>
+        <p>三张图采用完全相同的厂商成本曲线（MC 与 ATC），直观对比需求曲线形态、长期自由进入相切机制、过剩产能、加价能力与经济利润差异</p>
+      </div>
+      <div class="header-actions">
+        <div class="seg-switch" id="horizonSwitch">
+          <button type="button" class="seg-btn active" data-horizon="long">长期均衡（经典三图）</button>
+          <button type="button" class="seg-btn" data-horizon="short">短期均衡（盈利 / 亏损）</button>
+        </div>
+        <button id="btnAnimateLR" class="btn animate-btn" title="动态演示短期盈利如何通过新厂商自由进入演化至长期均衡">
+          ▶ 演示长期进入演化
+        </button>
+        <button id="btnReset" class="btn">↺ 重置默认</button>
+      </div>
+    </header>
+
+    <!-- Shared Curve Legend -->
+    <div class="card global-legend">
+      <div class="legend-items">
+        <span class="legend-item"><i class="swatch" style="background:var(--c-ar);"></i>需求 D (AR)</span>
+        <span class="legend-item"><i class="swatch" style="background:var(--c-mr);"></i>边际收益 MR</span>
+        <span class="legend-item"><i class="swatch" style="background:var(--c-mc);"></i>边际成本 MC</span>
+        <span class="legend-item"><i class="swatch" style="background:var(--c-atc);"></i>平均总成本 ATC</span>
+        <span class="legend-item"><i class="swatch-box" style="background:var(--c-profit-fill); border:1.5px solid var(--c-profit);"></i>经济利润</span>
+        <span class="legend-item"><i class="swatch-box" style="background:var(--c-loss-fill); border:1.5px solid var(--c-loss);"></i>经济亏损</span>
+        <span class="legend-item"><i class="swatch" style="background:var(--c-excess);"></i>过剩产能 (Q_有效 − Q*)</span>
+        <span class="legend-item"><i class="swatch-box" style="background:rgba(147,51,234,0.18); border:1.5px dashed var(--c-dwl);"></i>无谓损失 DWL</span>
+      </div>
+      <span id="horizonSummary" style="font-weight:700; color:var(--text);">当前：长期均衡（自由进入使完全竞争与垄断竞争利润归零）</span>
+    </div>
+
+    <!-- Trio Side-by-Side Interactive Diagrams -->
+    <section class="trio-grid">
+      <!-- Panel 1: Perfect Competition -->
+      <article class="card market-card pc">
+        <div class="market-head">
+          <div>
+            <div class="market-title">一、完全竞争（单个厂商）</div>
+            <div class="market-sub">价格接受者 · 水平需求线 P = AR = MR · 自由进出</div>
+          </div>
+          <span id="pillPC" class="status-pill zero">Π = 0</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svgPC" class="tri-chart" viewBox="0 0 430 335" aria-label="完全竞争厂商均衡图"></svg>
+        </div>
+        <div class="mini-kpis" id="kpiPC"></div>
+        <div class="panel-takeaway" id="notePC"></div>
+      </article>
+
+      <!-- Panel 2: Monopolistic Competition -->
+      <article class="card market-card mc">
+        <div class="market-head">
+          <div>
+            <div class="market-title">二、垄断竞争（典型厂商）</div>
+            <div class="market-sub">产品差异化 · 较平缓需求线 D &gt; MR · 自由进出</div>
+          </div>
+          <span id="pillMC" class="status-pill zero">Π = 0</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svgMC" class="tri-chart" viewBox="0 0 430 335" aria-label="垄断竞争厂商均衡图"></svg>
+        </div>
+        <div class="mini-kpis" id="kpiMC"></div>
+        <div class="panel-takeaway" id="noteMC"></div>
+      </article>
+
+      <!-- Panel 3: Monopoly -->
+      <article class="card market-card mono">
+        <div class="market-head">
+          <div>
+            <div class="market-title">三、完全垄断（独家厂商）</div>
+            <div class="market-sub">高进入壁垒 · 陡峭市场需求线 D &gt; MR · 持久加价</div>
+          </div>
+          <span id="pillMono" class="status-pill profit">Π &gt; 0</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svgMono" class="tri-chart" viewBox="0 0 430 335" aria-label="完全垄断厂商均衡图"></svg>
+        </div>
+        <div class="mini-kpis" id="kpiMono"></div>
+        <div class="panel-takeaway" id="noteMono"></div>
+      </article>
+    </section>
+
+    <!-- Interactive Controls Strip -->
+    <section class="card controls-card">
+      <div class="controls-top">
+        <h2>交互参数与场景控制</h2>
+        <div class="preset-pills" id="presetPills">
+          <button type="button" class="preset-pill active" data-preset="longClassic">① 长期经典三图</button>
+          <button type="button" class="preset-pill" data-preset="shortBoom">② 短期景气（三者均盈利）</button>
+          <button type="button" class="preset-pill" data-preset="shortSlump">③ 短期低迷（竞争与垄断竞争亏损）</button>
+          <button type="button" class="preset-pill" data-preset="highDiff">④ 强品牌差异化（垄断竞争靠近垄断）</button>
+          <button type="button" class="preset-pill" data-preset="lowDiff">⑤ 弱差异化（垄断竞争趋近完全竞争）</button>
+          <button type="button" class="preset-pill" data-preset="highFC">⑥ 固定成本上升（有效规模扩大）</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-card">
+          <div class="slider-meta">
+            <label for="sliderDiff">产品差异化 b_mc（垄断竞争陡峭度）</label>
+            <span id="valDiff" class="slider-val">0.75</span>
+          </div>
+          <input id="sliderDiff" type="range" min="0.15" max="1.60" step="0.05" value="0.75" style="--thumb-color: var(--c-mc-mkt);" />
+          <div class="slider-hint">越小越接近完全竞争（过剩产能缩小），越大越像垄断</div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-meta">
+            <label id="lblBoom" for="sliderBoom">短期景气 / 需求偏移 Δ</label>
+            <span id="valBoom" class="slider-val">+16</span>
+          </div>
+          <input id="sliderBoom" type="range" min="-16" max="28" step="1" value="16" style="--thumb-color: var(--c-mono);" />
+          <div id="hintBoom" class="slider-hint">长期模式下仅影响受壁垒保护的垄断者需求</div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-meta">
+            <label for="sliderFC">固定成本 FC（三图共享 ATC）</label>
+            <span id="valFC" class="slider-val">650</span>
+          </div>
+          <input id="sliderFC" type="range" min="200" max="1400" step="25" value="650" style="--thumb-color: var(--c-atc);" />
+          <div class="slider-hint">升高 FC 会提高 min ATC，并右移有效规模产量</div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-meta">
+            <label for="sliderCMin">边际成本基准 c₀（三图共享 MC）</label>
+            <span id="valCMin" class="slider-val">20</span>
+          </div>
+          <input id="sliderCMin" type="range" min="8" max="42" step="1" value="20" style="--thumb-color: var(--c-mc);" />
+          <div class="slider-hint">原材料/工资上升会同步抬高三种市场的均衡价格</div>
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <div class="toggle-group">
+          <label class="toggle-chip"><input id="chkExcess" type="checkbox" checked />显示过剩产能（对比有效规模）</label>
+          <label class="toggle-chip"><input id="chkMarkup" type="checkbox" checked />显示价格加价竖线（P − MC）</label>
+          <label class="toggle-chip"><input id="chkDWL" type="checkbox" checked />显示无谓损失（DWL）</label>
+          <label class="toggle-chip"><input id="chkEffLine" type="checkbox" checked />显示有效规模基准线（min ATC）</label>
+        </div>
+        <span style="font-size:11.5px; color:var(--text-muted);">提示：鼠标悬停任意一张图，三张图的产量十字线将同步联动</span>
+      </div>
+    </section>
+
+    <!-- Market Power Spectrum (Lerner Index) -->
+    <section class="card spectrum-card">
+      <div class="spectrum-head">
+        <h2>市场势力光谱：勒纳指数 L = (P − MC) / P（定价权从 0% 到强垄断）</h2>
+        <small style="font-size:11.5px; color:var(--text-muted);">拖动上方「产品差异化」滑块，观察垄断竞争在光谱上的移动</small>
+      </div>
+      <div class="spectrum-track" id="spectrumTrack"></div>
+    </section>
+
+    <!-- Comprehensive Matrix Table -->
+    <section class="card table-card">
+      <div class="table-head">
+        <h2>三大市场结构全维度对照表（实时量化指标 + 核心理论）</h2>
+        <small>上半部分随滑块与短期/长期切换实时刷新，下半部分为微观经济学核心考点速览</small>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th style="width:17%;">对比维度</th>
+              <th class="col-pc" style="width:27%;">完全竞争（Perfect Competition）</th>
+              <th class="col-mc" style="width:28%;">垄断竞争（Monopolistic Competition）</th>
+              <th class="col-mono" style="width:28%;">完全垄断（Monopoly）</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const Q_MAX = 80;
+      const P_MAX = 115;
+      const BOX = { w: 430, h: 335, padL: 44, padR: 18, padT: 20, padB: 36 };
+
+      const PRESETS = {
+        longClassic: { horizon: "long",  bMC: 0.75, boom: 16, fc: 650, cMin: 20 },
+        shortBoom:   { horizon: "short", bMC: 0.75, boom: 18, fc: 650, cMin: 20 },
+        shortSlump:  { horizon: "short", bMC: 0.75, boom: -10, fc: 650, cMin: 20 },
+        highDiff:    { horizon: "long",  bMC: 1.45, boom: 16, fc: 650, cMin: 20 },
+        lowDiff:     { horizon: "long",  bMC: 0.25, boom: 16, fc: 650, cMin: 20 },
+        highFC:      { horizon: "long",  bMC: 0.75, boom: 16, fc: 1150, cMin: 20 },
+      };
+
+      const state = {
+        ...PRESETS.longClassic,
+        k: 0.05,
+        qm: 16,
+        bMono: 1.25,
+        entryProgress: 1, // 0 = short-run boom, 1 = long-run tangency (for animation)
+      };
+
+      let hoverQ = null;
+      let animId = null;
+
+      // ---------- DOM Refs ----------
+      const els = {
+        horizonBtns: Array.from(document.querySelectorAll("#horizonSwitch .seg-btn")),
+        btnAnimateLR: document.getElementById("btnAnimateLR"),
+        btnReset: document.getElementById("btnReset"),
+        horizonSummary: document.getElementById("horizonSummary"),
+
+        svgPC: document.getElementById("svgPC"),
+        svgMC: document.getElementById("svgMC"),
+        svgMono: document.getElementById("svgMono"),
+
+        pillPC: document.getElementById("pillPC"),
+        pillMC: document.getElementById("pillMC"),
+        pillMono: document.getElementById("pillMono"),
+
+        kpiPC: document.getElementById("kpiPC"),
+        kpiMC: document.getElementById("kpiMC"),
+        kpiMono: document.getElementById("kpiMono"),
+
+        notePC: document.getElementById("notePC"),
+        noteMC: document.getElementById("noteMC"),
+        noteMono: document.getElementById("noteMono"),
+
+        presetPills: Array.from(document.querySelectorAll(".preset-pill")),
+        sliderDiff: document.getElementById("sliderDiff"),
+        valDiff: document.getElementById("valDiff"),
+        sliderBoom: document.getElementById("sliderBoom"),
+        valBoom: document.getElementById("valBoom"),
+        lblBoom: document.getElementById("lblBoom"),
+        hintBoom: document.getElementById("hintBoom"),
+        sliderFC: document.getElementById("sliderFC"),
+        valFC: document.getElementById("valFC"),
+        sliderCMin: document.getElementById("sliderCMin"),
+        valCMin: document.getElementById("valCMin"),
+
+        chkExcess: document.getElementById("chkExcess"),
+        chkMarkup: document.getElementById("chkMarkup"),
+        chkDWL: document.getElementById("chkDWL"),
+        chkEffLine: document.getElementById("chkEffLine"),
+
+        spectrumTrack: document.getElementById("spectrumTrack"),
+        matrixBody: document.getElementById("matrixBody"),
+      };
+
+      // ---------- Shared Firm Cost Functions ----------
+      function calcMC(p, q) {
+        const d = q - p.qm;
+        return p.cMin + p.k * d * d;
+      }
+
+      function calcVC(p, q) {
+        return (p.cMin + p.k * p.qm * p.qm) * q - p.k * p.qm * q * q + (p.k / 3) * q * q * q;
+      }
+
+      function calcTC(p, q) {
+        return p.fc + calcVC(p, q);
+      }
+
+      function calcAVC(p, q) {
+        return p.cMin + p.k * p.qm * p.qm - p.k * p.qm * q + (p.k / 3) * q * q;
+      }
+
+      function calcATC(p, q) {
+        if (q <= 0.01) return Infinity;
+        return p.fc / q + calcAVC(p, q);
+      }
+
+      // Unique efficient scale: MC(Q) = ATC(Q) => (2k/3)Q^3 - k*qm*Q^2 - FC = 0
+      function findMinATC(p) {
+        let lo = Math.max(0.1, 1.5 * p.qm);
+        let hi = Math.max(lo + 10, 120);
+        const f = (q) => (2 * p.k / 3) * q * q * q - p.k * p.qm * q * q - p.fc;
+        while (f(hi) < 0 && hi < 2000) hi *= 2;
+        for (let i = 0; i < 60; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (f(mid) < 0) lo = mid; else hi = mid;
+        }
+        const q = 0.5 * (lo + hi);
+        return { q, atc: calcATC(p, q) };
+      }
+
+      // Exact Chamberlin Long-Run Tangency for Monopolistic Competition:
+      // Find unique Q_t in (0, Q_minATC) where ATC'(Q_t) = -bMC, then a_LR = ATC(Q_t) + bMC * Q_t
+      function findChamberlinTangency(p, b, minATC) {
+        let lo = 0.5;
+        let hi = minATC.q;
+        // h(Q) = ATC'(Q) + b = (2k/3)Q + (b - k*qm) - FC/Q^2, strictly increasing on (0, +inf)
+        const h = (q) => (2 * p.k / 3) * q + (b - p.k * p.qm) - p.fc / (q * q);
+        for (let i = 0; i < 60; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (h(mid) < 0) lo = mid; else hi = mid;
+        }
+        const qt = 0.5 * (lo + hi);
+        const pt = calcATC(p, qt);
+        const aLR = pt + b * qt;
+        return { qt, pt, aLR };
+      }
+
+      // Solve downward-sloping MR = MC for linear demand P = a - bQ
+      function solveDownwardFirm(p, a, b, minATC) {
+        const A = p.k;
+        const B = 2 * b - 2 * p.k * p.qm;
+        const C = p.cMin + p.k * p.qm * p.qm - a;
+        const disc = B * B - 4 * A * C;
+        let q = 0;
+        if (disc >= 0) {
+          const r = (-B + Math.sqrt(disc)) / (2 * A);
+          if (r > 0.01) q = r;
+        }
+        // Competitive benchmark on same demand curve: AR = MC
+        const Bc = b - 2 * p.k * p.qm;
+        const discC = Bc * Bc - 4 * A * C;
+        let qc = 0;
+        if (discC >= 0) {
+          const rc = (-Bc + Math.sqrt(discC)) / (2 * A);
+          if (rc > 0.01) qc = rc;
+        }
+
+        const price = a - b * q;
+        const mc = calcMC(p, q);
+        const atc = calcATC(p, q);
+        const avc = calcAVC(p, q);
+        const profit = q > 0 ? (price - atc) * q : -p.fc;
+        const lerner = price > 0.01 ? Math.max(0, (price - mc) / price) : 0;
+        const excessCap = Math.max(0, minATC.q - q);
+
+        // Exact DWL = integral from q to qc of (a - b*t - MC(t)) dt
+        let dwl = 0;
+        if (qc > q && q > 0) {
+          const areaAt = (x) => a * x - 0.5 * b * x * x - calcVC(p, x);
+          dwl = Math.max(0, areaAt(qc) - areaAt(q));
+        }
+
+        return { a, b, q, qc, price, mc, atc, avc, profit, lerner, excessCap, dwl };
+      }
+
+      // Solve Perfect Competition horizontal demand P = const
+      function solvePCFirm(p, price, minATC) {
+        // P = cMin + k(Q - qm)^2 => Q = qm + sqrt((P - cMin)/k)
+        const q = price > p.cMin ? p.qm + Math.sqrt((price - p.cMin) / p.k) : p.qm;
+        const mc = calcMC(p, q);
+        const atc = calcATC(p, q);
+        const avc = calcAVC(p, q);
+        const profit = (price - atc) * q;
+        const excessCap = Math.max(0, minATC.q - q);
+        return { price, q, mc, atc, avc, profit, lerner: 0, excessCap, dwl: 0 };
+      }
+
+      function solveAll() {
+        const minATC = findMinATC(state);
+        const tang = findChamberlinTangency(state, state.bMC, minATC);
+
+        // Entry interpolation factor: 1 in pure Long Run, 0 in pure Short Run, animated in between
+        const t = state.horizon === "long" ? state.entryProgress : 0;
+
+        // 1) Perfect Competition price
+        const pPC_SR = Math.max(state.cMin + 6, minATC.atc + state.boom);
+        const pPC_LR = minATC.atc;
+        const pPC = pPC_SR * (1 - t) + pPC_LR * t;
+        const pc = solvePCFirm(state, pPC, minATC);
+
+        // 2) Monopolistic Competition demand intercept
+        // Short run shifts tangency demand up/down by boom; Long run returns strictly to tang.aLR
+        const aMC_SR = tang.aLR + state.boom * 1.15;
+        const aMC_LR = tang.aLR;
+        const aMC = aMC_SR * (1 - t) + aMC_LR * t;
+        const mc = solveDownwardFirm(state, aMC, state.bMC, minATC);
+
+        // 3) Monopoly demand intercept (protected by entry barriers -> does NOT shift down in LR!)
+        const tangMono = findChamberlinTangency(state, state.bMono, minATC);
+        const aMono = tangMono.aLR + Math.max(8, 22 + state.boom * 0.7);
+        const mono = solveDownwardFirm(state, aMono, state.bMono, minATC);
+
+        return { minATC, tang, pc, mc, mono, t };
+      }
+
+      // ---------- SVG Helpers ----------
+      function xMap(q) { return BOX.padL + (q / Q_MAX) * (BOX.w - BOX.padL - BOX.padR); }
+      function yMap(p) { return BOX.padT + (1 - p / P_MAX) * (BOX.h - BOX.padT - BOX.padB); }
+
+      function buildPath(fn, q0, q1, steps) {
+        let d = "";
+        let on = false;
+        for (let i = 0; i <= steps; i++) {
+          const q = q0 + ((q1 - q0) * i) / steps;
+          const v = fn(q);
+          if (!Number.isFinite(v) || v < -8 || v > P_MAX + 15) { on = false; continue; }
+          d += (on ? " L " : " M ") + xMap(q).toFixed(1) + " " + yMap(v).toFixed(1);
+          on = true;
+        }
+        return d.trim();
+      }
+
+      function buildDWLPath(a, b, qStart, qEnd) {
+        if (qEnd <= qStart + 0.3) return "";
+        const steps = 28;
+        let d = `M ${xMap(qStart).toFixed(1)} ${yMap(a - b * qStart).toFixed(1)}`;
+        d += ` L ${xMap(qEnd).toFixed(1)} ${yMap(a - b * qEnd).toFixed(1)}`;
+        for (let i = steps; i >= 0; i--) {
+          const q = qStart + ((qEnd - qStart) * i) / steps;
+          d += ` L ${xMap(q).toFixed(1)} ${yMap(calcMC(state, q)).toFixed(1)}`;
+        }
+        return d + " Z";
+      }
+
+      function fmt(n, d = 1) { return Number.isFinite(n) ? n.toFixed(d) : "—"; }
+      function fmtSigned(n, d = 0) {
+        if (!Number.isFinite(n)) return "—";
+        if (Math.abs(n) < 0.6) return "0";
+        return (n > 0 ? "+" : "") + n.toFixed(d);
+      }
+
+      function renderPanelSVG(svgEl, kind, data, minATC) {
+        const showExcess = els.chkExcess.checked;
+        const showMarkup = els.chkMarkup.checked;
+        const showDWL = els.chkDWL.checked;
+        const showEffLine = els.chkEffLine.checked;
+
+        const plotW = BOX.w - BOX.padL - BOX.padR;
+        const plotH = BOX.h - BOX.padT - BOX.padB;
+        const clipId = "clip_" + kind;
+        const hatchId = "hatch_" + kind;
+        const arrId = "arr_" + kind;
+        const accent = kind === "pc" ? "var(--c-pc)" : kind === "mc" ? "var(--c-mc-mkt)" : "var(--c-mono)";
+
+        let svg = `
+          <defs>
+            <clipPath id="${clipId}">
+              <rect x="${BOX.padL}" y="${BOX.padT}" width="${plotW}" height="${plotH}" />
+            </clipPath>
+            <pattern id="${hatchId}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="rgba(147,51,234,0.16)"></rect>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(147,51,234,0.48)" stroke-width="1.5"></line>
+            </pattern>
+            <marker id="${arrId}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--c-excess)" />
+            </marker>
+          </defs>
+        `;
+
+        // Grid & Axes
+        for (let q = 0; q <= Q_MAX; q += 20) {
+          const x = xMap(q);
+          svg += `<line x1="${x}" y1="${BOX.padT}" x2="${x}" y2="${BOX.h - BOX.padB}" stroke="${q === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${q === 0 ? 1.4 : 1}" />`;
+          svg += `<text x="${x}" y="${BOX.h - BOX.padB + 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${q}</text>`;
+        }
+        for (let p = 0; p <= P_MAX; p += 20) {
+          const y = yMap(p);
+          svg += `<line x1="${BOX.padL}" y1="${y}" x2="${BOX.w - BOX.padR}" y2="${y}" stroke="${p === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${p === 0 ? 1.4 : 1}" />`;
+          svg += `<text x="${BOX.padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#64748b">${p}</text>`;
+        }
+        svg += `<text x="${BOX.w - BOX.padR}" y="${BOX.h - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">产量 Q</text>`;
+        svg += `<text x="${BOX.padL - 36}" y="${BOX.padT - 6}" font-size="10.5" font-weight="700" fill="#475569">P, C</text>`;
+
+        svg += `<g clip-path="url(#${clipId})">`;
+
+        // 1. Profit / Loss Rectangle
+        if (data.q > 0.2 && Math.abs(data.profit) >= 6) {
+          const rx = xMap(0), rw = xMap(data.q) - rx;
+          const pY = yMap(data.price), cY = yMap(Math.min(P_MAX + 15, data.atc));
+          const topY = Math.min(pY, cY), h = Math.abs(cY - pY);
+          const isPos = data.profit > 0;
+          svg += `<rect x="${rx}" y="${topY}" width="${rw}" height="${Math.max(1.5, h)}" fill="${isPos ? "var(--c-profit-fill)" : "var(--c-loss-fill)"}" stroke="${isPos ? "var(--c-profit)" : "var(--c-loss)"}" stroke-width="1.4" />`;
+          if (rw > 66 && h > 18) {
+            svg += `<text x="${rx + rw / 2}" y="${topY + h / 2 + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${isPos ? "#065f46" : "#9f1239"}">${isPos ? "利润" : "亏损"} ${fmtSigned(data.profit, 0)}</text>`;
+          }
+        }
+
+        // 2. DWL Triangle (Monopolistic Competition & Monopoly)
+        if (showDWL && kind !== "pc" && data.qc > data.q + 0.5) {
+          const dwlPath = buildDWLPath(data.a, data.b, data.q, data.qc);
+          svg += `<path d="${dwlPath}" fill="url(#${hatchId})" stroke="var(--c-dwl)" stroke-width="1.2" stroke-dasharray="3 2" />`;
+          if (data.qc - data.q > 5) {
+            const dq = data.q + (data.qc - data.q) * 0.36;
+            const dp = 0.5 * ((data.a - data.b * dq) + calcMC(state, dq));
+            svg += `<text x="${xMap(dq)}" y="${yMap(dp) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#5b21b6" stroke="#fff" stroke-width="2.5" paint-order="stroke">DWL</text>`;
+          }
+        }
+
+        // 3. Efficient Scale vertical reference line (min ATC)
+        if (showEffLine && minATC.q < Q_MAX) {
+          const ex = xMap(minATC.q);
+          svg += `<line x1="${ex}" y1="${yMap(0)}" x2="${ex}" y2="${yMap(minATC.atc)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />`;
+          svg += `<circle cx="${ex}" cy="${yMap(minATC.atc)}" r="3.4" fill="#fff" stroke="var(--c-atc)" stroke-width="1.8" />`;
+          svg += `<text x="${ex + 4}" y="${yMap(minATC.atc) + 13}" font-size="9.5" font-weight="700" fill="#b45309" stroke="#fff" stroke-width="2.5" paint-order="stroke">有效规模</text>`;
+        }
+
+        // 4. Shared Cost Curves (ATC & MC)
+        svg += `<path d="${buildPath((q) => calcATC(state, q), 1, Q_MAX, 140)}" fill="none" stroke="var(--c-atc)" stroke-width="2.3" />`;
+        svg += `<path d="${buildPath((q) => calcMC(state, q), 0, Q_MAX, 120)}" fill="none" stroke="var(--c-mc)" stroke-width="2.4" />`;
+
+        // 5. Demand (AR) & MR Curves
+        if (kind === "pc") {
+          const py = yMap(data.price);
+          svg += `<line x1="${xMap(0)}" y1="${py}" x2="${xMap(Q_MAX)}" y2="${py}" stroke="var(--c-pc)" stroke-width="2.6" />`;
+          svg += `<text x="${xMap(Q_MAX) - 5}" y="${py - 6}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--c-pc)" stroke="#fff" stroke-width="3" paint-order="stroke">P = AR = MR = D</text>`;
+        } else {
+          svg += `<path d="${buildPath((q) => data.a - 2 * data.b * q, 0, Q_MAX, 80)}" fill="none" stroke="var(--c-mr)" stroke-width="2" />`;
+          svg += `<path d="${buildPath((q) => data.a - data.b * q, 0, Q_MAX, 80)}" fill="none" stroke="var(--c-ar)" stroke-width="2.6" />`;
+
+          // End labels for D and MR
+          const dLabelQ = Math.min(Q_MAX - 8, Math.max(12, (data.a - 14) / data.b));
+          svg += `<text x="${xMap(dLabelQ)}" y="${yMap(data.a - data.b * dLabelQ) - 6}" font-size="10.5" font-weight="800" fill="var(--c-ar)" stroke="#fff" stroke-width="3" paint-order="stroke">D (AR)</text>`;
+          const mrLabelQ = Math.min(Q_MAX - 10, Math.max(8, (data.a - 10) / (2 * data.b)));
+          svg += `<text x="${xMap(mrLabelQ) + 4}" y="${yMap(data.a - 2 * data.b * mrLabelQ) + 4}" font-size="10" font-weight="800" fill="var(--c-mr)" stroke="#fff" stroke-width="3" paint-order="stroke">MR</text>`;
+        }
+
+        // End labels for MC & ATC
+        svg += `<text x="${xMap(54)}" y="${yMap(Math.min(P_MAX - 8, calcMC(state, 54))) - 6}" font-size="10" font-weight="800" fill="var(--c-mc)" stroke="#fff" stroke-width="3" paint-order="stroke">MC</text>`;
+        svg += `<text x="${xMap(66)}" y="${yMap(Math.min(P_MAX - 8, calcATC(state, 66))) + 12}" font-size="10" font-weight="800" fill="var(--c-atc)" stroke="#fff" stroke-width="3" paint-order="stroke">ATC</text>`;
+
+        // 6. Equilibrium Guides, Markup Bar, Excess Capacity Bracket
+        if (data.q > 0.2) {
+          const qx = xMap(data.q), py = yMap(data.price), mcy = yMap(data.mc), atcy = yMap(data.atc);
+          const topY = Math.min(py, data.atc <= P_MAX ? atcy : py);
+          svg += `<line x1="${qx}" y1="${yMap(0)}" x2="${qx}" y2="${topY}" stroke="${accent}" stroke-width="1.4" stroke-dasharray="4 3" />`;
+          svg += `<line x1="${xMap(0)}" y1="${py}" x2="${qx}" y2="${py}" stroke="${accent}" stroke-width="1.3" stroke-dasharray="4 3" />`;
+
+          // Markup vertical highlight (P - MC)
+          if (showMarkup && kind !== "pc" && data.price - data.mc > 2) {
+            svg += `<line x1="${qx}" y1="${py}" x2="${qx}" y2="${mcy}" stroke="${accent}" stroke-width="3.5" opacity="0.85" />`;
+            svg += `<text x="${qx - 6}" y="${0.5 * (py + mcy) + 3.5}" text-anchor="end" font-size="9.5" font-weight="800" fill="${accent}" stroke="#fff" stroke-width="2.8" paint-order="stroke">加价 +${fmt(data.price - data.mc, 0)}</text>`;
+          }
+
+          // Excess capacity horizontal bracket (Q* -> Q_minATC)
+          if (showExcess && data.excessCap > 2.2) {
+            const brY = yMap(7);
+            svg += `<line x1="${qx + 3}" y1="${brY}" x2="${xMap(minATC.q) - 3}" y2="${brY}" stroke="var(--c-excess)" stroke-width="2" marker-start="url(#${arrId})" marker-end="url(#${arrId})" />`;
+            svg += `<text x="${0.5 * (qx + xMap(minATC.q))}" y="${brY - 5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--c-excess)" stroke="#fff" stroke-width="2.8" paint-order="stroke">过剩产能 ${fmt(data.excessCap, 1)}</text>`;
+          }
+
+          // Key points
+          if (kind !== "pc") {
+            svg += `<circle cx="${qx}" cy="${mcy}" r="3.8" fill="#fff" stroke="#0f172a" stroke-width="2" />`;
+          }
+          svg += `<circle cx="${qx}" cy="${py}" r="5" fill="${accent}" stroke="#fff" stroke-width="1.8" />`;
+
+          // Tangency badge when profit ≈ 0
+          if (Math.abs(data.profit) < 6) {
+            const tLabel = kind === "pc" ? "相切于 min ATC (Π=0)" : "相切点 P=ATC (Π=0)";
+            svg += `<text x="${qx + 6}" y="${py - 8}" font-size="9.5" font-weight="800" fill="${accent}" stroke="#fff" stroke-width="3" paint-order="stroke">${tLabel}</text>`;
+          }
+        }
+
+        // Crosshair container
+        svg += `<g id="ch_${kind}" pointer-events="none"></g>`;
+        svg += `</g>`;
+
+        // Axis Pills for Q* and P*
+        if (data.q > 0.2 && data.q <= Q_MAX) {
+          svg += `<rect x="${xMap(data.q) - 16}" y="${BOX.h - BOX.padB + 3}" width="32" height="16" rx="4" fill="${accent}" />`;
+          svg += `<text x="${xMap(data.q)}" y="${BOX.h - BOX.padB + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${fmt(data.q, 0)}</text>`;
+        }
+        if (data.price >= 0 && data.price <= P_MAX) {
+          svg += `<rect x="2" y="${yMap(data.price) - 8}" width="36" height="16" rx="4" fill="${accent}" />`;
+          svg += `<text x="20" y="${yMap(data.price) + 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${fmt(data.price, 0)}</text>`;
+        }
+
+        svgEl.innerHTML = svg;
+      }
+
+      function renderCrosshairs() {
+        for (const kind of ["pc", "mc", "mono"]) {
+          const g = document.getElementById("ch_" + kind);
+          if (!g) continue;
+          if (hoverQ === null) { g.innerHTML = ""; continue; }
+          const hx = xMap(hoverQ);
+          g.innerHTML = `<line x1="${hx}" y1="${BOX.padT}" x2="${hx}" y2="${BOX.h - BOX.padB}" stroke="#475569" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.7" />`;
+        }
+      }
+
+      function renderMiniKPIs(el, pillEl, data, minATC) {
+        const isZero = Math.abs(data.profit) < 6;
+        pillEl.className = "status-pill " + (isZero ? "zero" : data.profit > 0 ? "profit" : "loss");
+        pillEl.textContent = isZero ? "盈亏平衡 Π = 0" : data.profit > 0 ? `盈利 Π = +${fmt(data.profit, 0)}` : `亏损 Π = ${fmt(data.profit, 0)}`;
+
+        el.innerHTML = `
+          <div class="mkpi"><div class="mkpi-label">产量 Q*</div><div class="mkpi-val accent">${fmt(data.q, 1)}</div></div>
+          <div class="mkpi"><div class="mkpi-label">价格 P*</div><div class="mkpi-val">${fmt(data.price, 1)}</div></div>
+          <div class="mkpi"><div class="mkpi-label">经济利润 Π*</div><div class="mkpi-val ${isZero ? "" : data.profit > 0 ? "pos" : "neg"}">${fmtSigned(data.profit, 0)}</div></div>
+          <div class="mkpi"><div class="mkpi-label">加价 P−MC</div><div class="mkpi-val">${data.price - data.mc > 0.3 ? "+" + fmt(data.price - data.mc, 1) : "0"}</div></div>
+          <div class="mkpi"><div class="mkpi-label">勒纳指数 L</div><div class="mkpi-val">${(data.lerner * 100).toFixed(1)}%</div></div>
+          <div class="mkpi"><div class="mkpi-label">过剩产能</div><div class="mkpi-val ${data.excessCap > 1 ? "warn" : "pos"}">${data.excessCap > 0.5 ? fmt(data.excessCap, 1) : "0（最优）"}</div></div>
+        `;
+      }
+
+      function updateSpectrum(sol) {
+        const lPC = 0;
+        const lMC = Math.min(92, sol.mc.lerner * 100);
+        const lMono = Math.min(96, sol.mono.lerner * 100);
+
+        els.spectrumTrack.innerHTML = `
+          <div class="spec-pin" style="left:${lPC}%; border-color:var(--c-pc);"></div>
+          <div class="spec-label top" style="left:${Math.max(6, lPC)}%; color:var(--c-pc);">完全竞争 0%</div>
+          <div class="spec-label bot" style="left:${Math.max(8, lPC)}%;">无定价权</div>
+
+          <div class="spec-pin" style="left:${lMC}%; border-color:var(--c-mc-mkt);"></div>
+          <div class="spec-label top" style="left:${lMC}%; color:var(--c-mc-mkt);">垄断竞争 ${lMC.toFixed(1)}%</div>
+          <div class="spec-label bot" style="left:${lMC}%;">差异化加价</div>
+
+          <div class="spec-pin" style="left:${lMono}%; border-color:var(--c-mono);"></div>
+          <div class="spec-label top" style="left:${Math.min(93, lMono)}%; color:var(--c-mono);">完全垄断 ${lMono.toFixed(1)}%</div>
+          <div class="spec-label bot" style="left:${Math.min(92, lMono)}%;">强市场势力</div>
+        `;
+      }
+
+      function updateNotesAndMatrix(sol) {
+        const isLR = state.horizon === "long" && state.entryProgress > 0.95;
+        els.horizonSummary.textContent = isLR
+          ? `当前：长期均衡（自由进入将完全竞争与垄断竞争利润压至 0，有效规模 Q = ${fmt(sol.minATC.q, 1)}）`
+          : `当前：短期均衡（景气度 Δ = ${fmtSigned(state.boom, 0)}，三种市场均可盈利或短期亏损）`;
+
+        // Panel takeaways
+        els.notePC.innerHTML = isLR
+          ? `<strong>长期最优双效率：</strong>自由进出使价格恰好落在 <strong>ATC 最低点（P = MC = min ATC = ${fmt(sol.pc.price, 1)}）</strong>，同时实现配置效率与生产效率，无过剩产能、经济利润为 0。`
+          : `<strong>短期价格接受者：</strong>给定市场价 P = ${fmt(sol.pc.price, 1)}，按 P = MC 产至 Q = ${fmt(sol.pc.q, 1)}，短期利润 <strong>${fmtSigned(sol.pc.profit, 0)}</strong>（${sol.pc.profit > 6 ? "正利润将吸引新厂商进入压低价格" : sol.pc.profit < -6 ? "亏损将迫使部分厂商退出推高价格" : "接近长期均衡"}）。`;
+
+        els.noteMC.innerHTML = isLR
+          ? `<strong>长期相切解（两大特征）：</strong>自由进入使 D 与 ATC <strong>相切于左侧下降段</strong>（Π = 0），既产生 <strong>${fmt(sol.mc.excessCap, 1)} 的过剩产能</strong>，又保持 <strong>P &gt; MC（加价 +${fmt(sol.mc.price - sol.mc.mc, 1)}）</strong>，换取产品多样性。`
+          : `<strong>短期类似小垄断：</strong>凭借品牌/差异化面对向下倾斜的需求线，按 MR = MC 定价 <strong>P = ${fmt(sol.mc.price, 1)}</strong>，短期利润 <strong>${fmtSigned(sol.mc.profit, 0)}</strong>（长期自由进入会推动 D 线移动至与 ATC 相切）。`;
+
+        els.noteMono.innerHTML = isLR
+          ? `<strong>高壁垒维持持久超额利润：</strong>因阻止新竞争者进入，即使在长期仍保持 <strong>P = ${fmt(sol.mono.price, 1)} ≫ MC = ${fmt(sol.mono.mc, 1)}</strong>，持续赚取 <strong>+${fmt(sol.mono.profit, 0)}</strong> 垄断利润，DWL = ${fmt(sol.mono.dwl, 0)}。`
+          : `<strong>强定价权（价格制定者）：</strong>面对陡峭市场需求曲线，按 MR = MC 限产提价，加价率达 <strong>${(sol.mono.lerner * 100).toFixed(1)}%</strong>，利润 <strong>${fmtSigned(sol.mono.profit, 0)}</strong>。`;
+
+        // Comprehensive Comparison Matrix
+        const isZeroPC = Math.abs(sol.pc.profit) < 6;
+        const isZeroMC = Math.abs(sol.mc.profit) < 6;
+        const rows = [
+          { section: "一、当前实时均衡量化对比（共享相同成本曲线，有效规模 Q_min = " + fmt(sol.minATC.q, 1) + "，min ATC = " + fmt(sol.minATC.atc, 1) + "）" },
+          ["均衡价格 P* 与边际成本 MC*",
+            `P = MC = <strong>${fmt(sol.pc.price, 1)}</strong> <span class="tag good">无加价</span>`,
+            `P = <strong>${fmt(sol.mc.price, 1)}</strong> &gt; MC = ${fmt(sol.mc.mc, 1)} <span class="tag mid">+${fmt(sol.mc.price - sol.mc.mc, 1)}</span>`,
+            `P = <strong>${fmt(sol.mono.price, 1)}</strong> ≫ MC = ${fmt(sol.mono.mc, 1)} <span class="tag bad">+${fmt(sol.mono.price - sol.mono.mc, 1)}</span>`
+          ],
+          ["均衡产量 Q* 与过剩产能",
+            `Q = <strong>${fmt(sol.pc.q, 1)}</strong>（过剩产能 <strong>${sol.pc.excessCap > 0.5 ? fmt(sol.pc.excessCap, 1) : "0"}</strong>）`,
+            `Q = <strong>${fmt(sol.mc.q, 1)}</strong>（过剩产能 <span class="tag warn">${fmt(sol.mc.excessCap, 1)}</span>）`,
+            `Q = <strong>${fmt(sol.mono.q, 1)}</strong>（过剩产能 <span class="tag warn">${fmt(sol.mono.excessCap, 1)}</span>）`
+          ],
+          ["单位总成本 ATC*",
+            `<strong>${fmt(sol.pc.atc, 1)}</strong>${isLR ? "（最低点）" : ""}`,
+            `<strong>${fmt(sol.mc.atc, 1)}</strong>（高于 min ATC +${fmt(sol.mc.atc - sol.minATC.atc, 1)}）`,
+            `<strong>${fmt(sol.mono.atc, 1)}</strong>（高于 min ATC +${fmt(sol.mono.atc - sol.minATC.atc, 1)}）`
+          ],
+          ["经济利润 Π* 与无谓损失 DWL",
+            `Π = <strong>${fmtSigned(sol.pc.profit, 0)}</strong> ｜ DWL = <strong>0</strong>`,
+            `Π = <strong>${fmtSigned(sol.mc.profit, 0)}</strong> ｜ DWL = <strong>${fmt(sol.mc.dwl, 0)}</strong>`,
+            `Π = <strong style="color:var(--c-profit);">${fmtSigned(sol.mono.profit, 0)}</strong> ｜ DWL = <strong style="color:var(--c-dwl);">${fmt(sol.mono.dwl, 0)}</strong>`
+          ],
+          ["勒纳指数 L = (P−MC)/P",
+            `<span class="tag good">0.0%</span>（无市场势力）`,
+            `<span class="tag mid">${(sol.mc.lerner * 100).toFixed(1)}%</span>（随产品差异化而变）`,
+            `<span class="tag bad">${(sol.mono.lerner * 100).toFixed(1)}%</span>（强定价权）`
+          ],
+
+          { section: "二、微观经济学核心理论维度对比" },
+          ["厂商数量与产品特征",
+            "极多小厂商；产品<strong>完全同质</strong>（无差别）",
+            "较多厂商；产品<strong>存在差异化</strong>（品牌、口味、位置、设计）",
+            "仅<strong>唯一厂商</strong>；产品无相近替代品"
+          ],
+          ["进入与退出壁垒",
+            "<span class='tag good'>无壁垒（自由进出）</span>",
+            "<span class='tag mid'>极低 / 自由进出</span>",
+            "<span class='tag bad'>高壁垒</span>（专利、牌照、稀缺资源、规模经济）"
+          ],
+          ["单个厂商面对的需求曲线",
+            "<strong>水平直线</strong>（完全弹性，P = AR = MR）",
+            "<strong>较平缓向下倾斜</strong>（替代品多、弹性较大，P &gt; MR）",
+            "<strong>较陡峭向下倾斜</strong>（即整个市场需求线，P &gt; MR）"
+          ],
+          ["短期 vs 长期经济利润",
+            "短期可盈可亏；<strong>长期必为 0</strong>（正常利润）",
+            "短期可盈可亏；<strong>长期必为 0</strong>（D 与 ATC 相切）",
+            "短期可盈可亏；<strong>长期可持续获得超额利润</strong>"
+          ],
+          ["配置效率（P = MC）与生产效率（min ATC）",
+            "<span class='tag good'>两者在长期同时满足</span>",
+            "<span class='tag warn'>均不满足</span>（P &gt; MC 且存在过剩产能，但提供多样化选择）",
+            "<span class='tag bad'>均不满足</span>（限产提价最显著，DWL 最大）"
+          ],
+          ["是否存在供给曲线",
+            "<strong>存在</strong>（AVC 最低点以上的 MC 曲线段）",
+            "<strong>不存在</strong>（定价与产量由需求曲线形状共同决定）",
+            "<strong>不存在</strong>（不存在唯一的 P → Q 映射）"
+          ],
+          ["非价格竞争（广告/品牌）",
+            "几乎无需广告（产品完全同质）",
+            "<strong>极度重要</strong>（通过广告与品牌强化差异化、使需求线变陡）",
+            "较少竞争性广告（以公共形象/扩大总市场需求为主）"
+          ],
+          ["现实典型行业示例",
+            "小麦/玉米农产品、基础大宗原材料、标准化证券市场",
+            "咖啡馆、餐厅、服装品牌、美妆护肤、手机 App、理发店",
+            "城市自来水/电网、受专利保护的独家新药、唯一铁路干线"
+          ],
+        ];
+
+        els.matrixBody.innerHTML = rows.map((row) => {
+          if (row.section) {
+            return `<tr class="section-row"><td colspan="4">${row.section}</td></tr>`;
+          }
+          return `<tr><td><strong>${row[0]}</strong></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`;
+        }).join("");
+      }
+
+      // ---------- Sync & Render All ----------
+      function syncControls() {
+        els.horizonBtns.forEach((b) => b.classList.toggle("active", b.dataset.horizon === state.horizon));
+        els.sliderDiff.value = state.bMC;
+        els.valDiff.textContent = state.bMC.toFixed(2);
+
+        els.sliderBoom.value = state.boom;
+        els.valBoom.textContent = fmtSigned(state.boom, 0);
+        if (state.horizon === "long") {
+          els.lblBoom.textContent = "垄断市场需求强度 Δ";
+          els.hintBoom.textContent = "长期中竞争与垄断竞争由自由进入锚定 Π=0，仅垄断受益于需求强度";
+        } else {
+          els.lblBoom.textContent = "短期市场景气度 Δ";
+          els.hintBoom.textContent = "正值代表市场景气（盈利），负值代表市场低迷（亏损）";
+        }
+
+        els.sliderFC.value = state.fc;
+        els.valFC.textContent = state.fc;
+        els.sliderCMin.value = state.cMin;
+        els.valCMin.textContent = state.cMin;
+      }
+
+      function clearPresets() {
+        els.presetPills.forEach((b) => b.classList.remove("active"));
+      }
+
+      function renderAll() {
+        syncControls();
+        const sol = solveAll();
+        renderPanelSVG(els.svgPC, "pc", sol.pc, sol.minATC);
+        renderPanelSVG(els.svgMC, "mc", sol.mc, sol.minATC);
+        renderPanelSVG(els.svgMono, "mono", sol.mono, sol.minATC);
+        renderCrosshairs();
+
+        renderMiniKPIs(els.kpiPC, els.pillPC, sol.pc, sol.minATC);
+        renderMiniKPIs(els.kpiMC, els.pillMC, sol.mc, sol.minATC);
+        renderMiniKPIs(els.kpiMono, els.pillMono, sol.mono, sol.minATC);
+
+        updateSpectrum(sol);
+        updateNotesAndMatrix(sol);
+      }
+
+      // ---------- Animation: Short-Run Boom -> Long-Run Entry Equilibrium ----------
+      function playLongRunAnimation() {
+        if (animId) cancelAnimationFrame(animId);
+        clearPresets();
+        // Ensure positive short-run profit starting point
+        if (state.boom < 12) state.boom = 18;
+        state.horizon = "long";
+        state.entryProgress = 0;
+        els.btnAnimateLR.disabled = true;
+        els.btnAnimateLR.textContent = "⏳ 新厂商自由进入中…";
+
+        const duration = 1750;
+        const start = performance.now();
+
+        function step(now) {
+          const raw = Math.min(1, (now - start) / duration);
+          // Smooth cubic ease-in-out
+          state.entryProgress = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+          renderAll();
+          if (raw < 1) {
+            animId = requestAnimationFrame(step);
+          } else {
+            state.entryProgress = 1;
+            animId = null;
+            els.btnAnimateLR.disabled = false;
+            els.btnAnimateLR.textContent = "▶ 演示长期进入演化";
+            renderAll();
+          }
+        }
+        animId = requestAnimationFrame(step);
+      }
+
+      // ---------- Events ----------
+      els.horizonBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (animId) { cancelAnimationFrame(animId); animId = null; els.btnAnimateLR.disabled = false; els.btnAnimateLR.textContent = "▶ 演示长期进入演化"; }
+          state.horizon = btn.dataset.horizon;
+          state.entryProgress = 1;
+          clearPresets();
+          renderAll();
+        });
+      });
+
+      els.btnAnimateLR.addEventListener("click", playLongRunAnimation);
+
+      els.btnReset.addEventListener("click", () => {
+        if (animId) { cancelAnimationFrame(animId); animId = null; els.btnAnimateLR.disabled = false; els.btnAnimateLR.textContent = "▶ 演示长期进入演化"; }
+        Object.assign(state, PRESETS.longClassic);
+        state.entryProgress = 1;
+        clearPresets();
+        els.presetPills[0].classList.add("active");
+        renderAll();
+      });
+
+      els.presetPills.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (animId) { cancelAnimationFrame(animId); animId = null; els.btnAnimateLR.disabled = false; els.btnAnimateLR.textContent = "▶ 演示长期进入演化"; }
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          state.entryProgress = 1;
+          clearPresets();
+          btn.classList.add("active");
+          renderAll();
+        });
+      });
+
+      function bindRange(el, key) {
+        el.addEventListener("input", () => {
+          state[key] = Number(el.value);
+          state.entryProgress = 1;
+          clearPresets();
+          renderAll();
+        });
+      }
+      bindRange(els.sliderDiff, "bMC");
+      bindRange(els.sliderBoom, "boom");
+      bindRange(els.sliderFC, "fc");
+      bindRange(els.sliderCMin, "cMin");
+
+      [els.chkExcess, els.chkMarkup, els.chkDWL, els.chkEffLine].forEach((c) => {
+        c.addEventListener("change", renderAll);
+      });
+
+      // Synchronized hover across all 3 charts
+      for (const svgEl of [els.svgPC, els.svgMC, els.svgMono]) {
+        svgEl.addEventListener("pointermove", (e) => {
+          const rect = svgEl.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * BOX.w;
+          const q = ((x - BOX.padL) / (BOX.w - BOX.padL - BOX.padR)) * Q_MAX;
+          if (q >= 0 && q <= Q_MAX) {
+            hoverQ = q;
+            renderCrosshairs();
+          }
+        });
+        svgEl.addEventListener("pointerleave", () => {
+          hoverQ = null;
+          renderCrosshairs();
+        });
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

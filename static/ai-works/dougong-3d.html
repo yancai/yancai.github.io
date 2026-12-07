@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>中国古建斗拱 · 3D 榫卯结构动画演示</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-deep: #141210;
+    --panel-bg: rgba(24, 21, 18, 0.78);
+    --panel-border: rgba(214, 184, 138, 0.22);
+    --text-main: #f3eadc;
+    --text-muted: #b5a692;
+    --gold: #d9a85c;
+    --gold-soft: rgba(217, 168, 92, 0.18);
+    --vermilion: #c64b3b;
+  }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #29231d 0%, #171411 58%, #0e0c0a 100%);
+    color: var(--text-main);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #gl-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; cursor: grab; touch-action: none;
+  }
+  #gl-canvas:active { cursor: grabbing; }
+
+  /* Left & right floating layout rails (prevents any toolbar/card overlap) */
+  .left-rail {
+    position: fixed; top: 18px; left: 20px; z-index: 10;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    pointer-events: none;
+  }
+  .right-rail {
+    position: fixed; top: 18px; right: 20px; z-index: 10;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    pointer-events: none;
+    max-width: calc(100vw - 40px);
+  }
+  .left-rail > *, .right-rail > * { pointer-events: auto; }
+
+  /* Subtle top-left brand badge */
+  .header-badge {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  .seal {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: linear-gradient(135deg, #a83326, #7a1e16);
+    border: 1.5px solid rgba(255, 210, 170, 0.45);
+    display: grid; place-items: center;
+    font-family: "STKaiti", "Kaiti SC", "Songti SC", serif;
+    font-size: 16px; font-weight: 700; color: #fcecd2; line-height: 1.05;
+    flex-shrink: 0; letter-spacing: 1px;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.35);
+  }
+  .title-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .header-title h1 {
+    font-size: 16px; font-weight: 600; letter-spacing: 1.5px; color: var(--text-main);
+  }
+  .ver-badge {
+    font-size: 10.5px; font-weight: 500; letter-spacing: 0.3px;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 7px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold);
+    border: 1px solid rgba(217, 168, 92, 0.32);
+    white-space: nowrap;
+  }
+  .header-title p {
+    font-size: 11.5px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.4px;
+  }
+
+  /* Top-right camera & display toolbar */
+  .top-tools {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+    max-width: min(620px, calc(100vw - 380px));
+  }
+  .pill-group {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 11px; padding: 4px;
+    display: flex; align-items: center; gap: 3px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+  }
+  .btn {
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-muted); font-size: 12px; font-weight: 500;
+    padding: 6px 10px; border-radius: 7px; cursor: pointer;
+    transition: all 0.18s ease; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { color: var(--text-main); background: rgba(255,255,255,0.06); }
+  .btn.active {
+    color: #fff6e6; background: var(--gold-soft);
+    border-color: rgba(217, 168, 92, 0.5);
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, #c98d3c, #a46822);
+    color: #fffaf0; border-color: rgba(255,224,170,0.35);
+    font-weight: 600;
+  }
+  .btn.primary:hover { filter: brightness(1.1); }
+
+  /* Floating inspector card (right side) */
+  .inspector {
+    width: 276px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .inspector-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(214, 184, 138, 0.15);
+  }
+  .part-tag {
+    display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+    background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(217,168,92,0.3);
+    margin-bottom: 5px;
+  }
+  .part-name { font-size: 16px; font-weight: 600; letter-spacing: 0.6px; }
+  .part-pinyin { font-size: 11.5px; color: var(--text-muted); margin-left: 6px; font-weight: 400; }
+  .part-desc {
+    margin-top: 10px; font-size: 12.5px; line-height: 1.65; color: #dfd3c0;
+  }
+  .part-chips {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid rgba(214, 184, 138, 0.14);
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .chip {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+    background: rgba(255,255,255,0.05); color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.08); transition: all 0.15s ease;
+  }
+  .chip:hover { color: var(--text-main); border-color: rgba(217,168,92,0.4); }
+  .chip.active {
+    background: var(--gold-soft); color: #ffe8c2; border-color: var(--gold);
+  }
+  .close-btn {
+    background: transparent; border: none; color: var(--text-muted);
+    font-size: 16px; cursor: pointer; line-height: 1; padding: 2px 4px;
+  }
+  .close-btn:hover { color: var(--text-main); }
+
+  /* Bottom animation & control dock */
+  .bottom-dock {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 10; width: min(860px, calc(100vw - 32px));
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 16px; padding: 12px 16px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.48);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .stage-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .stage-steps {
+    flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; min-width: 240px;
+  }
+  .stage-pill {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 5px 6px; cursor: pointer;
+    text-align: center; transition: all 0.2s ease;
+  }
+  .stage-pill:hover { border-color: rgba(217,168,92,0.4); }
+  .stage-pill.done {
+    background: rgba(217,168,92,0.14); border-color: rgba(217,168,92,0.35);
+    color: #ecd7b5;
+  }
+  .stage-pill.current {
+    background: rgba(217,168,92,0.28); border-color: var(--gold);
+    color: #fff8eb; box-shadow: 0 0 12px rgba(217,168,92,0.25);
+  }
+  .stage-pill .s-num { font-size: 10px; opacity: 0.72; display: block; }
+  .stage-pill .s-lbl { font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .stage-caption {
+    font-size: 12px; color: #e2d5c0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(0,0,0,0.22); border-radius: 8px; padding: 6px 10px;
+    border: 1px solid rgba(214,184,138,0.1);
+  }
+  .stage-caption strong { color: var(--gold); margin-right: 6px; font-weight: 600; }
+
+  .controls-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .slider-wrap {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted);
+    flex: 1; min-width: 180px;
+  }
+  .slider-wrap input[type="range"] {
+    flex: 1; accent-color: var(--gold); cursor: pointer; height: 4px;
+  }
+  .slider-val {
+    font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 600; min-width: 34px; text-align: right;
+  }
+  .hint-bar {
+    position: fixed; bottom: 18px; left: 20px; z-index: 5;
+    font-size: 11px; color: rgba(214, 198, 174, 0.55); pointer-events: none;
+    display: none;
+  }
+  @media (min-width: 1240px) { .hint-bar { display: block; } }
+
+  /* 3D Puzuo & Tiao Annotation Overlay */
+  .btn.accent {
+    color: #ffe8bd;
+    border-color: rgba(217, 168, 92, 0.42);
+    background: rgba(217, 168, 92, 0.12);
+  }
+  .btn.accent.active {
+    background: linear-gradient(135deg, #c98d3c, #9f4428);
+    color: #fffdf7;
+    border-color: rgba(255, 224, 170, 0.65);
+    box-shadow: 0 0 14px rgba(217, 168, 92, 0.35);
+  }
+  #anno-layer {
+    position: fixed; inset: 0; z-index: 6;
+    pointer-events: none; display: none; overflow: hidden;
+  }
+  #anno-layer.visible { display: block; }
+  #anno-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: visible;
+  }
+  .anno-pill {
+    position: absolute; transform: translate(-50%, -50%);
+    pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 9px 4px 5px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .anno-pill.puzuo {
+    background: rgba(26, 21, 16, 0.88);
+    border: 1px solid rgba(226, 178, 96, 0.65);
+    color: #faecd2;
+  }
+  .anno-pill.puzuo:hover, .anno-pill.puzuo.active {
+    background: rgba(188, 124, 38, 0.96);
+    border-color: #ffe4a8; color: #fff;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 0 16px rgba(235, 180, 86, 0.55);
+    z-index: 8;
+  }
+  .anno-pill.puzuo .num {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #d9a043; color: #1d140a;
+    font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  }
+  .anno-pill.puzuo.active .num { background: #fff6df; color: #8c4b0e; }
+  .anno-pill.tiao {
+    background: rgba(14, 32, 34, 0.88);
+    border: 1px solid rgba(82, 204, 194, 0.68);
+    color: #d6faf6;
+    padding: 3px 8px;
+  }
+  .anno-pill.tiao:hover, .anno-pill.tiao.active {
+    background: rgba(28, 138, 132, 0.96);
+    border-color: #b5fff8; color: #fff;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 0 14px rgba(72, 214, 202, 0.5);
+    z-index: 8;
+  }
+  .anno-pill.datum {
+    background: rgba(34, 26, 18, 0.82);
+    border: 1px dashed rgba(226, 178, 96, 0.55);
+    color: #e6c68a; padding: 2px 7px; font-size: 11px;
+    cursor: default;
+  }
+
+  /* Style switcher pill in left rail */
+  .style-switch {
+    background: var(--panel-bg);
+    border: 1px solid rgba(217, 168, 92, 0.32);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 11px; padding: 4px;
+    display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.34);
+  }
+  .style-switch .btn { font-size: 11.5px; padding: 5px 9px; }
+
+  /* Left-side Puzuo & Tiao Formula Guide Card */
+  .count-card {
+    width: 286px;
+    background: var(--panel-bg);
+    border: 1px solid rgba(217, 168, 92, 0.35);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 14px; padding: 14px 15px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    display: none;
+  }
+  .count-card.visible { display: block; }
+  .count-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(214,184,138,0.16);
+  }
+  .count-card-title { font-size: 14px; font-weight: 600; color: #fce8c3; letter-spacing: 0.5px; }
+  .formula-box {
+    margin-top: 9px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(217, 168, 92, 0.11);
+    border: 1px solid rgba(217, 168, 92, 0.28);
+    font-size: 12px; line-height: 1.55; color: #f6e7cb;
+  }
+  .formula-box .eq {
+    font-weight: 700; color: #ffcf75; font-size: 13px; display: block; margin-bottom: 2px;
+  }
+  .count-sec { margin-top: 10px; }
+  .count-sec-hd {
+    font-size: 11px; font-weight: 600; margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .count-sec-hd.teal { color: #67ddd2; }
+  .count-sec-hd.gold { color: #e8b861; }
+  .count-list { display: flex; flex-direction: column; gap: 4px; }
+  .count-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 8px; border-radius: 7px; font-size: 11.5px; cursor: pointer;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    color: #e4d8c5; transition: all 0.15s ease; text-align: left;
+  }
+  .count-item:hover { background: rgba(255,255,255,0.09); border-color: rgba(217,168,92,0.4); }
+  .count-item.active {
+    background: rgba(217, 168, 92, 0.24); border-color: var(--gold); color: #fff8ea;
+  }
+  .count-item.teal-item.active {
+    background: rgba(56, 178, 172, 0.24); border-color: #5eead4; color: #e6fffa;
+  }
+  .count-item small { font-size: 10.5px; color: var(--text-muted); }
+  .count-item.active small { color: rgba(255,248,235,0.85); }
+
+  @media (max-width: 720px) {
+    .left-rail { top: 10px; left: 10px; }
+    .right-rail { top: 10px; right: 10px; max-width: calc(100vw - 140px); }
+    .header-badge { padding: 8px 11px; }
+    .seal { width: 30px; height: 30px; font-size: 13px; }
+    .header-title h1 { font-size: 14px; }
+    .header-title p { display: none; }
+    .top-tools { gap: 5px; max-width: 100%; }
+    .btn { padding: 5px 7px; font-size: 11px; }
+    .inspector, .count-card { display: none !important; }
+    .stage-steps { grid-template-columns: repeat(3, 1fr); }
+    .bottom-dock { bottom: 10px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl-canvas"></canvas>
+
+<!-- 3D Synced Puzuo & Tiao Annotation Overlay -->
+<div id="anno-layer">
+  <svg id="anno-svg"></svg>
+  <div id="anno-labels"></div>
+</div>
+
+<!-- Left Column: Brand + Style Switcher + Puzuo & Tiao Formula Guide Card -->
+<div class="left-rail">
+  <div class="header-badge">
+    <div class="seal">斗拱</div>
+    <div class="header-title">
+      <div class="title-row">
+        <h1>古建斗拱 · 三维榫卯结构</h1>
+        <span class="ver-badge">v1.2.1 · 2026-12-06</span>
+      </div>
+      <p id="header-sub">《营造法式》官式 · 六铺作单杪双下昂 · 拖动旋转</p>
+    </div>
+  </div>
+
+  <div class="style-switch" id="arch-style-switch" title="切换两种六铺作制式对比">
+    <button class="btn active" data-arch="yfs">单杪双下昂 · 法式官式</button>
+    <button class="btn" data-arch="jinci">双杪单下昂 · 晋祠式</button>
+  </div>
+
+  <aside class="count-card" id="count-card">
+    <div class="count-card-head">
+      <span class="count-card-title" id="count-card-title">《营造法式》数铺作与跳数</span>
+      <button class="close-btn" id="btn-close-count" title="关闭标注">✕</button>
+    </div>
+    <div class="formula-box" id="formula-box">
+      <span class="eq">公式：铺作数 = 出跳数 + 3</span>
+      <span id="formula-desc">本攒共 <strong>3 跳</strong>（单杪 + 双下昂）⇒ 3 + 3 = <strong>六铺作</strong>（点击条目可单独高亮构件）</span>
+    </div>
+    <div class="count-sec">
+      <div class="count-sec-hd teal"><span>横向数“跳”（从柱心向外檐）</span><span>共 3 跳</span></div>
+      <div class="count-list" id="tiao-list"></div>
+    </div>
+    <div class="count-sec">
+      <div class="count-sec-hd gold"><span>竖向数“铺作”（从下往上叠层）</span><span>共 6 铺</span></div>
+      <div class="count-list" id="puzuo-list"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Right Column: Camera & View Controls + Inspector Card -->
+<div class="right-rail">
+  <div class="top-tools">
+    <div class="pill-group">
+      <button class="btn accent" id="btn-count" title="标识六铺作与三跳数法">数铺作/跳数</button>
+    </div>
+    <div class="pill-group" id="view-presets">
+      <button class="btn active" data-view="iso">等轴测</button>
+      <button class="btn" data-view="front">正视</button>
+      <button class="btn" data-view="side">侧视</button>
+      <button class="btn" data-view="up">仰视</button>
+    </div>
+    <div class="pill-group">
+      <button class="btn active" id="btn-autorotate">自动旋转</button>
+      <button class="btn" id="btn-wire">线稿</button>
+      <button class="btn" id="btn-xray">透视</button>
+    </div>
+  </div>
+
+  <aside class="inspector" id="inspector">
+    <div class="inspector-head">
+      <div>
+        <span class="part-tag" id="insp-cat">结构总览</span>
+        <div><span class="part-name" id="insp-name">柱头铺作斗拱</span><span class="part-pinyin" id="insp-pinyin">Dǒugǒng</span></div>
+      </div>
+      <button class="close-btn" id="btn-clear-sel" title="取消高亮">↺</button>
+    </div>
+    <p class="part-desc" id="insp-desc">
+      中国传统木构建筑的核心力学节点，由方形“斗”与弓形“拱”、斜置“昂”层层榫卯咬合而成，无需一钉一铆即可承托深远屋檐并柔性抗震。点击画面中任意木构件或下方标签可高亮查看。
+    </p>
+    <div class="part-chips" id="part-chips"></div>
+  </aside>
+</div>
+
+<!-- Bottom Animation & Explode Dock -->
+<div class="bottom-dock">
+  <div class="stage-bar">
+    <button class="btn primary" id="btn-play">▶ 播放搭建动画</button>
+    <button class="btn" id="btn-replay" title="从第一层重新搭建">重播</button>
+    <div class="stage-steps" id="stage-steps"></div>
+  </div>
+  <div class="stage-caption">
+    <div><strong id="cap-title">全部完成 · 六铺作双抄单下昂</strong><span id="cap-text">点击“播放搭建动画”观看 6 层榫卯依次落位，或拖动“爆炸拆解”透视内部咬合关系。</span></div>
+  </div>
+  <div class="controls-row">
+    <div class="slider-wrap">
+      <span>爆炸拆解</span>
+      <input type="range" id="explode-slider" min="0" max="100" value="0" />
+      <span class="slider-val" id="explode-val">0%</span>
+    </div>
+    <div class="pill-group" id="theme-switch" style="box-shadow:none;">
+      <button class="btn active" data-palette="natural">原木本色</button>
+      <button class="btn" data-palette="tangsong">唐宋彩画</button>
+      <button class="btn" data-palette="layer">结构分层</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint-bar">左键拖动旋转 · 右键平移 · 滚轮缩放 · 点击构件高亮</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('gl-canvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: false });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#f3eadc;">当前浏览器不支持 WebGL，请使用现代浏览器打开。</div>';
+    return;
+  }
+
+  /* =========================================================
+   * 1. Minimal 3D Matrix & Vector Math
+   * ========================================================= */
+  const V3 = {
+    sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]],
+    cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    norm: (a) => {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0]/l, a[1]/l, a[2]/l];
+    }
+  };
+
+  function mat4Perspective(fovRad, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, (2 * far * near) * nf, 0
+    ]);
+  }
+
+  function mat4LookAt(eye, target, up) {
+    const z = V3.norm(V3.sub(eye, target));
+    const x = V3.norm(V3.cross(up, z));
+    const y = V3.cross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -(x[0]*eye[0] + x[1]*eye[1] + x[2]*eye[2]),
+      -(y[0]*eye[0] + y[1]*eye[1] + y[2]*eye[2]),
+      -(z[0]*eye[0] + z[1]*eye[1] + z[2]*eye[2]),
+      1
+    ]);
+  }
+
+  function mat4Mul(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c*4 + r] =
+          a[0*4 + r]*b[c*4 + 0] +
+          a[1*4 + r]*b[c*4 + 1] +
+          a[2*4 + r]*b[c*4 + 2] +
+          a[3*4 + r]*b[c*4 + 3];
+      }
+    }
+    return out;
+  }
+
+  function mat4Translate(x, y, z) {
+    return new Float32Array([
+      1, 0, 0, 0,
+      0, 1, 0, 0,
+      0, 0, 1, 0,
+      x, y, z, 1
+    ]);
+  }
+
+  /* =========================================================
+   * 2. WebGL Shaders (Wood Shading, Wireframe, Picking, Ground)
+   * ========================================================= */
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(prog));
+    }
+    return prog;
+  }
+
+  // Main timber PBR-inspired procedural wood shader
+  const woodVS = `
+    attribute vec3 aPos;
+    attribute vec3 aNormal;
+    attribute float aAO;
+    uniform mat4 uViewProj;
+    uniform vec3 uOffset;
+    uniform float uScale;
+    varying vec3 vWorldPos;
+    varying vec3 vLocalPos;
+    varying vec3 vNormal;
+    varying float vAO;
+    void main() {
+      vec3 local = aPos * uScale;
+      vec3 world = local + uOffset;
+      vLocalPos = aPos;
+      vWorldPos = world;
+      vNormal = normalize(aNormal);
+      vAO = aAO;
+      gl_Position = uViewProj * vec4(world, 1.0);
+    }
+  `;
+
+  const woodFS = `
+    precision mediump float;
+    varying vec3 vWorldPos;
+    varying vec3 vLocalPos;
+    varying vec3 vNormal;
+    varying float vAO;
+
+    uniform vec3 uBaseColor;
+    uniform vec3 uGrainColor;
+    uniform vec3 uGrainAxis;
+    uniform float uSeed;
+    uniform vec3 uCamPos;
+    uniform float uHighlight;
+    uniform float uDim;
+    uniform float uAlpha;
+
+    // Simple 3D smooth hash noise for organic timber grain
+    float hash3(vec3 p) {
+      p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+      p *= 17.0;
+      return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+    }
+    float noise3(vec3 x) {
+      vec3 i = floor(x);
+      vec3 f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(mix(hash3(i + vec3(0,0,0)), hash3(i + vec3(1,0,0)), f.x),
+            mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+        mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x),
+            mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y),
+        f.z
+      );
+    }
+
+    void main() {
+      vec3 N = normalize(vNormal);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uCamPos - vWorldPos);
+
+      // Compute procedural wood rings perpendicular to uGrainAxis
+      vec3 p = vLocalPos + vec3(uSeed * 3.17, uSeed * 1.93, uSeed * 2.41);
+      float along = dot(p, uGrainAxis);
+      vec3 radialVec = p - uGrainAxis * along;
+      float n1 = noise3(radialVec * 5.2 + uGrainAxis * along * 0.75);
+      float n2 = noise3(p * 14.0) * 0.25;
+      float ringDist = length(radialVec * vec3(1.0, 1.35, 1.15)) * 16.0 + n1 * 4.2 + n2;
+      float rings = 0.5 + 0.5 * sin(ringDist * 3.14159);
+      float fineFiber = noise3(radialVec * 28.0 + uGrainAxis * along * 2.2);
+      float grain = clamp(rings * 0.65 + fineFiber * 0.35, 0.0, 1.0);
+
+      vec3 albedo = mix(uBaseColor, uGrainColor, grain * 0.48);
+
+      // Three-point architectural lighting + underside bounce for 仰视 clarity
+      vec3 Lkey = normalize(vec3(0.58, 0.82, 0.62));
+      vec3 Lfill = normalize(vec3(-0.75, 0.35, -0.45));
+      vec3 Lbounce = normalize(vec3(0.1, -0.9, 0.35));
+
+      float diffKey = max(dot(N, Lkey), 0.0);
+      float diffFill = max(dot(N, Lfill), 0.0);
+      float diffBounce = max(dot(N, Lbounce), 0.0);
+
+      // Warm satin timber specular
+      vec3 H = normalize(Lkey + V);
+      float spec = pow(max(dot(N, H), 0.0001), 26.0) * 0.16;
+
+      // Subtle rim light to separate overlapping brackets cleanly
+      float fresnel = pow(max(1.0 - max(dot(N, V), 0.0), 0.0001), 3.0);
+
+      vec3 lit =
+        albedo * (0.28 + diffKey * 0.72 * vec3(1.04, 0.98, 0.90)
+                       + diffFill * 0.26 * vec3(0.76, 0.84, 0.96)
+                       + diffBounce * 0.18 * vec3(0.95, 0.80, 0.64))
+        + vec3(1.0, 0.93, 0.82) * spec
+        + vec3(0.95, 0.82, 0.62) * fresnel * 0.12;
+
+      // Apply cavity / crevice AO
+      lit *= mix(0.68, 1.04, vAO);
+
+      // Selection highlight / dim
+      if (uHighlight > 0.5) {
+        lit = mix(lit, lit * 1.25 + vec3(0.32, 0.21, 0.06), 0.55);
+        lit += vec3(0.95, 0.72, 0.28) * fresnel * 0.55;
+      } else if (uDim > 0.5) {
+        float luma = dot(lit, vec3(0.299, 0.587, 0.114));
+        lit = mix(vec3(luma), lit, 0.38) * 0.56;
+      }
+
+      // Gentle gamma / contrast lift
+      lit = pow(clamp(lit, 0.0001, 1.0), vec3(0.95));
+      gl_FragColor = vec4(lit, uAlpha);
+    }
+  `;
+
+  const wireVS = `
+    attribute vec3 aPos;
+    uniform mat4 uViewProj;
+    uniform vec3 uOffset;
+    uniform float uScale;
+    void main() {
+      gl_Position = uViewProj * vec4(aPos * uScale + uOffset, 1.0);
+    }
+  `;
+  const wireFS = `
+    precision mediump float;
+    uniform vec4 uColor;
+    void main() { gl_FragColor = uColor; }
+  `;
+
+  const pickFS = `
+    precision mediump float;
+    uniform vec3 uPickColor;
+    void main() { gl_FragColor = vec4(uPickColor, 1.0); }
+  `;
+
+  const groundVS = `
+    attribute vec3 aPos;
+    uniform mat4 uViewProj;
+    varying vec2 vXZ;
+    void main() {
+      vXZ = aPos.xz;
+      gl_Position = uViewProj * vec4(aPos, 1.0);
+    }
+  `;
+  const groundFS = `
+    precision mediump float;
+    varying vec2 vXZ;
+    void main() {
+      float r = length(vXZ);
+      float shadow = smoothstep(3.4, 0.4, r) * 0.45;
+      float ring1 = smoothstep(0.035, 0.0, abs(r - 2.6)) * 0.22;
+      float ring2 = smoothstep(0.035, 0.0, abs(r - 4.2)) * 0.14;
+      vec2 g = abs(fract(vXZ * 0.8 + 0.5) - 0.5);
+      float grid = (1.0 - smoothstep(0.0, 0.025, min(g.x, g.y))) * smoothstep(5.8, 1.2, r) * 0.12;
+      vec3 col = mix(vec3(0.04, 0.03, 0.02), vec3(0.85, 0.68, 0.42), clamp((ring1 + ring2 + grid) * 3.0, 0.0, 1.0));
+      float alpha = clamp(shadow + ring1 + ring2 + grid, 0.0, 0.72);
+      if (alpha < 0.01) discard;
+      gl_FragColor = vec4(col, alpha);
+    }
+  `;
+
+  const progWood = createProgram(woodVS, woodFS);
+  const progWire = createProgram(wireVS, wireFS);
+  const progPick = createProgram(wireVS, pickFS);
+  const progGround = createProgram(groundVS, groundFS);
+
+  /* =========================================================
+   * 3. Procedural Architectural Mesh Builders
+   * ========================================================= */
+  class MeshBuilder {
+    constructor() {
+      this.pos = [];
+      this.norm = [];
+      this.ao = [];
+      this.edges = [];
+    }
+    addTri(a, b, c, aoA = 1, aoB = 1, aoC = 1, forcedNorm = null) {
+      const n = forcedNorm || V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
+      this.pos.push(...a, ...b, ...c);
+      this.norm.push(...n, ...n, ...n);
+      this.ao.push(aoA, aoB, aoC);
+    }
+    addQuad(a, b, c, d, aoA = 1, aoB = 1, aoC = 1, aoD = 1, addOutline = true) {
+      const n = V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
+      this.pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+      this.norm.push(...n, ...n, ...n, ...n, ...n, ...n);
+      this.ao.push(aoA, aoB, aoC, aoA, aoC, aoD);
+      if (addOutline) {
+        this.edges.push(...a, ...b, ...b, ...c, ...c, ...d, ...d, ...a);
+      }
+    }
+    addEdge(a, b) {
+      this.edges.push(...a, ...b);
+    }
+    addBox(x0, x1, y0, y1, z0, z1, aoBot = 0.85, aoTop = 1.0) {
+      const p000 = [x0, y0, z0], p100 = [x1, y0, z0], p110 = [x1, y1, z0], p010 = [x0, y1, z0];
+      const p001 = [x0, y0, z1], p101 = [x1, y0, z1], p111 = [x1, y1, z1], p011 = [x0, y1, z1];
+      this.addQuad(p001, p101, p111, p011, aoBot, aoBot, aoTop, aoTop); // +Z
+      this.addQuad(p100, p000, p010, p110, aoBot, aoBot, aoTop, aoTop); // -Z
+      this.addQuad(p011, p111, p110, p010, aoTop, aoTop, aoTop, aoTop); // +Y
+      this.addQuad(p000, p100, p101, p001, aoBot, aoBot, aoBot, aoBot); // -Y
+      this.addQuad(p101, p100, p110, p111, aoBot, aoBot, aoTop, aoTop); // +X
+      this.addQuad(p000, p001, p011, p010, aoBot, aoBot, aoTop, aoTop); // -X
+    }
+    // Transform all vertices by 90° around Y: (x, y, z) -> (z, y, -x) (preserves handedness!)
+    rotateY90() {
+      for (let i = 0; i < this.pos.length; i += 3) {
+        const x = this.pos[i], z = this.pos[i+2];
+        this.pos[i] = z; this.pos[i+2] = -x;
+        const nx = this.norm[i], nz = this.norm[i+2];
+        this.norm[i] = nz; this.norm[i+2] = -nx;
+      }
+      for (let i = 0; i < this.edges.length; i += 3) {
+        const x = this.edges[i], z = this.edges[i+2];
+        this.edges[i] = z; this.edges[i+2] = -x;
+      }
+    }
+    translate(dx, dy, dz) {
+      for (let i = 0; i < this.pos.length; i += 3) {
+        this.pos[i] += dx; this.pos[i+1] += dy; this.pos[i+2] += dz;
+      }
+      for (let i = 0; i < this.edges.length; i += 3) {
+        this.edges[i] += dx; this.edges[i+1] += dy; this.edges[i+2] += dz;
+      }
+    }
+    upload() {
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.pos), gl.STATIC_DRAW);
+
+      const normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.norm), gl.STATIC_DRAW);
+
+      const aoBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, aoBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.ao), gl.STATIC_DRAW);
+
+      const edgeBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, edgeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.edges), gl.STATIC_DRAW);
+
+      return {
+        posBuf, normBuf, aoBuf, edgeBuf,
+        vertCount: this.pos.length / 3,
+        edgeCount: this.edges.length / 3
+      };
+    }
+  }
+
+  /**
+   * Extrude a 2D vertical-slice beam profile along Z from -thick/2 to +thick/2.
+   * stations: Array of [x, yBot, yTop] sorted by ascending x.
+   */
+  function buildExtrudedProfileX(stations, thick) {
+    const mb = new MeshBuilder();
+    const z0 = -thick / 2, z1 = thick / 2;
+    for (let i = 0; i < stations.length - 1; i++) {
+      const [x0, yb0, yt0] = stations[i];
+      const [x1, yb1, yt1] = stations[i+1];
+      const aoB = 0.80, aoT = 1.0;
+      const isOuterEnd = (i === 0 || i === stations.length - 2);
+      // Front (+Z) & Back (-Z) — only draw internal vertical edges at key silhouette transitions
+      mb.addQuad([x0, yb0, z1], [x1, yb1, z1], [x1, yt1, z1], [x0, yt0, z1], aoB, aoB, aoT, aoT, false);
+      mb.addQuad([x1, yb1, z0], [x0, yb0, z0], [x0, yt0, z0], [x1, yt1, z0], aoB, aoB, aoT, aoT, false);
+      // Top & Bottom
+      mb.addQuad([x0, yt0, z1], [x1, yt1, z1], [x1, yt1, z0], [x0, yt0, z0], aoT, aoT, aoT, aoT, false);
+      mb.addQuad([x0, yb0, z0], [x1, yb1, z0], [x1, yb1, z1], [x0, yb0, z1], 0.72, 0.72, 0.72, 0.72, false);
+      // Clean silhouette perimeter edges
+      mb.addEdge([x0, yt0, z1], [x1, yt1, z1]);
+      mb.addEdge([x0, yb0, z1], [x1, yb1, z1]);
+      mb.addEdge([x0, yt0, z0], [x1, yt1, z0]);
+      mb.addEdge([x0, yb0, z0], [x1, yb1, z0]);
+      if (isOuterEnd) {
+        mb.addEdge([x0, yt0, z0], [x0, yt0, z1]);
+        mb.addEdge([x1, yt1, z0], [x1, yt1, z1]);
+      }
+    }
+    // Left cap
+    const [xl, ybl, ytl] = stations[0];
+    if (ytl - ybl > 0.002) {
+      mb.addQuad([xl, ybl, z0], [xl, ybl, z1], [xl, ytl, z1], [xl, ytl, z0], 0.84, 0.84, 0.98, 0.98, true);
+    }
+    // Right cap
+    const [xr, ybr, ytr] = stations[stations.length - 1];
+    if (ytr - ybr > 0.002) {
+      mb.addQuad([xr, ybr, z1], [xr, ybr, z0], [xr, ytr, z0], [xr, ytr, z1], 0.84, 0.84, 0.98, 0.98, true);
+    }
+    return mb;
+  }
+
+  /**
+   * Authentic Traditional Curved Bracket Arm (拱 - Gong) with 卷杀 curved ends
+   * and gentle upper waist carving (拱眼).
+   */
+  function buildGong(length, height, thick, axis = 'x') {
+    const half = length / 2;
+    const curveLen = Math.min(0.46, length * 0.21);
+    const curveLift = height * 0.44;
+    const segs = 5;
+    const pts = [];
+
+    // Left curved juansha end
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs; // 0 at outer tip -> 1 where straight bottom begins
+      const x = -half + t * curveLen;
+      // Smooth concave-upward traditional arc
+      const lift = curveLift * Math.pow(1 - t, 1.65);
+      pts.push([x, lift, height]);
+    }
+    // Subtle middle upper recess (拱眼 waist) between ends and center bearing pad
+    const innerPad = Math.min(0.32, length * 0.14);
+    const endPad = half - curveLen - 0.10;
+    if (endPad > innerPad + 0.14) {
+      const dip = height - 0.05;
+      pts.push([-endPad, 0, height]);
+      pts.push([-endPad + 0.05, 0, dip]);
+      pts.push([-innerPad - 0.05, 0, dip]);
+      pts.push([-innerPad, 0, height]);
+      pts.push([innerPad, 0, height]);
+      pts.push([innerPad + 0.05, 0, dip]);
+      pts.push([endPad - 0.05, 0, dip]);
+      pts.push([endPad, 0, height]);
+    }
+    // Right curved juansha end
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs; // 0 where curve starts -> 1 at outer tip
+      const x = (half - curveLen) + t * curveLen;
+      const lift = curveLift * Math.pow(t, 1.65);
+      pts.push([x, lift, height]);
+    }
+
+    const mb = buildExtrudedProfileX(pts, thick);
+    if (axis === 'z') mb.rotateY90();
+    return mb;
+  }
+
+  /**
+   * Authentic Traditional Bucket Block (斗 - Dou):
+   * - Flat base (底)
+   * - Curved flared waist (欹)
+   * - Recessed flat band (平)
+   * - Upper slotted ear walls (耳): 'cross' (栌斗/交互斗), 'x' (X-channel 散斗), 'z' (Z-channel)
+   */
+  function buildDou({ wBot, wTop, hBot, hQi, hPing, hEr, slotW, slotType = 'x' }) {
+    const mb = new MeshBuilder();
+    const y0 = 0;
+    const y1 = hBot;
+    const y2 = y1 + hQi;
+    const y3 = y2 + hPing;
+    const y4 = y3 + hEr;
+
+    // 1. Base block
+    mb.addBox(-wBot/2, wBot/2, y0, y1, -wBot/2, wBot/2, 0.72, 0.82);
+
+    // 2. Curved flared waist (欹) — 3 stacked frustum rings
+    const rings = 3;
+    for (let r = 0; r < rings; r++) {
+      const t0 = r / rings, t1 = (r + 1) / rings;
+      const e0 = Math.sin(t0 * Math.PI * 0.5);
+      const e1 = Math.sin(t1 * Math.PI * 0.5);
+      const a0 = (wBot + (wTop - wBot) * e0) / 2;
+      const a1 = (wBot + (wTop - wBot) * e1) / 2;
+      const ya = y1 + hQi * t0;
+      const yb = y1 + hQi * t1;
+      const ao0 = 0.78 + t0 * 0.14;
+      const ao1 = 0.78 + t1 * 0.14;
+      const showLine = (r === rings - 1);
+      mb.addQuad([-a0, ya, a0], [a0, ya, a0], [a1, yb, a1], [-a1, yb, a1], ao0, ao0, ao1, ao1, showLine);
+      mb.addQuad([a0, ya, -a0], [-a0, ya, -a0], [-a1, yb, -a1], [a1, yb, -a1], ao0, ao0, ao1, ao1, showLine);
+      mb.addQuad([a0, ya, a0], [a0, ya, -a0], [a1, yb, -a1], [a1, yb, a1], ao0, ao0, ao1, ao1, showLine);
+      mb.addQuad([-a0, ya, -a0], [-a0, ya, a0], [-a1, yb, a1], [-a1, yb, -a1], ao0, ao0, ao1, ao1, showLine);
+      // Corner ribs
+      mb.addEdge([-a0, ya, a0], [-a1, yb, a1]);
+      mb.addEdge([a0, ya, a0], [a1, yb, a1]);
+      mb.addEdge([a0, ya, -a0], [a1, yb, -a1]);
+      mb.addEdge([-a0, ya, -a0], [-a1, yb, -a1]);
+    }
+
+    // 3. Ping band (recessed slightly for authentic shadow line)
+    const pHalf = (wTop * 0.96) / 2;
+    mb.addBox(-pHalf, pHalf, y2, y3, -pHalf, pHalf, 0.74, 0.78);
+
+    // 4. Ear walls (斗耳)
+    const hT = wTop / 2;
+    const sH = slotW / 2;
+    if (slotType === 'x') {
+      // Slot runs along X -> ear walls at +Z and -Z
+      mb.addBox(-hT, hT, y3, y4, sH, hT, 0.84, 1.0);
+      mb.addBox(-hT, hT, y3, y4, -hT, -sH, 0.84, 1.0);
+    } else if (slotType === 'z') {
+      mb.addBox(sH, hT, y3, y4, -hT, hT, 0.84, 1.0);
+      mb.addBox(-hT, -sH, y3, y4, -hT, hT, 0.84, 1.0);
+    } else {
+      // Cross slot (十字斗口) -> 4 corner ear blocks
+      mb.addBox(sH, hT, y3, y4, sH, hT, 0.84, 1.0);
+      mb.addBox(-hT, -sH, y3, y4, sH, hT, 0.84, 1.0);
+      mb.addBox(sH, hT, y3, y4, -hT, -sH, 0.84, 1.0);
+      mb.addBox(-hT, -sH, y3, y4, -hT, -sH, 0.84, 1.0);
+    }
+    return mb;
+  }
+
+  /**
+   * Authentic Sloping Cantilever Beam (下昂 - Xia'ang) along Z-axis
+   * with sharp chiseled front beak (批竹昂嘴) and upturned interior tail (昂尾).
+   * Parameterized so we can build both Lower Ang (头昂) and Upper Ang (二昂/单下昂)!
+   */
+  function buildXiaAng(thick, { refZ = 1.77, refY = 1.46, h = 0.50, zTip = 3.10, zTail = -2.42 } = {}) {
+    const slope = -0.22; // dy / dz
+    const yAt = (z) => refY + slope * (z - refZ);
+    const zStops = [
+      { z: zTip,        bot: yAt(zTip - 0.05) + 0.04, top: yAt(zTip - 0.05) + 0.08 }, // Sharp beak tip (昂尖)
+      { z: zTip - 0.16, bot: yAt(zTip - 0.16) + 0.02, top: yAt(zTip - 0.16) + 0.28 }, // Chisel bevel (批竹)
+      { z: zTip - 0.44, bot: yAt(zTip - 0.44),        top: yAt(zTip - 0.44) + h - 0.02 },
+      { z: refZ,        bot: yAt(refZ),               top: yAt(refZ) + h },
+      { z: 0.00,        bot: yAt(0.00),               top: yAt(0.00) + h },
+      { z: zTail + 0.16, bot: yAt(zTail + 0.16),      top: yAt(zTail + 0.16) + h },
+      { z: zTail,       bot: yAt(zTail) + 0.14,       top: yAt(zTail) + h }           // Beveled tail (昂尾)
+    ];
+    const stations = zStops.map(s => [-s.z, s.bot, s.top]);
+    const mb = buildExtrudedProfileX(stations, thick);
+    mb.rotateY90(); // maps x = -z -> new z = +z!
+    return mb;
+  }
+
+  /**
+   * Traditional Finial Beam (耍头 - Shuatou) with sculpted Cicada-Head (蚂蚱头) tip along Z.
+   */
+  function buildShuatou(thick) {
+    const yB = 2.04, yT = 2.58;
+    const zStops = [
+      { z: 3.04, bot: yB + 0.24, top: yT - 0.12 }, // Rounded finial nose
+      { z: 2.94, bot: yB + 0.14, top: yT - 0.04 },
+      { z: 2.78, bot: yB + 0.05, top: yT },
+      { z: 2.62, bot: yB,        top: yT },
+      { z: 2.36, bot: yB,        top: yT },        // Interlocks with Linggong
+      { z: 1.32, bot: yB,        top: yT },
+      { z: 1.18, bot: yB + 0.12, top: yT }
+    ];
+    const stations = zStops.map(s => [-s.z, s.bot, s.top]);
+    const mb = buildExtrudedProfileX(stations, thick);
+    mb.rotateY90();
+    return mb;
+  }
+
+  /**
+   * Authentic Chenfangtou (衬方头) — 6th Puzuo fixed top transverse member per 《营造法式》卷五:
+   * "凡衬方头施之于梁背耍头之上，其广厚同材，前至橑檐方，后至昂背或平棋方。"
+   */
+  function buildChenfangtou(thick) {
+    const yB = 2.82, yT = 3.34;
+    const zStops = [
+      { z: 2.74, bot: yB + 0.22, top: yT - 0.06 }, // Subtle juansha front nose beyond Liaoyanfang
+      { z: 2.62, bot: yB + 0.10, top: yT },
+      { z: 2.48, bot: yB,        top: yT },
+      { z: 2.36, bot: yB,        top: yT },        // Cross-interlocks with Liaoyanfang
+      { z: 0.40, bot: yB,        top: yT },
+      { z: 0.22, bot: yB + 0.08, top: yT }
+    ];
+    const stations = zStops.map(s => [-s.z, s.bot, s.top]);
+    const mb = buildExtrudedProfileX(stations, thick);
+    mb.rotateY90();
+    return mb;
+  }
+
+  /**
+   * Cushion Timber (替木 - Timu) with curved juansha ends along X.
+   */
+  function buildTimu(length, height, thick) {
+    const half = length / 2;
+    const cLen = 0.34;
+    const pts = [];
+    for (let i = 0; i <= 4; i++) {
+      const t = i / 4;
+      pts.push([-half + t * cLen, height * 0.58 * Math.pow(1 - t, 1.5), height]);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const t = i / 4;
+      pts.push([(half - cLen) + t * cLen, height * 0.58 * Math.pow(t, 1.5), height]);
+    }
+    return buildExtrudedProfileX(pts, thick);
+  }
+
+  /**
+   * Smooth Cylinder along Y (Column) or along X (Eaves Purlin / 檐檩)
+   */
+  function buildCylinderY(radiusBot, radiusTop, y0, y1, segs = 28) {
+    const mb = new MeshBuilder();
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const p00 = [radiusBot * c0, y0, radiusBot * s0];
+      const p10 = [radiusBot * c1, y0, radiusBot * s1];
+      const p11 = [radiusTop * c1, y1, radiusTop * s1];
+      const p01 = [radiusTop * c0, y1, radiusTop * s0];
+      const n0 = [c0, 0, s0], n1 = [c1, 0, s1];
+      // Smooth normals (outward CCW)
+      mb.pos.push(...p00, ...p11, ...p10, ...p00, ...p01, ...p11);
+      mb.norm.push(...n0, ...n1, ...n1, ...n0, ...n0, ...n1);
+      mb.ao.push(0.86, 0.96, 0.86, 0.86, 0.96, 0.96);
+      // Top & bottom caps (outward CCW)
+      mb.addTri([0, y1, 0], p11, p01, 0.95, 0.95, 0.95, [0, 1, 0]);
+      mb.addTri([0, y0, 0], p00, p10, 0.72, 0.72, 0.72, [0, -1, 0]);
+      mb.addEdge(p01, p11);
+      mb.addEdge(p00, p10);
+    }
+    return mb;
+  }
+
+  function buildCylinderX(radius, x0, x1, cy, cz, segs = 24) {
+    const mb = new MeshBuilder();
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const p00 = [x0, cy + radius * c0, cz + radius * s0];
+      const p10 = [x1, cy + radius * c0, cz + radius * s0];
+      const p11 = [x1, cy + radius * c1, cz + radius * s1];
+      const p01 = [x0, cy + radius * c1, cz + radius * s1];
+      const n0 = [0, c0, s0], n1 = [0, c1, s1];
+      mb.pos.push(...p00, ...p01, ...p11, ...p00, ...p11, ...p10);
+      mb.norm.push(...n0, ...n1, ...n1, ...n0, ...n1, ...n0);
+      mb.ao.push(0.9, 0.9, 0.9, 0.9, 0.9, 0.9);
+      mb.addTri([x0, cy, cz], p01, p00, 0.85, 0.85, 0.85, [-1, 0, 0]);
+      mb.addTri([x1, cy, cz], p10, p11, 0.85, 0.85, 0.85, [1, 0, 0]);
+      mb.addEdge(p00, p01);
+      mb.addEdge(p10, p11);
+    }
+    return mb;
+  }
+
+  /* =========================================================
+   * 4. Part Metadata, Educational Info & Color Palettes
+   * ========================================================= */
+  const PART_INFO = {
+    column: {
+      name: '立柱', pinyin: 'Lìzhù', cat: '承重基础',
+      desc: '建筑主承重木柱，顶部微收（卷杀），直接承接来自上方整个斗拱组合传递下来的屋盖荷载。'
+    },
+    lane: {
+      name: '阑额与普拍方', pinyin: 'Lán\'é / Pǔpāifāng', cat: '承重基础',
+      desc: '阑额连接相邻立柱形成框架，其上叠置宽厚的普拍方（平板枋），为斗拱提供平整稳固的承托平台。'
+    },
+    ludou: {
+      name: '栌斗（大斗）', pinyin: 'Lúdǒu', cat: '斗类构件',
+      desc: '斗拱最底层、体量最大的方形木斗，下作弧形“斗欹”，上开“十字斗口”，是全组斗拱的受力总枢纽。'
+    },
+    nidaogong: {
+      name: '泥道拱', pinyin: 'Nídàogǒng', cat: '拱类构件',
+      desc: '顺墙面方向（横向）置于栌斗口内的第一层弓形木拱，两端作曲线“卷杀”，向上承托散斗与慢拱。'
+    },
+    huagong: {
+      name: '华拱（抄）', pinyin: 'Huágǒng', cat: '拱类构件',
+      desc: '垂直于墙面（前后方向）出挑的弓形拱，与泥道拱在栌斗内十字咬合，像层层伸出的手臂将屋檐托出墙外。'
+    },
+    dou: {
+      name: '散斗 / 交互斗', pinyin: 'Sàndǒu / Jiāohùdǒu', cat: '斗类构件',
+      desc: '坐落于各层拱端的小型木斗：开单向口为散斗，开十字口为交互斗。它们如同精密的“积木关节”，将荷载均匀下传。'
+    },
+    guazigong: {
+      name: '瓜子拱', pinyin: 'Guāzǐgǒng', cat: '拱类构件',
+      desc: '位于华拱出挑端头之上的横向短拱，因轮廓秀美形似瓜子得名，承接上层慢拱与屋檐传力。'
+    },
+    mangong: {
+      name: '慢拱', pinyin: 'Màngǒng', cat: '拱类构件',
+      desc: '叠置于泥道拱或瓜子拱之上的长弓形横拱，跨度更大，将上部屋顶重量向左右大范围分散。'
+    },
+    xiaang: {
+      name: '下昂', pinyin: 'Xià\'áng', cat: '杠杆核心',
+      desc: '唐宋大木作最精妙的斜置杠杆构件！前端削出锐利“批竹昂嘴”挑起外檐，后端斜插室内承重，以杠杆平衡重檐。'
+    },
+    linggong: {
+      name: '令拱', pinyin: 'Lìnggǒng', cat: '拱类构件',
+      desc: '位于斗拱最外侧跳头（昂头交互斗上）的横向拱，直接托起撩檐枋，是屋檐出挑最前沿的承力横臂。'
+    },
+    shuatou: {
+      name: '耍头', pinyin: 'Shuǎtóu', cat: '节点锁定',
+      desc: '与令拱十字相交于昂头之上，前端常雕成“蚂蚱头”造型，计入竖向铺作（第5铺）但不计入出跳数。'
+    },
+    chenfangtou: {
+      name: '衬方头', pinyin: 'Chènfāngtóu', cat: '顶层定型',
+      desc: '《营造法式》卷五：“施之于梁背耍头之上，前至橑檐方”。叠于耍头之上并与撩檐枋十字咬合，是“跳数+3”的最后一个固定铺层（第6铺）。'
+    },
+    zhutoufang: {
+      name: '柱头枋', pinyin: 'Zhùtóufāng', cat: '枋梁构件',
+      desc: '顺立柱中轴（墙面方向）叠置于泥道慢拱之上的长方木，纵向贯通各攒柱头铺作，是柱网抗侧移与承托上层梁架的骨干拉结枋。'
+    },
+    luohanfang: {
+      name: '罗汉枋', pinyin: 'Luóhànfāng', cat: '枋梁构件',
+      desc: '平行于柱头枋、安置于内外各跳跳头（瓜子拱与慢拱）之上的拉结方木，将各跳出挑构件连成刚性空间网架。'
+    },
+    eaves: {
+      name: '撩檐枋、替木与檐檩', pinyin: 'Liáoyánfāng & Yánlǐn', cat: '顶层承檐',
+      desc: '最外侧顶层的撩檐枋与圆形檐檩直接承托屋面椽子，经替木缓冲后，将屋檐荷载层层导入下方斗拱。'
+    }
+  };
+
+  const STAGES_BY_ARCH = {
+    yfs: [
+      { title: '立柱栌斗', caption: '立柱、阑额与普拍方筑牢基座，大尺寸“栌斗”落位（第1铺），开十字斗口承托全局。' },
+      { title: '单杪咬合', caption: '泥道拱与头跳华拱（单杪·第1跳 / 第2铺）在栌斗十字口内 90° 无钉垂直咬合。' },
+      { title: '头昂出挑', caption: '一层散斗与交互斗垫高，第一根斜置下昂“头昂”（第2跳 / 第3铺）斜穿挑出。' },
+      { title: '二昂贯通', caption: '坐昂交互斗落位，第二根平行下昂“二昂”（第3跳 / 第4铺）叠置挑檐，构成标准“单杪双下昂”。' },
+      { title: '令拱耍头', caption: '昂头交互斗就位，最外侧令拱与蚂蚱头“耍头”（第5铺）交错锁定出挑前沿。' },
+      { title: '衬方承檐', caption: '“衬方头”（第6铺）叠于耍头之上与撩檐枋十字咬合，替木与檐檩稳落顶层，六铺作成型！' }
+    ],
+    jinci: [
+      { title: '立柱栌斗', caption: '立柱、阑额与普拍方筑牢基座，大尺寸“栌斗”落位（第1铺），开十字斗口承托全局。' },
+      { title: '一杪咬合', caption: '泥道拱与头跳华拱（一杪·第1跳 / 第2铺）在栌斗十字口内 90° 无钉垂直咬合。' },
+      { title: '二杪出挑', caption: '一层小斗垫高，瓜子拱、慢拱与二跳华拱（二杪·第2跳 / 第3铺）向外水平伸出。' },
+      { title: '单昂贯通', caption: '单根斜置杠杆“下昂”（第3跳 / 第4铺）斜穿斗拱中心，构成晋祠圣母殿式“双杪单下昂”。' },
+      { title: '令拱耍头', caption: '昂头交互斗就位，最外侧令拱与蚂蚱头“耍头”（第5铺）交错锁定出挑前沿。' },
+      { title: '衬方承檐', caption: '“衬方头”（第6铺）叠于耍头之上与撩檐枋十字咬合，替木与檐檩稳落顶层，六铺作成型！' }
+    ]
+  };
+
+  // Three rich color palettes: [baseRGB, grainRGB] per role
+  const PALETTES = {
+    natural: {
+      column:      [[0.52, 0.25, 0.18], [0.34, 0.14, 0.09]],
+      lane:        [[0.62, 0.42, 0.26], [0.44, 0.27, 0.14]],
+      ludou:       [[0.74, 0.52, 0.30], [0.54, 0.34, 0.17]],
+      dou:         [[0.80, 0.60, 0.37], [0.60, 0.41, 0.22]],
+      nidaogong:   [[0.71, 0.50, 0.30], [0.52, 0.33, 0.17]],
+      huagong:     [[0.66, 0.43, 0.24], [0.46, 0.27, 0.13]],
+      guazigong:   [[0.76, 0.56, 0.34], [0.56, 0.38, 0.20]],
+      mangong:     [[0.68, 0.47, 0.27], [0.49, 0.31, 0.16]],
+      xiaang:      [[0.60, 0.34, 0.19], [0.39, 0.20, 0.10]],
+      linggong:    [[0.77, 0.57, 0.35], [0.57, 0.38, 0.20]],
+      shuatou:     [[0.72, 0.46, 0.25], [0.50, 0.29, 0.13]],
+      chenfangtou: [[0.78, 0.54, 0.30], [0.56, 0.35, 0.16]],
+      zhutoufang:  [[0.62, 0.43, 0.26], [0.44, 0.28, 0.15]],
+      luohanfang:  [[0.67, 0.48, 0.30], [0.48, 0.32, 0.17]],
+      eaves:       [[0.58, 0.39, 0.23], [0.40, 0.24, 0.12]]
+    },
+    tangsong: {
+      column:      [[0.58, 0.14, 0.12], [0.38, 0.08, 0.07]],
+      lane:        [[0.52, 0.16, 0.13], [0.34, 0.09, 0.07]],
+      ludou:       [[0.68, 0.20, 0.15], [0.46, 0.11, 0.08]],
+      dou:         [[0.76, 0.26, 0.19], [0.52, 0.15, 0.10]],
+      nidaogong:   [[0.78, 0.72, 0.60], [0.62, 0.55, 0.44]],
+      huagong:     [[0.72, 0.22, 0.16], [0.50, 0.13, 0.09]],
+      guazigong:   [[0.82, 0.76, 0.65], [0.66, 0.59, 0.48]],
+      mangong:     [[0.22, 0.42, 0.38], [0.13, 0.28, 0.25]],
+      xiaang:      [[0.80, 0.56, 0.22], [0.56, 0.36, 0.12]],
+      linggong:    [[0.82, 0.76, 0.64], [0.66, 0.60, 0.48]],
+      shuatou:     [[0.76, 0.50, 0.18], [0.54, 0.32, 0.10]],
+      chenfangtou: [[0.84, 0.66, 0.34], [0.64, 0.46, 0.20]],
+      zhutoufang:  [[0.18, 0.34, 0.44], [0.10, 0.22, 0.30]],
+      luohanfang:  [[0.24, 0.42, 0.40], [0.14, 0.28, 0.26]],
+      eaves:       [[0.56, 0.18, 0.14], [0.36, 0.10, 0.08]]
+    },
+    layer: {
+      column:      [[0.44, 0.38, 0.34], [0.32, 0.27, 0.24]],
+      lane:        [[0.50, 0.44, 0.38], [0.37, 0.32, 0.27]],
+      ludou:       [[0.86, 0.60, 0.22], [0.68, 0.44, 0.14]],
+      dou:         [[0.90, 0.68, 0.28], [0.72, 0.50, 0.18]],
+      nidaogong:   [[0.32, 0.62, 0.72], [0.22, 0.46, 0.55]],
+      huagong:     [[0.26, 0.54, 0.68], [0.18, 0.40, 0.52]],
+      guazigong:   [[0.36, 0.68, 0.74], [0.25, 0.50, 0.56]],
+      mangong:     [[0.30, 0.58, 0.66], [0.20, 0.42, 0.50]],
+      xiaang:      [[0.82, 0.32, 0.26], [0.62, 0.20, 0.16]],
+      linggong:    [[0.40, 0.70, 0.76], [0.28, 0.52, 0.58]],
+      shuatou:     [[0.86, 0.44, 0.30], [0.66, 0.30, 0.18]],
+      chenfangtou: [[0.92, 0.66, 0.24], [0.72, 0.48, 0.14]],
+      zhutoufang:  [[0.42, 0.62, 0.40], [0.30, 0.46, 0.28]],
+      luohanfang:  [[0.52, 0.70, 0.46], [0.38, 0.54, 0.32]],
+      eaves:       [[0.50, 0.70, 0.48], [0.36, 0.54, 0.34]]
+    }
+  };
+
+  /* =========================================================
+   * 5. Assemble Complete Dougong Scene Graph (46 Interlocking Pieces!)
+   * ========================================================= */
+  const parts = [];
+  let nextPartId = 1;
+
+  function addPart(cfg) {
+    parts.push({
+      id: nextPartId++,
+      role: cfg.role,
+      tag: cfg.tag || null,
+      mode: cfg.mode || 'both', // 'both' | 'yfs' (单杪双下昂) | 'jinci' (双杪单下昂)
+      mesh: cfg.mesh.upload(),
+      pos: cfg.pos || [0, 0, 0],
+      grainAxis: cfg.grainAxis || [1, 0, 0],
+      stage: cfg.stage,
+      order: cfg.order || 0,
+      explode: cfg.explode || [0, 0, 0],
+      enterDir: cfg.enterDir || [0, 1.8, 0],
+      seed: nextPartId * 0.731
+    });
+  }
+
+  // Reusable small bucket factories
+  const makeSmallDou = (slotType) => buildDou({
+    wBot: 0.42, wTop: 0.56, hBot: 0.05, hQi: 0.13, hPing: 0.04, hEr: 0.14, slotW: 0.365, slotType
+  });
+  const makeAngDou = (slotType, hTotal = 0.48) => buildDou({
+    wBot: 0.42, wTop: 0.56, hBot: 0.06, hQi: hTotal - 0.28, hPing: 0.05, hEr: 0.17, slotW: 0.365, slotType
+  });
+
+  // --- STAGE 0: Column, Lan'e, Pupaifang, Ludou ---
+  // Column body + tapered neck
+  const colMesh = buildCylinderY(0.62, 0.60, -2.45, -0.74, 30);
+  const colNeck = buildCylinderY(0.60, 0.55, -0.74, -0.58, 30);
+  addPart({ role: 'column', mesh: colMesh, pos: [0, 0, 0], grainAxis: [0, 1, 0], stage: 0, order: 0.0, explode: [0, -1.25, 0], enterDir: [0, -1.6, 0] });
+  addPart({ role: 'column', mesh: colNeck, pos: [0, 0, 0], grainAxis: [0, 1, 0], stage: 0, order: 0.05, explode: [0, -1.05, 0], enterDir: [0, -1.4, 0] });
+
+  // Lan'e (Architrave)
+  const laneMesh = new MeshBuilder();
+  laneMesh.addBox(-2.70, 2.70, -1.16, -0.58, -0.24, 0.24, 0.80, 0.96);
+  addPart({ role: 'lane', mesh: laneMesh, pos: [0, 0, 0], grainAxis: [1, 0, 0], stage: 0, order: 0.18, explode: [0, -0.82, 0], enterDir: [0, 1.4, 0] });
+
+  // Pupaifang (Cushion Plate)
+  const pupaiMesh = new MeshBuilder();
+  pupaiMesh.addBox(-2.70, 2.70, -0.58, -0.38, -0.44, 0.44, 0.82, 0.98);
+  addPart({ role: 'lane', mesh: pupaiMesh, pos: [0, 0, 0], grainAxis: [1, 0, 0], stage: 0, order: 0.35, explode: [0, -0.52, 0], enterDir: [0, 1.5, 0] });
+
+  // Ludou (Cap Block — Cross-slotted!)
+  const ludouMesh = buildDou({
+    wBot: 0.78, wTop: 1.04, hBot: 0.08, hQi: 0.22, hPing: 0.06, hEr: 0.26, slotW: 0.38, slotType: 'cross'
+  });
+  addPart({ role: 'ludou', tag: 'p1', mesh: ludouMesh, pos: [0, -0.38, 0], grainAxis: [0, 1, 0], stage: 0, order: 0.58, explode: [0, -0.22, 0], enterDir: [0, 1.9, 0] });
+
+  // --- STAGE 1: Nidaogong & 1st Huagong (90° Cross-Interlock inside Ludou) ---
+  addPart({
+    role: 'nidaogong', mesh: buildGong(2.60, 0.54, 0.35, 'x'),
+    pos: [0, -0.02, 0], grainAxis: [1, 0, 0],
+    stage: 1, order: 0.05, explode: [0, 0.18, 0], enterDir: [0, 2.0, 0]
+  });
+  addPart({
+    role: 'huagong', tag: 'p2', mesh: buildGong(2.60, 0.544, 0.36, 'z'),
+    pos: [0, -0.022, 0], grainAxis: [0, 0, 1],
+    stage: 1, order: 0.42, explode: [0, 0.40, 0.18], enterDir: [0, 2.2, 0]
+  });
+
+  // --- STAGE 2: Layer-1 Small Blocks + Guazigong + Wall Mangong + 2nd Huagong ---
+  // Layer 1 Blocks (y = 0.52)
+  addPart({ role: 'dou', mesh: makeSmallDou('x'), pos: [-1.02, 0.52, 0], grainAxis: [0, 1, 0], stage: 2, order: 0.00, explode: [-0.55, 0.65, 0], enterDir: [0, 1.8, 0] });
+  addPart({ role: 'dou', mesh: makeSmallDou('x'), pos: [ 1.02, 0.52, 0], grainAxis: [0, 1, 0], stage: 2, order: 0.04, explode: [ 0.55, 0.65, 0], enterDir: [0, 1.8, 0] });
+  addPart({ role: 'dou', mesh: makeSmallDou('cross'), pos: [0, 0.52, 0], grainAxis: [0, 1, 0], stage: 2, order: 0.08, explode: [0, 0.65, 0], enterDir: [0, 1.8, 0] });
+  addPart({ role: 'dou', mesh: makeSmallDou('cross'), pos: [0, 0.52,  1.02], grainAxis: [0, 1, 0], stage: 2, order: 0.12, explode: [0, 0.65,  0.65], enterDir: [0, 1.8, 0] });
+  addPart({ role: 'dou', mesh: makeSmallDou('cross'), pos: [0, 0.52, -1.02], grainAxis: [0, 1, 0], stage: 2, order: 0.16, explode: [0, 0.65, -0.65], enterDir: [0, 1.8, 0] });
+
+  // Tier 2 Longitudinal Arms (y = 0.74)
+  addPart({
+    role: 'mangong', mesh: buildGong(3.80, 0.54, 0.35, 'x'),
+    pos: [0, 0.74, 0], grainAxis: [1, 0, 0],
+    stage: 2, order: 0.30, explode: [0, 0.95, 0], enterDir: [0, 2.0, 0]
+  });
+  addPart({
+    role: 'guazigong', mesh: buildGong(2.60, 0.54, 0.35, 'x'),
+    pos: [0, 0.74, 1.02], grainAxis: [1, 0, 0],
+    stage: 2, order: 0.42, explode: [0, 0.95, 0.78], enterDir: [0, 2.0, 0]
+  });
+  addPart({
+    role: 'guazigong', mesh: buildGong(2.60, 0.54, 0.35, 'x'),
+    pos: [0, 0.74, -1.02], grainAxis: [1, 0, 0],
+    stage: 2, order: 0.48, explode: [0, 0.95, -0.78], enterDir: [0, 2.0, 0]
+  });
+  // === 2nd Tiao Branch A (jinci: 双杪单下昂): 2nd horizontal Huagong ===
+  addPart({
+    role: 'huagong', tag: 'p3', mode: 'jinci', mesh: buildGong(4.10, 0.544, 0.36, 'z'),
+    pos: [0, 0.742, 0], grainAxis: [0, 0, 1],
+    stage: 2, order: 0.64, explode: [0, 1.15, 0.25], enterDir: [0, 2.2, 0]
+  });
+  // === 2nd Tiao Branch B (yfs: 《营造法式》官式 · 单杪双下昂): Lower Xia'ang (头昂) ===
+  addPart({
+    role: 'xiaang', tag: 'p3', mode: 'yfs',
+    mesh: buildXiaAng(0.362, { refZ: 1.02, refY: 0.74, h: 0.50, zTip: 2.48, zTail: -2.06 }),
+    pos: [0, 0, 0], grainAxis: [0, -0.215, 0.977],
+    stage: 2, order: 0.64, explode: [0, 1.12, 0.55], enterDir: [0, -0.66, 3.0]
+  });
+
+  // --- STAGE 3: Layer-2 Blocks + Zhutoufang + Outer Mangong + 2nd Guazigong + Upper Xia'ang! ---
+  // Layer 2 Blocks (shared)
+  const l2BlocksShared = [
+    { p: [-1.62, 1.28, 0],     t: 'x',     e: [-0.85, 1.42, 0] },
+    { p: [ 1.62, 1.28, 0],     t: 'x',     e: [ 0.85, 1.42, 0] },
+    { p: [ 0.00, 1.28, 0],     t: 'cross', e: [ 0.00, 1.42, 0] },
+    { p: [-1.02, 1.28,  1.02], t: 'x',     e: [-0.55, 1.42,  0.85] },
+    { p: [ 1.02, 1.28,  1.02], t: 'x',     e: [ 0.55, 1.42,  0.85] },
+    { p: [ 0.00, 1.28,  1.02], t: 'cross', e: [ 0.00, 1.42,  0.85] },
+    { p: [-1.02, 1.28, -1.02], t: 'x',     e: [-0.55, 1.42, -0.85] },
+    { p: [ 1.02, 1.28, -1.02], t: 'x',     e: [ 0.55, 1.42, -0.85] },
+    { p: [ 0.00, 1.28, -1.02], t: 'cross', e: [ 0.00, 1.42, -0.85] },
+    { p: [ 0.00, 1.28, -1.77], t: 'cross', e: [ 0.00, 1.42, -1.32] }
+  ];
+  l2BlocksShared.forEach((b, idx) => {
+    addPart({
+      role: 'dou', mesh: makeSmallDou(b.t), pos: b.p, grainAxis: [0, 1, 0],
+      stage: 3, order: idx * 0.02, explode: b.e, enterDir: [0, 1.6, 0]
+    });
+  });
+  // Front 2nd-Tiao Jiaohudou: level in jinci; seated slightly lower on 头昂 in yfs (法式: 昂上斗并再向下)
+  addPart({
+    role: 'dou', mode: 'jinci', mesh: makeSmallDou('cross'),
+    pos: [0, 1.28, 1.77], grainAxis: [0, 1, 0],
+    stage: 3, order: 0.20, explode: [0, 1.42, 1.32], enterDir: [0, 1.6, 0]
+  });
+  addPart({
+    role: 'dou', mode: 'yfs', mesh: makeAngDou('cross', 0.48),
+    pos: [0, 1.05, 1.77], grainAxis: [0, 1, 0],
+    stage: 3, order: 0.20, explode: [0, 1.38, 1.32], enterDir: [0, 1.6, 0]
+  });
+
+  // Tier 3 Beams & Brackets
+  const zhutoufangMesh = new MeshBuilder();
+  zhutoufangMesh.addBox(-2.70, 2.70, 1.50, 2.04, -0.175, 0.175, 0.82, 0.98);
+  addPart({
+    role: 'zhutoufang', mesh: zhutoufangMesh, pos: [0, 0, 0], grainAxis: [1, 0, 0],
+    stage: 3, order: 0.28, explode: [0, 1.72, 0], enterDir: [0, 1.9, 0]
+  });
+  addPart({
+    role: 'mangong', mesh: buildGong(3.80, 0.54, 0.35, 'x'),
+    pos: [0, 1.50, 1.02], grainAxis: [1, 0, 0],
+    stage: 3, order: 0.36, explode: [0, 1.72, 0.96], enterDir: [0, 1.9, 0]
+  });
+  addPart({
+    role: 'mangong', mesh: buildGong(3.80, 0.54, 0.35, 'x'),
+    pos: [0, 1.50, -1.02], grainAxis: [1, 0, 0],
+    stage: 3, order: 0.40, explode: [0, 1.72, -0.96], enterDir: [0, 1.9, 0]
+  });
+  // Front 2nd-Tiao Guazigong (matches block slot height per mode)
+  addPart({
+    role: 'guazigong', mode: 'jinci', mesh: buildGong(2.60, 0.54, 0.35, 'x'),
+    pos: [0, 1.50, 1.77], grainAxis: [1, 0, 0],
+    stage: 3, order: 0.48, explode: [0, 1.72, 1.48], enterDir: [0, 1.9, 0]
+  });
+  addPart({
+    role: 'guazigong', mode: 'yfs', mesh: buildGong(2.60, 0.54, 0.35, 'x'),
+    pos: [0, 1.38, 1.77], grainAxis: [1, 0, 0],
+    stage: 3, order: 0.48, explode: [0, 1.68, 1.48], enterDir: [0, 1.9, 0]
+  });
+  addPart({
+    role: 'guazigong', mesh: buildGong(2.60, 0.54, 0.35, 'x'),
+    pos: [0, 1.50, -1.77], grainAxis: [1, 0, 0],
+    stage: 3, order: 0.52, explode: [0, 1.72, -1.48], enterDir: [0, 1.9, 0]
+  });
+
+  // UPPER XIA'ANG (二昂 in yfs / 单下昂 in jinci — 3rd Tiao!)
+  addPart({
+    role: 'xiaang', tag: 'p4',
+    mesh: buildXiaAng(0.362, { refZ: 1.77, refY: 1.46, h: 0.50, zTip: 3.10, zTail: -2.42 }),
+    pos: [0, 0, 0], grainAxis: [0, -0.215, 0.977],
+    stage: 3, order: 0.66, explode: [0, 1.95, 0.85], enterDir: [0, -0.66, 3.0]
+  });
+
+  // --- STAGE 4: Ang-head Block, Outer Linggong & Shuatou ---
+  // Ang-head Jiaohudou seated solidly on Upper Xia'ang at z = +2.36 (y = 1.80..2.18, slot floor 2.02)
+  addPart({
+    role: 'dou', mesh: makeSmallDou('cross'),
+    pos: [0, 1.82, 2.36], grainAxis: [0, 1, 0],
+    stage: 4, order: 0.05, explode: [0, 2.15, 1.95], enterDir: [0, 1.7, 0]
+  });
+  // Outer Linggong (令拱) at z = +2.36, y = 2.04..2.58
+  addPart({
+    role: 'linggong', mesh: buildGong(2.90, 0.54, 0.35, 'x'),
+    pos: [0, 2.04, 2.36], grainAxis: [1, 0, 0],
+    stage: 4, order: 0.34, explode: [0, 2.40, 2.15], enterDir: [0, 1.9, 0]
+  });
+  // Shuatou (耍头 - Cicada-head Finial) interlocking with Linggong
+  addPart({
+    role: 'shuatou', tag: 'p5', mesh: buildShuatou(0.362),
+    pos: [0, 0, 0], grainAxis: [0, 0, 1],
+    stage: 4, order: 0.62, explode: [0, 2.58, 2.32], enterDir: [0, 0.3, 2.6]
+  });
+
+  // --- STAGE 5: Upper Small Blocks + Luohanfang + Liaoyanfang + Chenfangtou + Timu + Eaves Purlin ---
+  const l3Blocks = [
+    { p: [-1.62, 2.04,  0.00], t: 'x',     m: 'both',  e: [-0.85, 2.35,  0.00] },
+    { p: [ 1.62, 2.04,  0.00], t: 'x',     m: 'both',  e: [ 0.85, 2.35,  0.00] },
+    { p: [-1.62, 2.04,  1.02], t: 'x',     m: 'both',  e: [-0.85, 2.35,  1.05] },
+    { p: [ 1.62, 2.04,  1.02], t: 'x',     m: 'both',  e: [ 0.85, 2.35,  1.05] },
+    { p: [-1.62, 2.04, -1.02], t: 'x',     m: 'both',  e: [-0.85, 2.35, -1.05] },
+    { p: [ 1.62, 2.04, -1.02], t: 'x',     m: 'both',  e: [ 0.85, 2.35, -1.05] },
+    { p: [-1.02, 2.04,  1.77], t: 'x',     m: 'jinci', e: [-0.55, 2.35,  1.62] },
+    { p: [ 1.02, 2.04,  1.77], t: 'x',     m: 'jinci', e: [ 0.55, 2.35,  1.62] },
+    { p: [-1.02, 1.92,  1.77], t: 'x',     m: 'yfs',   h: 0.44, e: [-0.55, 2.32,  1.62] },
+    { p: [ 1.02, 1.92,  1.77], t: 'x',     m: 'yfs',   h: 0.44, e: [ 0.55, 2.32,  1.62] },
+    { p: [-1.02, 2.04, -1.77], t: 'x',     m: 'both',  e: [-0.55, 2.35, -1.62] },
+    { p: [ 1.02, 2.04, -1.77], t: 'x',     m: 'both',  e: [ 0.55, 2.35, -1.62] },
+    // Outer Linggong top blocks (y = 2.58; center is cross-slotted to hold BOTH Liaoyanfang & Chenfangtou!)
+    { p: [-1.17, 2.58,  2.36], t: 'x',     m: 'both',  e: [-0.65, 2.80,  2.28] },
+    { p: [ 0.00, 2.58,  2.36], t: 'cross', m: 'both',  e: [ 0.00, 2.80,  2.28] },
+    { p: [ 1.17, 2.58,  2.36], t: 'x',     m: 'both',  e: [ 0.65, 2.80,  2.28] }
+  ];
+  l3Blocks.forEach((b, idx) => {
+    addPart({
+      role: 'dou', mode: b.m,
+      mesh: b.h ? makeAngDou(b.t, b.h) : makeSmallDou(b.t),
+      pos: b.p, grainAxis: [0, 1, 0],
+      stage: 5, order: idx * 0.015, explode: b.e, enterDir: [0, 1.6, 0]
+    });
+  });
+
+  // Upper Tie Beams (压槽枋 & 罗汉枋 at y = 2.26..2.80)
+  const addBeam = (role, halfLen, y0, y1, zCenter, halfThick, order, expY, expZ, tag = null) => {
+    const bm = new MeshBuilder();
+    bm.addBox(-halfLen, halfLen, y0, y1, zCenter - halfThick, zCenter + halfThick, 0.82, 0.99);
+    addPart({
+      role, tag, mesh: bm, pos: [0, 0, 0], grainAxis: [1, 0, 0],
+      stage: 5, order, explode: [0, expY, expZ], enterDir: [0, 2.1, 0]
+    });
+  };
+  addBeam('zhutoufang', 2.70, 2.26, 2.80,  0.00, 0.18, 0.28, 2.68,  0.00);
+  addBeam('luohanfang', 2.55, 2.26, 2.80,  1.02, 0.17, 0.33, 2.68,  1.12);
+  addBeam('luohanfang', 2.55, 2.26, 2.80, -1.02, 0.17, 0.36, 2.68, -1.12);
+  addBeam('luohanfang', 2.35, 2.26, 2.80,  1.77, 0.17, 0.40, 2.68,  1.72);
+  addBeam('luohanfang', 2.35, 2.26, 2.80, -1.77, 0.17, 0.43, 2.68, -1.72);
+
+  // Outer Eaves Beam (撩檐枋 at z = +2.36, y = 2.82..3.36)
+  addBeam('eaves', 2.70, 2.82, 3.36, 2.36, 0.18, 0.52, 3.16, 2.40);
+
+  // 6th Puzuo Fixed Cap Member: Chenfangtou (衬方头, cross-interlocking above Shuatou & with Liaoyanfang!)
+  addPart({
+    role: 'chenfangtou', tag: 'p6', mesh: buildChenfangtou(0.364),
+    pos: [0, 0, 0], grainAxis: [0, 0, 1],
+    stage: 5, order: 0.62, explode: [0, 3.24, 2.64], enterDir: [0, 0.4, 2.5]
+  });
+
+  // Cushion Timber (替木 at z = +2.36, y = 3.36..3.60)
+  addPart({
+    role: 'eaves', mesh: buildTimu(2.70, 0.24, 0.34),
+    pos: [0, 3.36, 2.36], grainAxis: [1, 0, 0],
+    stage: 5, order: 0.70, explode: [0, 3.50, 2.46], enterDir: [0, 2.1, 0]
+  });
+
+  // Eaves Round Purlin (檐檩 at z = +2.36, center y = 3.82, radius = 0.24)
+  addPart({
+    role: 'eaves', mesh: buildCylinderX(0.24, -2.75, 2.75, 3.82, 2.36, 24),
+    pos: [0, 0, 0], grainAxis: [1, 0, 0],
+    stage: 5, order: 0.82, explode: [0, 3.86, 2.52], enterDir: [0, 2.3, 0]
+  });
+
+  // Ground pedestal quad
+  const groundBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, groundBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -6, -2.46, -6,  6, -2.46, -6,  6, -2.46,  6,
+    -6, -2.46, -6,  6, -2.46,  6, -6, -2.46,  6
+  ]), gl.STATIC_DRAW);
+
+  /* =========================================================
+   * 6. Offscreen 1x1 / Full Framebuffer for Accurate Click Picking
+   * ========================================================= */
+  let pickFBO = gl.createFramebuffer();
+  let pickTex = gl.createTexture();
+  let pickDepth = gl.createRenderbuffer();
+  let pickW = 1, pickH = 1;
+
+  function resizePickTarget(w, h) {
+    pickW = Math.max(1, Math.floor(w * 0.5));
+    pickH = Math.max(1, Math.floor(h * 0.5));
+    gl.bindTexture(gl.TEXTURE_2D, pickTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, pickW, pickH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    gl.bindRenderbuffer(gl.RENDERBUFFER, pickDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, pickW, pickH);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pickTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, pickDepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /* =========================================================
+   * 7. Camera, Interaction & Animation State
+   * ========================================================= */
+  const cam = {
+    yaw: 0.62, pitch: 0.28, dist: 10.6,
+    tYaw: 0.62, tPitch: 0.28, tDist: 10.6,
+    panX: 0, panY: 0.95, panZ: 0.25,
+    tPanX: 0, tPanY: 0.95, tPanZ: 0.25
+  };
+
+  const state = {
+    archStyle: 'yfs', // 'yfs' (营造法式官式·单杪双下昂) | 'jinci' (晋祠式·双杪单下昂)
+    autoRotate: true,
+    wireframe: false,
+    xray: false,
+    showCount: false,
+    palette: 'natural',
+    explode: 0,
+    targetExplode: 0,
+    selectedRole: null,
+    selectedTag: null,
+    // Assembly animation: 0..6 (6 = fully assembled)
+    animPlaying: true,
+    animProgress: 0.0, // Starts with live assembly animation!
+    animSpeed: 0.68    // Stages per second
+  };
+
+  const VIEW_PRESETS = {
+    iso:   { yaw: 0.62, pitch: 0.28, dist: 10.6, py: 0.95 },
+    front: { yaw: 0.00, pitch: 0.10, dist: 10.4, py: 1.00 },
+    side:  { yaw: 1.57, pitch: 0.14, dist: 10.6, py: 1.00 },
+    up:    { yaw: 0.52, pitch: -0.44, dist: 9.8, py: 1.25 }
+  };
+
+  /* =========================================================
+   * 8. Build UI Controls & Bind Events
+   * ========================================================= */
+  const stageStepsEl = document.getElementById('stage-steps');
+  const capTitleEl = document.getElementById('cap-title');
+  const capTextEl = document.getElementById('cap-text');
+  const btnPlay = document.getElementById('btn-play');
+  const explodeSlider = document.getElementById('explode-slider');
+  const explodeVal = document.getElementById('explode-val');
+
+  const findTaggedPart = (tag) => parts.find(p => p.tag === tag && (p.mode === 'both' || p.mode === state.archStyle));
+  const curStages = () => STAGES_BY_ARCH[state.archStyle];
+
+  curStages().forEach((s, idx) => {
+    const div = document.createElement('button');
+    div.className = 'stage-pill';
+    div.innerHTML = `<span class="s-num">第${idx+1}层</span><span class="s-lbl">${s.title}</span>`;
+    div.addEventListener('click', () => {
+      state.animPlaying = false;
+      state.animProgress = idx + 1;
+      syncUI();
+    });
+    stageStepsEl.appendChild(div);
+  });
+
+  // Inspector quick chips (ordered bottom-to-top, covering all bracket & tie-beam members)
+  const partChipsEl = document.getElementById('part-chips');
+  const chipRoles = ['lane', 'ludou', 'nidaogong', 'huagong', 'dou', 'guazigong', 'mangong', 'zhutoufang', 'xiaang', 'linggong', 'shuatou', 'luohanfang', 'chenfangtou', 'eaves'];
+  chipRoles.forEach((role) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.dataset.role = role;
+    b.textContent = role === 'lane' ? '阑额/普拍方' : PART_INFO[role].name.split('（')[0].split(' / ')[0].split('、')[0];
+    b.addEventListener('click', () => selectRole(state.selectedRole === role && !state.selectedTag ? null : role));
+    partChipsEl.appendChild(b);
+  });
+
+  function selectRole(role, tag = null, customInfo = null) {
+    state.selectedRole = role;
+    state.selectedTag = tag;
+    const info = customInfo || (role ? PART_INFO[role] : null);
+    document.getElementById('insp-cat').textContent = info ? info.cat : '结构总览';
+    document.getElementById('insp-name').textContent = info ? info.name : '柱头铺作斗拱';
+    document.getElementById('insp-pinyin').textContent = info ? info.pinyin : 'Dǒugǒng';
+    document.getElementById('insp-desc').textContent = info
+      ? info.desc
+      : '中国传统木构建筑的核心力学节点，由方形“斗”与弓形“拱”、斜置“昂”层层榫卯咬合而成，无需一钉一铆即可承托深远屋檐并柔性抗震。点击画面中任意木构件或下方标签可高亮查看。';
+    partChipsEl.querySelectorAll('.chip').forEach(el => {
+      el.classList.toggle('active', !tag && el.dataset.role === role);
+    });
+    syncCountHighlights();
+  }
+
+  /* =========================================================
+   * 8b. Puzuo (六铺作) & Tiao (三跳) 3D Synced Annotation System
+   * ========================================================= */
+  const PUZUO_BY_ARCH = {
+    yfs: [
+      {
+        num: '1', tag: 'p1', role: 'ludou', short: '第1铺 · 栌斗', sub: '固定底数 ①',
+        anchor: [0, -0.05, 0.52],
+        info: { cat: '第 1 铺 · 固定底数 ①', name: '第一铺：栌斗', pinyin: 'Lúdǒu',
+                desc: '计算铺作的起点（固定占 1 铺）。栌斗坐落柱头普拍方之上，上开十字斗口，是整攒斗拱承上启下的最底层基石。' }
+      },
+      {
+        num: '2', tag: 'p2', role: 'huagong', short: '第2铺 · 头跳华拱', sub: '第1跳（单杪）',
+        anchor: [0, 0.25, 1.30],
+        info: { cat: '第 2 铺 · 第 1 跳（单杪）', name: '第二铺：头跳华拱（单杪）', pinyin: 'Dānmiǎo Huágǒng',
+                desc: '《营造法式》官式六铺作的第一跳为一层水平华拱（单杪/单抄），嵌入栌斗口向外伸出，既是第 2 铺也是第 1 跳。' }
+      },
+      {
+        num: '3', tag: 'p3', role: 'xiaang', short: '第3铺 · 头昂', sub: '第2跳（第一下昂）',
+        anchor: [0, 0.58, 2.46],
+        info: { cat: '第 3 铺 · 第 2 跳（头昂）', name: '第三铺：头昂（第一下昂）', pinyin: 'Tóu\'áng',
+                desc: '官式“单杪双下昂”的第一根斜置下昂，前端削作批竹昂嘴探出，其上坐昂交互斗微降，承接第二根下昂。' }
+      },
+      {
+        num: '4', tag: 'p4', role: 'xiaang', short: '第4铺 · 二昂', sub: '第3跳（第二下昂）',
+        anchor: [0, 1.38, 3.06],
+        info: { cat: '第 4 铺 · 第 3 跳（二昂）', name: '第四铺：二昂（第二下昂）', pinyin: 'Èr\'áng',
+                desc: '平行叠置于头昂之上的第二根下昂，单杪(1) + 双下昂(2) = 共出 3 跳！双下昂杠杆合力可托起更深远的殿堂屋檐。' }
+      },
+      {
+        num: '5', tag: 'p5', role: 'shuatou', short: '第5铺 · 耍头', sub: '固定收头 ②（不计跳）',
+        anchor: [0, 2.34, 3.02],
+        info: { cat: '第 5 铺 · 固定收头 ②', name: '第五铺：耍头', pinyin: 'Shuǎtóu',
+                desc: '坐落于二昂头交互斗上与令拱十字相交。按《营造法式》规则，耍头计入竖向“铺作”（固定占 1 铺），但不计入出跳数。' }
+      },
+      {
+        num: '6', tag: 'p6', role: 'chenfangtou', short: '第6铺 · 衬方头', sub: '固定顶层 ③（承撩檐枋）',
+        anchor: [0, 3.08, 2.74],
+        info: { cat: '第 6 铺 · 固定顶层 ③', name: '第六铺：衬方头', pinyin: 'Chènfāngtóu',
+                desc: '《营造法式》规定叠置于耍头之上、前端抵接/穿出撩檐枋的顶层构件。至此：栌斗(1) + 3跳 + 耍头(1) + 衬方头(1) = 标准六铺作！' }
+      }
+    ],
+    jinci: [
+      {
+        num: '1', tag: 'p1', role: 'ludou', short: '第1铺 · 栌斗', sub: '固定底数 ①',
+        anchor: [0, -0.05, 0.52],
+        info: { cat: '第 1 铺 · 固定底数 ①', name: '第一铺：栌斗', pinyin: 'Lúdǒu',
+                desc: '计算铺作的起点（固定占 1 铺）。栌斗坐落柱头普拍方之上，上开十字斗口，是整攒斗拱承上启下的最底层基石。' }
+      },
+      {
+        num: '2', tag: 'p2', role: 'huagong', short: '第2铺 · 头跳华拱', sub: '第1跳（一杪）',
+        anchor: [0, 0.25, 1.30],
+        info: { cat: '第 2 铺 · 第 1 跳（一杪）', name: '第二铺：头跳华拱', pinyin: 'Tóutiào Huágǒng',
+                desc: '嵌入栌斗口向前伸出的第一级华拱，既是竖向“第 2 铺”，也是从柱中线往外数的“第 1 跳（一杪）”。' }
+      },
+      {
+        num: '3', tag: 'p3', role: 'huagong', short: '第3铺 · 二跳华拱', sub: '第2跳（二杪）',
+        anchor: [0, 1.02, 2.05],
+        info: { cat: '第 3 铺 · 第 2 跳（二杪）', name: '第三铺：二跳华拱', pinyin: 'Èrtiào Huágǒng',
+                desc: '宋代实物（如太原晋祠圣母殿上檐）中第二跳仍用水平华拱，与头跳华拱合称“双杪（双抄）”。' }
+      },
+      {
+        num: '4', tag: 'p4', role: 'xiaang', short: '第4铺 · 单下昂', sub: '第3跳（单下昂）',
+        anchor: [0, 1.38, 3.06],
+        info: { cat: '第 4 铺 · 第 3 跳（单下昂）', name: '第四铺：单下昂', pinyin: 'Dān Xià\'áng',
+                desc: '斜穿斗拱中心的第三级出挑构件（批竹昂嘴），双杪(2) + 单下昂(1) = 共出 3 跳，同样构成六铺作！' }
+      },
+      {
+        num: '5', tag: 'p5', role: 'shuatou', short: '第5铺 · 耍头', sub: '固定收头 ②（不计跳）',
+        anchor: [0, 2.34, 3.02],
+        info: { cat: '第 5 铺 · 固定收头 ②', name: '第五铺：耍头', pinyin: 'Shuǎtóu',
+                desc: '坐落于昂头交互斗上与令拱十字相交。计入竖向“铺作”（固定占 1 铺），但不计入出跳数。' }
+      },
+      {
+        num: '6', tag: 'p6', role: 'chenfangtou', short: '第6铺 · 衬方头', sub: '固定顶层 ③（承撩檐枋）',
+        anchor: [0, 3.08, 2.74],
+        info: { cat: '第 6 铺 · 固定顶层 ③', name: '第六铺：衬方头', pinyin: 'Chènfāngtóu',
+                desc: '叠置于耍头之上、与撩檐枋十字咬合的顶层收头构件。至此：栌斗(1) + 3跳 + 耍头(1) + 衬方头(1) = 六铺作！' }
+      }
+    ]
+  };
+
+  const TIAO_BY_ARCH = {
+    yfs: [
+      { id: 't1', tag: 'p2', role: 'huagong', label: '第1跳 · 单杪', desc: '头跳华拱水平出挑', z0: 0.00, z1: 1.02, topY: 0.52 },
+      { id: 't2', tag: 'p3', role: 'xiaang',  label: '第2跳 · 头昂', desc: '第一下昂斜穿出挑', z0: 1.02, z1: 1.77, topY: 1.05 },
+      { id: 't3', tag: 'p4', role: 'xiaang',  label: '第3跳 · 二昂', desc: '第二下昂叠置挑檐', z0: 1.77, z1: 2.36, topY: 1.82 }
+    ],
+    jinci: [
+      { id: 't1', tag: 'p2', role: 'huagong', label: '第1跳 · 一杪', desc: '头跳华拱水平出挑', z0: 0.00, z1: 1.02, topY: 0.52 },
+      { id: 't2', tag: 'p3', role: 'huagong', label: '第2跳 · 二杪', desc: '二跳华拱水平出挑', z0: 1.02, z1: 1.77, topY: 1.28 },
+      { id: 't3', tag: 'p4', role: 'xiaang',  label: '第3跳 · 下昂', desc: '单下昂斜穿挑檐',   z0: 1.77, z1: 2.36, topY: 1.82 }
+    ]
+  };
+
+  const annoLayer = document.getElementById('anno-layer');
+  const annoSvg = document.getElementById('anno-svg');
+  const annoLabels = document.getElementById('anno-labels');
+  const countCard = document.getElementById('count-card');
+  const btnCount = document.getElementById('btn-count');
+  const puzuoListEl = document.getElementById('puzuo-list');
+  const tiaoListEl = document.getElementById('tiao-list');
+
+  let puzuoPills = [];
+  let tiaoPills = [];
+
+  function toggleTagSelection(tag, role, info) {
+    if (state.selectedTag === tag) {
+      selectRole(null, null);
+    } else {
+      selectRole(role, tag, info);
+    }
+  }
+
+  // Datum pill (created once)
+  const datumPill = document.createElement('div');
+  datumPill.className = 'anno-pill datum';
+  datumPill.textContent = '柱中线 (0跳基准)';
+  annoLabels.appendChild(datumPill);
+
+  function rebuildCountUI() {
+    // Clear previous dynamic pills & list rows (keep datumPill)
+    puzuoPills.forEach(p => p.el.remove());
+    tiaoPills.forEach(p => p.el.remove());
+    puzuoPills = [];
+    tiaoPills = [];
+    puzuoListEl.innerHTML = '';
+    tiaoListEl.innerHTML = '';
+
+    const pzItems = PUZUO_BY_ARCH[state.archStyle];
+    const tiItems = TIAO_BY_ARCH[state.archStyle];
+
+    pzItems.forEach((item) => {
+      const pill = document.createElement('button');
+      pill.className = 'anno-pill puzuo';
+      pill.dataset.tag = item.tag;
+      pill.innerHTML = `<span class="num">${item.num}</span><span>${item.short.replace(/^第\d铺 · /, '')}</span>`;
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTagSelection(item.tag, item.role, item.info);
+      });
+      annoLabels.appendChild(pill);
+      puzuoPills.push({ item, el: pill });
+
+      const row = document.createElement('button');
+      row.className = 'count-item';
+      row.dataset.tag = item.tag;
+      row.innerHTML = `<span>${item.short}</span><small>${item.sub}</small>`;
+      row.addEventListener('click', () => toggleTagSelection(item.tag, item.role, item.info));
+      puzuoListEl.appendChild(row);
+    });
+
+    tiItems.forEach((item, idx) => {
+      const matchInfo = pzItems[idx + 1].info;
+      const pill = document.createElement('button');
+      pill.className = 'anno-pill tiao';
+      pill.dataset.tag = item.tag;
+      pill.textContent = item.label;
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTagSelection(item.tag, item.role, matchInfo);
+      });
+      annoLabels.appendChild(pill);
+      tiaoPills.push({ item, el: pill });
+
+      const row = document.createElement('button');
+      row.className = 'count-item teal-item';
+      row.dataset.tag = item.tag;
+      row.innerHTML = `<span>${item.label}</span><small>${item.desc}</small>`;
+      row.addEventListener('click', () => toggleTagSelection(item.tag, item.role, matchInfo));
+      tiaoListEl.appendChild(row);
+    });
+
+    // Update header subtitle & formula box copy
+    const isYfs = state.archStyle === 'yfs';
+    document.getElementById('header-sub').textContent = isYfs
+      ? '《营造法式》官式 · 六铺作单杪双下昂 · 拖动旋转'
+      : '宋代实物（晋祠圣母殿式） · 六铺作双杪单下昂 · 拖动旋转';
+    document.getElementById('count-card-title').textContent = isYfs
+      ? '《营造法式》官式 · 数铺作与跳数'
+      : '晋祠圣母殿式 · 数铺作与跳数';
+    document.getElementById('formula-desc').innerHTML = isYfs
+      ? '官式标准共 <strong>3 跳</strong>（单杪 + 双下昂）⇒ 3 + 3 = <strong>六铺作</strong>（点击条目单独高亮）'
+      : '实物变通共 <strong>3 跳</strong>（双杪 + 单下昂）⇒ 3 + 3 = <strong>六铺作</strong>（点击条目单独高亮）';
+
+    // Update 6 stage pill labels
+    const stages = curStages();
+    Array.from(stageStepsEl.children).forEach((el, i) => {
+      el.querySelector('.s-lbl').textContent = stages[i].title;
+    });
+    syncCountHighlights();
+    syncUI();
+  }
+
+  document.getElementById('arch-style-switch').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-arch]');
+    if (!btn || btn.dataset.arch === state.archStyle) return;
+    state.archStyle = btn.dataset.arch;
+    document.querySelectorAll('#arch-style-switch .btn').forEach(b => b.classList.toggle('active', b === btn));
+    selectRole(null, null);
+    rebuildCountUI();
+  });
+
+  function syncCountHighlights() {
+    const tag = state.selectedTag;
+    puzuoPills.forEach(({ item, el }) => el.classList.toggle('active', tag === item.tag));
+    tiaoPills.forEach(({ item, el }) => el.classList.toggle('active', tag === item.tag));
+    puzuoListEl.querySelectorAll('.count-item').forEach(el => el.classList.toggle('active', el.dataset.tag === tag));
+    tiaoListEl.querySelectorAll('.count-item').forEach(el => el.classList.toggle('active', el.dataset.tag === tag));
+  }
+
+  function setCountMode(enabled) {
+    state.showCount = enabled;
+    btnCount.classList.toggle('active', enabled);
+    annoLayer.classList.toggle('visible', enabled);
+    countCard.classList.toggle('visible', enabled);
+    if (enabled) {
+      // Ensure full assembly is visible & move to best 3/4 side view to read Puzuo + Tiao cleanly
+      if (state.animProgress < 6) {
+        state.animProgress = 6;
+        state.animPlaying = false;
+        syncUI();
+      }
+      state.autoRotate = false;
+      btnAuto.classList.remove('active');
+      cam.tYaw = 1.26;
+      cam.tPitch = 0.10;
+      cam.tDist = 11.4;
+      cam.tPanX = 0;
+      cam.tPanY = 0.85;
+      cam.tPanZ = 0.55;
+      document.querySelectorAll('#view-presets .btn').forEach(b => b.classList.remove('active'));
+    } else {
+      if (state.selectedTag) selectRole(null, null);
+    }
+  }
+
+  btnCount.addEventListener('click', () => setCountMode(!state.showCount));
+  document.getElementById('btn-close-count').addEventListener('click', () => setCountMode(false));
+
+  function project3D(p, vp, cssW, cssH) {
+    const x = p[0], y = p[1], z = p[2];
+    const cx = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
+    const cy = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
+    const cz = vp[2]*x + vp[6]*y + vp[10]*z + vp[14];
+    const cw = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
+    if (cw <= 0.001) return null;
+    return {
+      x: (cx / cw * 0.5 + 0.5) * cssW,
+      y: (0.5 - cy / cw * 0.5) * cssH,
+      z: cz / cw
+    };
+  }
+
+  function updateAnnotations(vp) {
+    if (!state.showCount) return;
+    const cssW = window.innerWidth;
+    const cssH = window.innerHeight;
+    const ex = state.explode;
+    const svgParts = [];
+
+    // 1. Column centerline (柱中线 z = 0)
+    const axisBot = project3D([0, -2.25, 0], vp, cssW, cssH);
+    const axisTop = project3D([0, 3.85 + ex * 2.8, 0], vp, cssW, cssH);
+    const rulerY = -1.62;
+    const z0Pt = project3D([0, rulerY, 0], vp, cssW, cssH);
+
+    if (axisBot && axisTop) {
+      svgParts.push(`<line x1="${axisBot.x.toFixed(1)}" y1="${axisBot.y.toFixed(1)}" x2="${axisTop.x.toFixed(1)}" y2="${axisTop.y.toFixed(1)}" stroke="rgba(226,178,96,0.55)" stroke-width="1.4" stroke-dasharray="5,4"/>`);
+    }
+    if (z0Pt) {
+      datumPill.style.display = 'inline-flex';
+      datumPill.style.left = `${z0Pt.x.toFixed(1)}px`;
+      datumPill.style.top = `${(z0Pt.y + 18).toFixed(1)}px`;
+      svgParts.push(`<circle cx="${z0Pt.x.toFixed(1)}" cy="${z0Pt.y.toFixed(1)}" r="3.5" fill="#e6b865"/>`);
+    } else {
+      datumPill.style.display = 'none';
+    }
+
+    // 2. Three Tiao (三跳) horizontal step ruler + drop lines
+    const tiItems = TIAO_BY_ARCH[state.archStyle];
+    tiItems.forEach((tiao, idx) => {
+      const partRef = findTaggedPart(tiao.tag);
+      const trRef = partRef ? computePartTransform(partRef) : null;
+      const exZ = partRef ? partRef.explode[2] * ex : 0;
+      const exY = partRef ? partRef.explode[1] * ex : 0;
+      const prevRef = idx > 0 ? findTaggedPart(tiItems[idx - 1].tag) : null;
+      const prevExZ = prevRef ? prevRef.explode[2] * ex : 0;
+
+      const za = tiao.z0 + prevExZ;
+      const zb = tiao.z1 + exZ;
+      const pA = project3D([0, rulerY, za], vp, cssW, cssH);
+      const pB = project3D([0, rulerY, zb], vp, cssW, cssH);
+      const pTop = project3D([0, tiao.topY + exY, zb], vp, cssW, cssH);
+      const pill = tiaoPills[idx].el;
+
+      if (trRef && pA && pB && pTop) {
+        const isAct = state.selectedTag === tiao.tag;
+        const col = isAct ? '#7efce8' : 'rgba(82,204,194,0.82)';
+        // Vertical drop line from jump bracket down to ruler
+        svgParts.push(`<line x1="${pTop.x.toFixed(1)}" y1="${pTop.y.toFixed(1)}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" stroke="${isAct ? '#7efce8' : 'rgba(82,204,194,0.48)'}" stroke-width="${isAct ? 2 : 1.2}" stroke-dasharray="4,3"/>`);
+        // Horizontal segment of Tiao ruler
+        svgParts.push(`<line x1="${pA.x.toFixed(1)}" y1="${pA.y.toFixed(1)}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" stroke="${col}" stroke-width="${isAct ? 3.2 : 2.2}"/>`);
+        // End tick at zb
+        svgParts.push(`<line x1="${pB.x.toFixed(1)}" y1="${(pB.y - 6).toFixed(1)}" x2="${pB.x.toFixed(1)}" y2="${(pB.y + 6).toFixed(1)}" stroke="${col}" stroke-width="2"/>`);
+        svgParts.push(`<circle cx="${pTop.x.toFixed(1)}" cy="${pTop.y.toFixed(1)}" r="${isAct ? 4.5 : 3}" fill="${col}"/>`);
+
+        // Place Tiao label slightly alternating below/above if tight
+        const mx = (pA.x + pB.x) * 0.5;
+        const my = (pA.y + pB.y) * 0.5 + (idx % 2 === 0 ? 22 : -18);
+        pill.style.display = 'inline-flex';
+        pill.style.left = `${mx.toFixed(1)}px`;
+        pill.style.top = `${my.toFixed(1)}px`;
+      } else {
+        pill.style.display = 'none';
+      }
+    });
+
+    // 3. Six Puzuo (六铺作) anchored labels with anti-overlap vertical relaxation
+    const center2D = project3D([0, 1.15, 0.3], vp, cssW, cssH) || { x: cssW * 0.5, y: cssH * 0.5 };
+    const frontRef = project3D([0, 1.44, 3.04], vp, cssW, cssH);
+    const outSign = (frontRef && frontRef.x < center2D.x) ? -1 : 1;
+
+    const placed = [];
+    puzuoPills.forEach(({ item, el }) => {
+      const partRef = findTaggedPart(item.tag);
+      const trRef = partRef ? computePartTransform(partRef) : null;
+      if (!trRef) { el.style.display = 'none'; return; }
+      const ax = item.anchor[0] + (partRef ? partRef.explode[0] * ex : 0);
+      const ay = item.anchor[1] + (partRef ? partRef.explode[1] * ex : 0);
+      const az = item.anchor[2] + (partRef ? partRef.explode[2] * ex : 0);
+      const pt = project3D([ax, ay, az], vp, cssW, cssH);
+      if (!pt) { el.style.display = 'none'; return; }
+      const targetX = Math.max(76, Math.min(cssW - 76, pt.x + outSign * (cssW < 820 ? 74 : 112)));
+      placed.push({ item, el, pt, lx: targetX, ly: pt.y });
+    });
+
+    // Sort from top to bottom (ascending screen Y) and gently enforce >= 30px vertical spacing
+    placed.sort((a, b) => a.ly - b.ly);
+    const minGap = 31;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 1; i < placed.length; i++) {
+        const diff = placed[i].ly - placed[i - 1].ly;
+        if (diff < minGap) {
+          const push = (minGap - diff) * 0.5;
+          placed[i - 1].ly -= push;
+          placed[i].ly += push;
+        }
+      }
+    }
+
+    placed.forEach(({ item, el, pt, lx, ly }) => {
+      const clampedY = Math.max(66, Math.min(cssH - 135, ly));
+      const isAct = state.selectedTag === item.tag;
+      const lineCol = isAct ? '#ffe08a' : 'rgba(226,178,96,0.72)';
+      const elbowX = pt.x + (lx - pt.x) * 0.45;
+      svgParts.push(`<polyline points="${pt.x.toFixed(1)},${pt.y.toFixed(1)} ${elbowX.toFixed(1)},${clampedY.toFixed(1)} ${lx.toFixed(1)},${clampedY.toFixed(1)}" fill="none" stroke="${lineCol}" stroke-width="${isAct ? 2.2 : 1.3}"/>`);
+      svgParts.push(`<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isAct ? 5 : 3.5}" fill="${isAct ? '#fff0ba' : '#e0a94c'}" stroke="#1c140a" stroke-width="1.2"/>`);
+
+      el.style.display = 'inline-flex';
+      el.style.left = `${lx.toFixed(1)}px`;
+      el.style.top = `${clampedY.toFixed(1)}px`;
+    });
+
+    annoSvg.innerHTML = svgParts.join('');
+  }
+
+  document.getElementById('btn-clear-sel').addEventListener('click', () => selectRole(null));
+
+  btnPlay.addEventListener('click', () => {
+    if (!state.animPlaying && state.animProgress >= 5.99) {
+      state.animProgress = 0;
+    }
+    state.animPlaying = !state.animPlaying;
+    syncUI();
+  });
+
+  document.getElementById('btn-replay').addEventListener('click', () => {
+    state.animProgress = 0;
+    state.animPlaying = true;
+    syncUI();
+  });
+
+  explodeSlider.addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    state.targetExplode = v / 100;
+    explodeVal.textContent = v + '%';
+    if (v > 0 && state.animProgress < 6) {
+      state.animProgress = 6;
+      state.animPlaying = false;
+      syncUI();
+    }
+  });
+
+  document.getElementById('view-presets').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-view]');
+    if (!btn) return;
+    const p = VIEW_PRESETS[btn.dataset.view];
+    cam.tYaw = p.yaw; cam.tPitch = p.pitch; cam.tDist = p.dist;
+    cam.tPanX = 0; cam.tPanY = p.py; cam.tPanZ = 0.25;
+    document.querySelectorAll('#view-presets .btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  const btnAuto = document.getElementById('btn-autorotate');
+  btnAuto.addEventListener('click', () => {
+    state.autoRotate = !state.autoRotate;
+    btnAuto.classList.toggle('active', state.autoRotate);
+  });
+
+  const btnWire = document.getElementById('btn-wire');
+  btnWire.addEventListener('click', () => {
+    state.wireframe = !state.wireframe;
+    btnWire.classList.toggle('active', state.wireframe);
+  });
+
+  const btnXray = document.getElementById('btn-xray');
+  btnXray.addEventListener('click', () => {
+    state.xray = !state.xray;
+    btnXray.classList.toggle('active', state.xray);
+  });
+
+  document.getElementById('theme-switch').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-palette]');
+    if (!btn) return;
+    state.palette = btn.dataset.palette;
+    document.querySelectorAll('#theme-switch .btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  function syncUI() {
+    btnPlay.textContent = state.animPlaying ? '⏸ 暂停搭建' : (state.animProgress >= 5.99 ? '▶ 重播搭建动画' : '▶ 继续搭建');
+    const stages = curStages();
+    const curStage = Math.min(5, Math.floor(state.animProgress));
+    const pills = stageStepsEl.children;
+    for (let i = 0; i < pills.length; i++) {
+      pills[i].classList.toggle('done', state.animProgress >= i + 1);
+      pills[i].classList.toggle('current', state.animProgress > i && state.animProgress < i + 1.001);
+    }
+    if (state.animProgress >= 5.99) {
+      capTitleEl.textContent = state.archStyle === 'yfs'
+        ? '搭建完成 · 六铺作单杪双下昂（《营造法式》官式）'
+        : '搭建完成 · 六铺作双杪单下昂（晋祠圣母殿式）';
+      capTextEl.textContent = '可切换左侧制式对比两种六铺作，或点击“数铺作/跳数”查看 3 跳 + 3（栌斗/耍头/衬方头）= 六铺作。';
+    } else {
+      capTitleEl.textContent = `第 ${curStage + 1} 层 · ${stages[curStage].title}`;
+      capTextEl.textContent = stages[curStage].caption;
+    }
+  }
+  rebuildCountUI();
+
+  /* =========================================================
+   * 9. Pointer / Touch Orbit, Pan, Zoom & Click Picking
+   * ========================================================= */
+  let dragging = false, dragMode = 'orbit';
+  let lastX = 0, lastY = 0, downX = 0, downY = 0;
+  let pinchDist = 0;
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true;
+    dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    lastX = downX = e.clientX;
+    lastY = downY = e.clientY;
+    // Clear active preset highlight on manual drag
+    document.querySelectorAll('#view-presets .btn').forEach(b => b.classList.remove('active'));
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+
+    if (dragMode === 'orbit') {
+      cam.tYaw -= dx * 0.0075;
+      cam.tPitch = Math.max(-1.15, Math.min(1.25, cam.tPitch + dy * 0.007));
+    } else {
+      const s = cam.tDist * 0.0014;
+      const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+      cam.tPanX -= dx * cosY * s;
+      cam.tPanZ += dx * sinY * s;
+      cam.tPanY += dy * s;
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (moved < 6 && e.button === 0) {
+      pickAt(e.clientX, e.clientY);
+    }
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.tDist = Math.max(4.8, Math.min(20.0, cam.tDist * (1 + e.deltaY * 0.0011)));
+  }, { passive: false });
+
+  // Pinch-to-zoom for mobile touch
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      dragging = false;
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDist > 0) {
+        cam.tDist = Math.max(4.8, Math.min(20.0, cam.tDist * (pinchDist / d)));
+      }
+      pinchDist = d;
+    }
+  }, { passive: true });
+
+  /* =========================================================
+   * 10. Rendering & Per-Part Animation Transform
+   * ========================================================= */
+  function computePartTransform(part) {
+    if (part.mode !== 'both' && part.mode !== state.archStyle) return null;
+    // Stage entrance timing: each stage runs over [stage, stage + 1]
+    const localStart = part.stage + part.order * 0.62;
+    const dur = 0.38;
+    const raw = (state.animProgress - localStart) / dur;
+    if (raw <= 0) return null;
+    const t = Math.min(1, raw);
+    // Smooth cubic ease-out
+    const ease = 1 - Math.pow(1 - t, 3);
+    const inv = 1 - ease;
+
+    const ex = state.explode;
+    return {
+      offset: [
+        part.pos[0] + part.explode[0] * ex + part.enterDir[0] * inv,
+        part.pos[1] + part.explode[1] * ex + part.enterDir[1] * inv,
+        part.pos[2] + part.explode[2] * ex + part.enterDir[2] * inv
+      ],
+      scale: 0.94 + 0.06 * ease,
+      alpha: Math.min(1, t * 2.2)
+    };
+  }
+
+  function getCameraMatrices() {
+    const w = canvas.width, h = canvas.height;
+    const effDist = cam.dist + state.explode * 3.8;
+    const eye = [
+      cam.panX + effDist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+      cam.panY + effDist * Math.sin(cam.pitch),
+      cam.panZ + effDist * Math.cos(cam.pitch) * Math.cos(cam.yaw)
+    ];
+    const proj = mat4Perspective(40 * Math.PI / 180, w / Math.max(1, h), 0.2, 100.0);
+    const view = mat4LookAt(eye, [cam.panX, cam.panY + state.explode * 0.7, cam.panZ], [0, 1, 0]);
+    return { vp: mat4Mul(proj, view), eye };
+  }
+
+  function pickAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const px = Math.floor(((clientX - rect.left) / rect.width) * pickW);
+    const py = Math.floor((1 - (clientY - rect.top) / rect.height) * pickH);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pickFBO);
+    gl.viewport(0, 0, pickW, pickH);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    const { vp } = getCameraMatrices();
+    gl.useProgram(progPick);
+    const locPos = gl.getAttribLocation(progPick, 'aPos');
+    const locVP = gl.getUniformLocation(progPick, 'uViewProj');
+    const locOff = gl.getUniformLocation(progPick, 'uOffset');
+    const locSc = gl.getUniformLocation(progPick, 'uScale');
+    const locCol = gl.getUniformLocation(progPick, 'uPickColor');
+    gl.uniformMatrix4fv(locVP, false, vp);
+
+    for (const part of parts) {
+      const tr = computePartTransform(part);
+      if (!tr) continue;
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.mesh.posBuf);
+      gl.enableVertexAttribArray(locPos);
+      gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform3fv(locOff, tr.offset);
+      gl.uniform1f(locSc, tr.scale);
+      gl.uniform3f(locCol, part.id / 255, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, part.mesh.vertCount);
+    }
+
+    const pixel = new Uint8Array(4);
+    gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    const hitId = pixel[0];
+    if (hitId > 0) {
+      const hit = parts.find(p => p.id === hitId);
+      if (hit) {
+        if (state.showCount && hit.tag) {
+          const pItem = PUZUO_BY_ARCH[state.archStyle].find(it => it.tag === hit.tag);
+          toggleTagSelection(hit.tag, hit.role, pItem ? pItem.info : null);
+          return;
+        }
+        selectRole(state.selectedRole === hit.role && !state.selectedTag ? null : hit.role);
+        return;
+      }
+    }
+    selectRole(null);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      resizePickTarget(w, h);
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* =========================================================
+   * 11. Main Animation Loop
+   * ========================================================= */
+  let lastTime = performance.now();
+  let lastCaptionStage = -1;
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // Gentle auto-rotation
+    if (state.autoRotate && !dragging) {
+      cam.tYaw += dt * 0.24;
+    }
+
+    // Damped camera & explode interpolation
+    const damp = 1 - Math.exp(-dt * 8.5);
+    cam.yaw += (cam.tYaw - cam.yaw) * damp;
+    cam.pitch += (cam.tPitch - cam.pitch) * damp;
+    cam.dist += (cam.tDist - cam.dist) * damp;
+    cam.panX += (cam.tPanX - cam.panX) * damp;
+    cam.panY += (cam.tPanY - cam.panY) * damp;
+    cam.panZ += (cam.tPanZ - cam.panZ) * damp;
+    state.explode += (state.targetExplode - state.explode) * (1 - Math.exp(-dt * 7.5));
+
+    // Assembly animation playback
+    if (state.animPlaying) {
+      state.animProgress += dt * state.animSpeed;
+      if (state.animProgress >= 6.0) {
+        state.animProgress = 6.0;
+        state.animPlaying = false;
+        syncUI();
+      } else {
+        const sIdx = Math.floor(state.animProgress);
+        if (sIdx !== lastCaptionStage) {
+          lastCaptionStage = sIdx;
+          syncUI();
+        }
+      }
+    }
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    const { vp, eye } = getCameraMatrices();
+
+    // 1. Ground architectural shadow & compass grid
+    gl.useProgram(progGround);
+    gl.depthMask(false);
+    const gPos = gl.getAttribLocation(progGround, 'aPos');
+    gl.bindBuffer(gl.ARRAY_BUFFER, groundBuf);
+    gl.enableVertexAttribArray(gPos);
+    gl.vertexAttribPointer(gPos, 3, gl.FLOAT, false, 0, 0);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progGround, 'uViewProj'), false, vp);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.depthMask(true);
+
+    // 2. Solid Wood Pass
+    const pal = PALETTES[state.palette];
+    gl.useProgram(progWood);
+    const aPos = gl.getAttribLocation(progWood, 'aPos');
+    const aNorm = gl.getAttribLocation(progWood, 'aNormal');
+    const aAO = gl.getAttribLocation(progWood, 'aAO');
+    gl.uniformMatrix4fv(gl.getUniformLocation(progWood, 'uViewProj'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(progWood, 'uCamPos'), eye);
+
+    const uOff = gl.getUniformLocation(progWood, 'uOffset');
+    const uSc = gl.getUniformLocation(progWood, 'uScale');
+    const uBase = gl.getUniformLocation(progWood, 'uBaseColor');
+    const uGrain = gl.getUniformLocation(progWood, 'uGrainColor');
+    const uAxis = gl.getUniformLocation(progWood, 'uGrainAxis');
+    const uSeed = gl.getUniformLocation(progWood, 'uSeed');
+    const uHi = gl.getUniformLocation(progWood, 'uHighlight');
+    const uDim = gl.getUniformLocation(progWood, 'uDim');
+    const uAlpha = gl.getUniformLocation(progWood, 'uAlpha');
+
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.0, 1.0);
+
+    if (state.xray) {
+      gl.depthMask(false);
+    }
+
+    const activeList = [];
+    for (const part of parts) {
+      const tr = computePartTransform(part);
+      if (!tr) continue;
+      activeList.push({ part, tr });
+
+      const isHi = state.selectedTag
+        ? (part.tag === state.selectedTag)
+        : (state.selectedRole && part.role === state.selectedRole);
+      const isDim = state.selectedTag
+        ? (part.tag !== state.selectedTag)
+        : (state.selectedRole && part.role !== state.selectedRole);
+      const [baseCol, grainCol] = pal[part.role];
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.mesh.posBuf);
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.mesh.normBuf);
+      gl.enableVertexAttribArray(aNorm);
+      gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.mesh.aoBuf);
+      gl.enableVertexAttribArray(aAO);
+      gl.vertexAttribPointer(aAO, 1, gl.FLOAT, false, 0, 0);
+
+      gl.uniform3fv(uOff, tr.offset);
+      gl.uniform1f(uSc, tr.scale);
+      gl.uniform3fv(uBase, baseCol);
+      gl.uniform3fv(uGrain, grainCol);
+      gl.uniform3fv(uAxis, part.grainAxis);
+      gl.uniform1f(uSeed, part.seed);
+      gl.uniform1f(uHi, isHi ? 1.0 : 0.0);
+      gl.uniform1f(uDim, isDim ? 1.0 : 0.0);
+      gl.uniform1f(uAlpha, state.xray ? (isHi ? 0.88 : 0.34) * tr.alpha : tr.alpha);
+
+      gl.drawArrays(gl.TRIANGLES, 0, part.mesh.vertCount);
+    }
+
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.depthMask(true);
+
+    // 3. Architectural Crisp Edge Line Pass (subtle normally, crisp in 线稿/透视 mode)
+    gl.useProgram(progWire);
+    const wPos = gl.getAttribLocation(progWire, 'aPos');
+    gl.uniformMatrix4fv(gl.getUniformLocation(progWire, 'uViewProj'), false, vp);
+    const wOff = gl.getUniformLocation(progWire, 'uOffset');
+    const wSc = gl.getUniformLocation(progWire, 'uScale');
+    const wCol = gl.getUniformLocation(progWire, 'uColor');
+
+    for (const { part, tr } of activeList) {
+      const isHi = state.selectedTag
+        ? (part.tag === state.selectedTag)
+        : (state.selectedRole && part.role === state.selectedRole);
+      if (!state.wireframe && !state.xray && !isHi) {
+        // Subtle fine carpenter edge definition
+        gl.uniform4f(wCol, 0.08, 0.05, 0.03, 0.24 * tr.alpha);
+      } else if (isHi) {
+        gl.uniform4f(wCol, 1.0, 0.82, 0.38, 0.92 * tr.alpha);
+      } else {
+        gl.uniform4f(wCol, 0.94, 0.78, 0.52, (state.wireframe ? 0.78 : 0.45) * tr.alpha);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.mesh.edgeBuf);
+      gl.enableVertexAttribArray(wPos);
+      gl.vertexAttribPointer(wPos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform3fv(wOff, tr.offset);
+      gl.uniform1f(wSc, tr.scale);
+      gl.drawArrays(gl.LINES, 0, part.mesh.edgeCount);
+    }
+
+    // 4. Sync 3D Puzuo & Tiao annotation overlay
+    updateAnnotations(vp);
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

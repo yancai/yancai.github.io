@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>垄断 vs 完全竞争：均衡、利润与社会福利对比模拟器 [v1.0 · 2026-12-05]</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --c-ar: #2563eb;
+      --c-mr: #7c3aed;
+      --c-mc: #dc2626;
+      --c-atc: #d97706;
+      --c-avc: #0d9488;
+
+      --c-mono: #7c3aed;
+      --c-comp: #059669;
+      --c-cs: #0ea5e9;
+      --c-cs-fill: rgba(14, 165, 233, 0.22);
+      --c-ps: #10b981;
+      --c-ps-fill: rgba(16, 185, 129, 0.20);
+      --c-transfer: #f59e0b;
+      --c-transfer-fill: rgba(245, 158, 11, 0.28);
+      --c-dwl: #9333ea;
+      --c-dwl-fill: rgba(147, 51, 234, 0.20);
+      --c-profit: #059669;
+      --c-profit-fill: rgba(16, 185, 129, 0.18);
+      --c-loss: #e11d48;
+      --c-loss-fill: rgba(225, 29, 72, 0.16);
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 22px 34px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-secondary);
+      background: #e2e8f0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.profit { background: #dcfce7; color: #166534; }
+    .badge.breakeven { background: #fef3c7; color: #92400e; }
+    .badge.loss { background: #ffe4e6; color: #9f1239; }
+    .badge.shutdown { background: #fee2e2; color: #991b1b; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn.active-lock {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.88fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Top Comparison KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-card.dwl-card {
+      border-color: #ddd6fe;
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+    }
+
+    .kpi-card.profit-card {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    }
+
+    .kpi-card.loss-card {
+      border-color: #fda4af;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-pair {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-main {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-vs {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      min-height: 16px;
+    }
+
+    .tag-mono { color: var(--c-mono); }
+    .tag-comp { color: var(--c-comp); }
+    .delta-pos { color: #059669; font-weight: 700; }
+    .delta-neg { color: #e11d48; font-weight: 700; }
+    .delta-warn { color: #b45309; font-weight: 700; }
+
+    /* Chart Card */
+    .chart-card {
+      padding: 14px 16px 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .view-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+    }
+
+    .view-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+    }
+
+    .drag-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 11px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-swatch.dashed {
+      background: transparent !important;
+      border-top: 2.4px dashed var(--c-avc);
+      height: 0;
+    }
+
+    .legend-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .side-by-side-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .side-by-side-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-pane {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px 6px;
+      background: #fcfdff;
+    }
+
+    .sub-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    svg.econ-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .draggable-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18;
+      cursor: ns-resize;
+    }
+
+    .draggable-hit:hover + .curve-visual,
+    .curve-visual.dragging {
+      filter: drop-shadow(0 0 6px rgba(15, 23, 42, 0.25));
+      stroke-width: 3.6;
+    }
+
+    .tooltip-box {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 9px 11px;
+      border-radius: 9px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+      font-variant-numeric: tabular-nums;
+      min-width: 196px;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+
+    .tooltip-box.visible {
+      opacity: 1;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tooltip-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    /* Welfare Bars + Comparison Table Card */
+    .compare-card {
+      padding: 14px 16px 16px;
+      margin-bottom: 14px;
+    }
+
+    .compare-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .compare-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .compare-header small {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 78px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .bar-row-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stacked-bar {
+      height: 24px;
+      border-radius: 7px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .bar-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.15s ease;
+    }
+
+    .bar-total {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 4px 0 14px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .bar-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bar-legend i {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Quantitative Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.cmp-table th,
+    table.cmp-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.cmp-table th {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+
+    table.cmp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill-comp {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .pill-mono {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f5f3ff;
+      color: #5b21b6;
+      font-weight: 700;
+    }
+
+    /* Conceptual Differences Card */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .concept-item h4 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .concept-item strong {
+      color: var(--text);
+    }
+
+    /* Right Control Panel */
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-section {
+      padding: 13px 15px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+
+    .preset-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .preset-name {
+      font-size: 12px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .preset-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .control-group {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      background: #fcfdff;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .group-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .group-formula {
+      font-size: 10.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .slider-row {
+      margin-bottom: 8px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      margin-bottom: 3px;
+    }
+
+    .slider-meta label {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #2563eb);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #2563eb);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    .slider-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .toggle-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      user-select: none;
+    }
+
+    .toggle-item input {
+      accent-color: #2563eb;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .analysis-box {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .analysis-box p {
+      margin-bottom: 6px;
+    }
+
+    .analysis-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .analysis-box strong {
+      color: var(--text);
+    }
+
+    .horizon-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .horizon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .horizon-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+    }
+
+    .bar-empty {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9f1239;
+      background: #fff1f2;
+    }
+
+    .welfare-note {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 2px 0 12px;
+      line-height: 1.55;
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 8px;
+    }
+
+    .inline-check input {
+      accent-color: #059669;
+      cursor: pointer;
+    }
+
+    /* Formula Card */
+    .formula-banner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .formula-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fcfdff;
+    }
+
+    .formula-box.comp-box { border-top: 3px solid var(--c-comp); }
+    .formula-box.mono-box { border-top: 3px solid var(--c-mono); }
+
+    .formula-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .formula-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.72;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .formula-line strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1>
+          垄断 vs 完全竞争：均衡、利润与福利对比模拟器
+          <span class="version-badge">v1.0 · 2026-12-05</span>
+          <span id="statusBadge" class="badge profit">垄断超额利润 (P_m &gt; P_c)</span>
+        </h1>
+        <p>在相同市场需求（AR）与成本结构（MC / ATC）下，直观对比垄断（MR = MC）与完全竞争（P = MC）在价格、产量、利润、剩余转移及无谓损失上的本质差异</p>
+      </div>
+      <div class="header-actions">
+        <div class="horizon-switch" id="horizonSwitch" title="切换短期（FC 沉没）或长期（P < ATC 自动退出市场）">
+          <button type="button" class="horizon-btn active" data-horizon="short">短期（FC 沉没）</button>
+          <button type="button" class="horizon-btn" data-horizon="long">长期（P &lt; ATC 退出）</button>
+        </div>
+        <button id="btnLockBaseline" class="btn" title="锁定当前曲线为虚线对比基准">
+          📌 <span id="lockLabel">锁定对比基准</span>
+        </button>
+        <button id="btnReset" class="btn">↺ 重置默认</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: KPIs + Charts + Welfare Comparison + Table + Concepts -->
+      <section>
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">产量对比 <span>Q_m vs Q_c</span></div>
+            <div class="kpi-pair">
+              <span id="kpiQm" class="kpi-main tag-mono">--</span>
+              <span id="kpiQc" class="kpi-vs">vs --</span>
+            </div>
+            <div id="kpiQSub" class="kpi-sub">垄断减产 --</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">价格对比 <span>P_m vs P_c</span></div>
+            <div class="kpi-pair">
+              <span id="kpiPm" class="kpi-main tag-mono">--</span>
+              <span id="kpiPc" class="kpi-vs">vs --</span>
+            </div>
+            <div id="kpiPSub" class="kpi-sub">垄断加价 --</div>
+          </div>
+
+          <div id="kpiProfitCard" class="kpi-card profit-card">
+            <div class="kpi-label">垄断利润 Π_m <span>vs 短期竞争 Π_c</span></div>
+            <div class="kpi-pair">
+              <span id="kpiPim" class="kpi-main" style="color:var(--c-profit);">--</span>
+              <span id="kpiPic" class="kpi-vs">vs --</span>
+            </div>
+            <div id="kpiPiSub" class="kpi-sub">长期竞争 Π_LR = 0</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">消费者剩余转移 <span>(P_m−P_c)·Q_m</span></div>
+            <div class="kpi-pair">
+              <span id="kpiTransfer" class="kpi-main" style="color:#d97706;">--</span>
+            </div>
+            <div id="kpiTransferSub" class="kpi-sub">由买方转入垄断者</div>
+          </div>
+
+          <div class="kpi-card dwl-card">
+            <div class="kpi-label">无谓损失 DWL <span>配置效率损失</span></div>
+            <div class="kpi-pair">
+              <span id="kpiDWL" class="kpi-main" style="color:var(--c-dwl);">--</span>
+            </div>
+            <div id="kpiDWLSub" class="kpi-sub">效率保留 --</div>
+          </div>
+        </div>
+
+        <!-- Primary Interactive Visualization Card -->
+        <div class="card chart-card">
+          <div class="chart-toolbar">
+            <div class="view-tabs" id="viewTabs">
+              <button type="button" class="view-tab active" data-view="profit">垄断利润 vs 竞争基准</button>
+              <button type="button" class="view-tab" data-view="overlay">同图福利对比（CS/PS/DWL）</button>
+              <button type="button" class="view-tab" data-view="split">并排双图（竞争｜垄断）</button>
+            </div>
+            <span class="drag-hint">💡 可直接上下拖拽 AR、MC 或 ATC 曲线</span>
+          </div>
+
+          <div class="legend" id="chartLegend"></div>
+
+          <!-- Single SVG view (overlay & profit modes) -->
+          <div class="svg-wrap" id="singleChartWrap">
+            <svg id="mainChart" class="econ-chart" viewBox="0 0 780 460" aria-label="垄断与竞争对比图"></svg>
+            <div id="chartTooltip" class="tooltip-box"></div>
+          </div>
+
+          <!-- Side-by-side twin charts (split mode) -->
+          <div id="splitChartWrap" class="side-by-side-grid" style="display:none;">
+            <div class="sub-pane">
+              <div class="sub-pane-head">
+                <span style="color:var(--c-comp);">完全竞争均衡（P = MC）</span>
+                <span id="splitCompTag" style="font-size:11.5px; color:var(--text-muted); font-variant-numeric:tabular-nums;">--</span>
+              </div>
+              <svg id="compChart" class="econ-chart" viewBox="0 0 420 355" aria-label="完全竞争图"></svg>
+            </div>
+            <div class="sub-pane">
+              <div class="sub-pane-head">
+                <span style="color:var(--c-mono);">完全垄断均衡（MR = MC → P &gt; MC）</span>
+                <span id="splitMonoTag" style="font-size:11.5px; color:var(--text-muted); font-variant-numeric:tabular-nums;">--</span>
+              </div>
+              <svg id="monoChart" class="econ-chart" viewBox="0 0 420 355" aria-label="完全垄断图"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Welfare Bars & Quantitative Comparison Table -->
+        <div class="card compare-card">
+          <div class="compare-header">
+            <h2>社会总福利再分配（完全竞争 vs 完全垄断）</h2>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <label class="inline-check" title="将生产者剩余 PS 细拆为“抵扣固定成本 FC”与“经济利润 Π”">
+                <input id="chkSplitPS" type="checkbox" checked />
+                细拆 PS（利润 Π / 抵扣 FC）
+              </label>
+              <small id="welfareRatioNote">总剩余等式：CS_m + PS_m + DWL = CS_c + PS_c</small>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-label" style="color:var(--c-comp);">完全竞争</div>
+            <div id="barComp" class="stacked-bar"></div>
+            <div id="barCompTotal" class="bar-total">--</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-row-label" style="color:var(--c-mono);">完全垄断</div>
+            <div id="barMono" class="stacked-bar"></div>
+            <div id="barMonoTotal" class="bar-total">--</div>
+          </div>
+          <div id="welfareBarLegend" class="bar-legend"></div>
+          <div id="welfareHorizonNote" class="welfare-note"></div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>完全竞争（P = MC）</th>
+                  <th>完全垄断（MR = MC）</th>
+                  <th>差异与经济学含义</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live CS / PS & Profit Formula Card -->
+        <div class="card compare-card">
+          <div class="compare-header">
+            <h2>CS、PS 与利润计算公式（实时数值代入）</h2>
+            <small>随上方曲线参数与短期 / 长期模式同步更新</small>
+          </div>
+          <div id="formulaBanner" class="formula-banner"></div>
+          <div class="formula-grid">
+            <div class="formula-box comp-box">
+              <div class="formula-box-title" style="color:var(--c-comp);">
+                <span>完全竞争（P = MC）公式代入</span>
+                <span style="font-size:11px; font-weight:600; color:var(--text-muted);">PS = TR − VC</span>
+              </div>
+              <div id="formulaCompBody" class="formula-line"></div>
+            </div>
+            <div class="formula-box mono-box">
+              <div class="formula-box-title" style="color:var(--c-mono);">
+                <span>完全垄断（MR = MC → P）公式代入</span>
+                <span style="font-size:11px; font-weight:600; color:var(--text-muted);">Π = PS − FC</span>
+              </div>
+              <div id="formulaMonoBody" class="formula-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Core Conceptual Distinctions -->
+        <div class="card compare-card" style="margin-bottom:0;">
+          <div class="compare-header">
+            <h2>垄断与完全竞争的 6 大核心理论区别</h2>
+            <small>结合上方交互图形理解教材核心考点</small>
+          </div>
+          <div class="concept-grid">
+            <div class="concept-item">
+              <h4>1. 面对的需求与定价权</h4>
+              竞争厂商是<strong>价格接受者</strong>，面对水平需求线（P = AR = MR）；垄断者面对向下倾斜的市场需求线，是<strong>价格制定者</strong>（P &gt; MR）。
+            </div>
+            <div class="concept-item">
+              <h4>2. 均衡法则与加价能力</h4>
+              竞争满足 <strong>P = MC</strong>，勒纳指数 L = 0；垄断按 <strong>MR = MC</strong> 限产后再沿 AR 提价，故 <strong>P &gt; MC</strong>，L = 1/|E<sub>d</sub>| &gt; 0。
+            </div>
+            <div class="concept-item">
+              <h4>3. 配置效率与无谓损失</h4>
+              竞争使边际社会收益等于边际社会成本，<strong>DWL = 0</strong>；垄断限产使部分“买方愿付 &gt; 边际成本”的交易消失，产生 <strong>DWL &gt; 0</strong>。
+            </div>
+            <div class="concept-item">
+              <h4>4. 生产效率（ATC 最低点）</h4>
+              竞争长期自由进出会将厂商压至 <strong>ATC 最低点</strong>生产（规模最有效）；垄断往往在 <strong>ATC 下降段</strong>生产，存在过剩产能。
+            </div>
+            <div class="concept-item">
+              <h4>5. 长期经济利润</h4>
+              竞争行业无进入壁垒，长期超额利润归零（<strong>Π<sub>LR</sub> = 0</strong>）；垄断受专利/资源/规模壁垒保护，长期可持续获得<strong>超额垄断利润</strong>。
+            </div>
+            <div class="concept-item">
+              <h4>6. 是否存在供给曲线</h4>
+              竞争厂商有明确供给曲线（AVC 最低点以上的 MC 段）；<strong>垄断企业没有供给曲线</strong>，因为价格与产量由需求曲线形状共同决定，不存在唯一的 P → Q 映射。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Presets + Sliders + Toggles + Analysis -->
+      <aside class="panel-stack">
+        <!-- Presets -->
+        <div class="card panel-section">
+          <div class="section-title"><span>经典对比情景预设</span></div>
+          <div class="preset-grid" id="presetGrid">
+            <button class="preset-btn active" data-preset="standard">
+              <span class="preset-name">① 标准垄断 vs 竞争</span>
+              <span class="preset-desc">限产提价、剩余转移、DWL</span>
+            </button>
+            <button class="preset-btn" data-preset="inelastic">
+              <span class="preset-name">② 需求缺乏弹性</span>
+              <span class="preset-desc">垄断加价剧增，勒纳指数飙升</span>
+            </button>
+            <button class="preset-btn" data-preset="elastic">
+              <span class="preset-name">③ 需求富有弹性</span>
+              <span class="preset-desc">垄断力量减弱，接近竞争</span>
+            </button>
+            <button class="preset-btn" data-preset="constMC">
+              <span class="preset-name">④ 恒定边际成本 (k=0)</span>
+              <span class="preset-desc">经典 1:2 法则：Q_m = ½Q_c</span>
+            </button>
+            <button class="preset-btn" data-preset="naturalMono">
+              <span class="preset-name">⑤ 自然垄断特征</span>
+              <span class="preset-desc">高固定成本，P=MC 反致亏损</span>
+            </button>
+            <button class="preset-btn" data-preset="breakeven">
+              <span class="preset-name">⑥ 垄断盈亏平衡</span>
+              <span class="preset-desc">Π_m=0，此时竞争定价必亏损</span>
+            </button>
+            <button class="preset-btn" data-preset="costUp">
+              <span class="preset-name">⑦ 变动成本上升</span>
+              <span class="preset-desc">对比 MC 上移对两者的传导</span>
+            </button>
+            <button class="preset-btn" data-preset="demandUp">
+              <span class="preset-name">⑧ 市场需求扩张</span>
+              <span class="preset-desc">价量齐升，DWL 同步放大</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders (same clean core as monopoly_profit.html, extended to k=0) -->
+        <div class="card panel-section">
+          <div class="section-title">
+            <span>曲线控制参数</span>
+            <span style="font-size:11px; color:var(--text-muted); font-weight:500;">共享相同需求与成本</span>
+          </div>
+
+          <div class="control-group">
+            <div class="group-head">
+              <span class="group-title">
+                <i class="group-dot" style="background: var(--c-ar);"></i>
+                市场需求 (AR) 与边际收益 (MR)
+              </span>
+              <span class="group-formula">AR = a − bQ</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderA">需求截距 a（最高支付意愿）</label>
+                <span id="valA" class="slider-val">100</span>
+              </div>
+              <input id="sliderA" type="range" min="45" max="135" step="1" value="100" style="--thumb-color: var(--c-ar);" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderB">需求斜率 b（陡峭度 / 弹性倒数）</label>
+                <span id="valB" class="slider-val">1.00</span>
+              </div>
+              <input id="sliderB" type="range" min="0.35" max="2.20" step="0.05" value="1.00" style="--thumb-color: var(--c-mr);" />
+              <div class="slider-note">垄断面对 MR = a − 2bQ；竞争行业供给与 AR 相交于 P = MC</div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="group-head">
+              <span class="group-title">
+                <i class="group-dot" style="background: var(--c-mc);"></i>
+                边际成本 (MC / 竞争行业供给)
+              </span>
+              <span class="group-formula">MC = c₀ + k(Q−qₘ)²</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderCMin">MC 基准高度 c₀（变动成本水平）</label>
+                <span id="valCMin" class="slider-val">20</span>
+              </div>
+              <input id="sliderCMin" type="range" min="5" max="65" step="1" value="20" style="--thumb-color: var(--c-mc);" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderK">MC 递增幅度 k（设 0 为恒定 MC）</label>
+                <span id="valK" class="slider-val">0.040</span>
+              </div>
+              <input id="sliderK" type="range" min="0" max="0.120" step="0.005" value="0.040" style="--thumb-color: var(--c-mc);" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderQm">MC 最低点产量 qₘ（规模经济区间）</label>
+                <span id="valQm" class="slider-val">18</span>
+              </div>
+              <input id="sliderQm" type="range" min="0" max="32" step="1" value="18" style="--thumb-color: var(--c-mc);" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="group-head">
+              <span class="group-title">
+                <i class="group-dot" style="background: var(--c-atc);"></i>
+                平均总成本 (ATC) — 固定成本
+              </span>
+              <span class="group-formula">ATC = FC/Q + AVC</span>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-meta">
+                <label for="sliderFC">固定成本 FC（仅影响 ATC 与利润）</label>
+                <span id="valFC" class="slider-val">600</span>
+              </div>
+              <input id="sliderFC" type="range" min="0" max="3500" step="1" value="600" style="--thumb-color: var(--c-atc);" />
+              <div class="slider-note">FC 改变 ATC 与利润 Π = PS − FC（不影响 PS、Q*、P*）；高 FC 下竞争定价 P=MC 反而亏损</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer Toggles -->
+        <div class="card panel-section">
+          <div class="section-title"><span>辅助图层开关</span></div>
+          <div class="toggle-list">
+            <label class="toggle-item"><input id="chkATC" type="checkbox" checked />显示 ATC 曲线</label>
+            <label class="toggle-item"><input id="chkAVC" type="checkbox" />显示 AVC 曲线</label>
+            <label class="toggle-item"><input id="chkArrows" type="checkbox" checked />显示减产/加价箭头</label>
+            <label class="toggle-item"><input id="chkMinATC" type="checkbox" checked />标注 ATC 最低点</label>
+          </div>
+        </div>
+
+        <!-- Live Economic Analysis -->
+        <div class="card panel-section">
+          <div class="section-title"><span>实时差异解读</span></div>
+          <div id="analysisBox" class="analysis-box"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PRESETS = {
+        standard:    { a: 100, b: 1.00, cMin: 20, k: 0.040, qm: 18, fc: 600 },
+        inelastic:   { a: 126, b: 1.65, cMin: 20, k: 0.040, qm: 18, fc: 600 },
+        elastic:     { a: 78,  b: 0.45, cMin: 20, k: 0.040, qm: 18, fc: 600 },
+        constMC:     { a: 100, b: 1.00, cMin: 24, k: 0.000, qm: 0,  fc: 500 },
+        naturalMono: { a: 105, b: 0.90, cMin: 18, k: 0.005, qm: 28, fc: 1500 },
+        breakeven:   { a: 100, b: 1.00, cMin: 20, k: 0.040, qm: 18, fc: 1432 },
+        costUp:      { a: 100, b: 1.00, cMin: 38, k: 0.040, qm: 18, fc: 600 },
+        demandUp:    { a: 120, b: 0.95, cMin: 20, k: 0.040, qm: 18, fc: 600 },
+      };
+
+      const state = { ...PRESETS.standard };
+      let viewMode = "profit"; // 'profit' | 'overlay' | 'split'
+      let horizon = "short";   // 'short' | 'long'
+      let baseline = null;     // { params, res }
+      let hoverQ = null;
+      let draggingCurve = null; // 'AR' | 'MC' | 'ATC'
+      let dragStart = null;
+
+      const Q_MAX = 100;
+      const P_MAX = 130;
+      const MAIN = { w: 780, h: 460, padL: 58, padR: 34, padT: 26, padB: 44 };
+      const MINI = { w: 420, h: 355, padL: 46, padR: 20, padT: 20, padB: 36 };
+
+      // ---------- DOM Refs ----------
+      const els = {
+        statusBadge: document.getElementById("statusBadge"),
+        horizonBtns: Array.from(document.querySelectorAll(".horizon-btn")),
+        btnLockBaseline: document.getElementById("btnLockBaseline"),
+        lockLabel: document.getElementById("lockLabel"),
+        btnReset: document.getElementById("btnReset"),
+
+        kpiQm: document.getElementById("kpiQm"),
+        kpiQc: document.getElementById("kpiQc"),
+        kpiQSub: document.getElementById("kpiQSub"),
+        kpiPm: document.getElementById("kpiPm"),
+        kpiPc: document.getElementById("kpiPc"),
+        kpiPSub: document.getElementById("kpiPSub"),
+        kpiProfitCard: document.getElementById("kpiProfitCard"),
+        kpiPim: document.getElementById("kpiPim"),
+        kpiPic: document.getElementById("kpiPic"),
+        kpiPiSub: document.getElementById("kpiPiSub"),
+        kpiTransfer: document.getElementById("kpiTransfer"),
+        kpiTransferSub: document.getElementById("kpiTransferSub"),
+        kpiDWL: document.getElementById("kpiDWL"),
+        kpiDWLSub: document.getElementById("kpiDWLSub"),
+
+        viewTabs: Array.from(document.querySelectorAll(".view-tab")),
+        chartLegend: document.getElementById("chartLegend"),
+        singleChartWrap: document.getElementById("singleChartWrap"),
+        splitChartWrap: document.getElementById("splitChartWrap"),
+        mainChart: document.getElementById("mainChart"),
+        compChart: document.getElementById("compChart"),
+        monoChart: document.getElementById("monoChart"),
+        splitCompTag: document.getElementById("splitCompTag"),
+        splitMonoTag: document.getElementById("splitMonoTag"),
+        tooltip: document.getElementById("chartTooltip"),
+
+        barComp: document.getElementById("barComp"),
+        barCompTotal: document.getElementById("barCompTotal"),
+        barMono: document.getElementById("barMono"),
+        barMonoTotal: document.getElementById("barMonoTotal"),
+        chkSplitPS: document.getElementById("chkSplitPS"),
+        welfareRatioNote: document.getElementById("welfareRatioNote"),
+        welfareBarLegend: document.getElementById("welfareBarLegend"),
+        welfareHorizonNote: document.getElementById("welfareHorizonNote"),
+        compareTableBody: document.getElementById("compareTableBody"),
+        formulaBanner: document.getElementById("formulaBanner"),
+        formulaCompBody: document.getElementById("formulaCompBody"),
+        formulaMonoBody: document.getElementById("formulaMonoBody"),
+
+        sliderA: document.getElementById("sliderA"),
+        sliderB: document.getElementById("sliderB"),
+        sliderCMin: document.getElementById("sliderCMin"),
+        sliderK: document.getElementById("sliderK"),
+        sliderQm: document.getElementById("sliderQm"),
+        sliderFC: document.getElementById("sliderFC"),
+
+        valA: document.getElementById("valA"),
+        valB: document.getElementById("valB"),
+        valCMin: document.getElementById("valCMin"),
+        valK: document.getElementById("valK"),
+        valQm: document.getElementById("valQm"),
+        valFC: document.getElementById("valFC"),
+
+        chkATC: document.getElementById("chkATC"),
+        chkAVC: document.getElementById("chkAVC"),
+        chkArrows: document.getElementById("chkArrows"),
+        chkMinATC: document.getElementById("chkMinATC"),
+        presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+        analysisBox: document.getElementById("analysisBox"),
+      };
+
+      // ---------- Core Economics Model (Supports k = 0 and k > 0) ----------
+      function calcAR(p, q) { return p.a - p.b * q; }
+      function calcMR(p, q) { return p.a - 2 * p.b * q; }
+      function calcMC(p, q) {
+        const d = q - p.qm;
+        return p.cMin + p.k * d * d;
+      }
+      function calcVC(p, q) {
+        return (p.cMin + p.k * p.qm * p.qm) * q - p.k * p.qm * q * q + (p.k / 3) * q * q * q;
+      }
+      function calcTC(p, q) { return p.fc + calcVC(p, q); }
+      function calcAVC(p, q) {
+        return p.cMin + p.k * p.qm * p.qm - p.k * p.qm * q + (p.k / 3) * q * q;
+      }
+      function calcATC(p, q) {
+        if (q <= 0.0001) return Infinity;
+        return p.fc / q + calcAVC(p, q);
+      }
+
+      function findMinATC(p) {
+        if (p.k < 1e-6) {
+          return { q: null, atc: null }; // Monotonically decreasing ATC when constant MC & FC>0
+        }
+        if (p.fc <= 0.001) {
+          const qMin = 1.5 * p.qm;
+          return { q: qMin, atc: calcAVC(p, qMin) };
+        }
+        let lo = Math.max(0.01, 1.5 * p.qm);
+        let hi = Math.max(lo + 10, 200);
+        const f = (q) => (2 * p.k / 3) * q * q * q - p.k * p.qm * q * q - p.fc;
+        while (f(hi) < 0 && hi < 5000) hi *= 2;
+        for (let i = 0; i < 60; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (f(mid) < 0) lo = mid; else hi = mid;
+        }
+        const q = 0.5 * (lo + hi);
+        return { q, atc: calcATC(p, q) };
+      }
+
+      function solveBoth(p) {
+        let qm = null;
+        let qc = null;
+
+        if (p.k < 1e-6) {
+          // Constant MC = cMin
+          if (p.a > p.cMin) {
+            qm = (p.a - p.cMin) / (2 * p.b);
+            qc = (p.a - p.cMin) / p.b;
+          }
+        } else {
+          // Monopoly: k Q^2 + (2b - 2k*qm) Q + (cMin + k*qm^2 - a) = 0
+          const A = p.k;
+          const Bm = 2 * p.b - 2 * p.k * p.qm;
+          const C = p.cMin + p.k * p.qm * p.qm - p.a;
+          const discM = Bm * Bm - 4 * A * C;
+          if (discM >= 0) {
+            const rm = (-Bm + Math.sqrt(discM)) / (2 * A);
+            if (rm > 0.001) qm = rm;
+          }
+          // Competition: k Q^2 + (b - 2k*qm) Q + (cMin + k*qm^2 - a) = 0
+          const Bc = p.b - 2 * p.k * p.qm;
+          const discC = Bc * Bc - 4 * A * C;
+          if (discC >= 0) {
+            const rc = (-Bc + Math.sqrt(discC)) / (2 * A);
+            if (rc > 0.001) qc = rc;
+          }
+        }
+
+        const minATC = findMinATC(p);
+
+        const isLongRun = horizon === "long";
+
+        // Monopoly stats
+        const hasMono = qm !== null && qm > 0;
+        const pm = hasMono ? calcAR(p, qm) : p.a;
+        const mcm = hasMono ? calcMC(p, qm) : calcMC(p, 0);
+        const avcm = hasMono ? calcAVC(p, qm) : calcAVC(p, 0);
+        const atcm = hasMono ? calcATC(p, qm) : Infinity;
+        const pimAtMRMC = hasMono ? pm * qm - calcTC(p, qm) : -p.fc;
+        const monoShortShutdown = !hasMono || pm < avcm - 1e-4 || pm <= 0;
+        const monoLongExit = !hasMono || pm < atcm - 0.05 || pm <= 0;
+        const monoShutdown = isLongRun ? monoLongExit : monoShortShutdown;
+        const qmAct = monoShutdown ? 0 : qm;
+        // Short-run shutdown loses FC; Long-run exit avoids FC (profit = 0)
+        const pim = monoShutdown ? (isLongRun ? 0 : -p.fc) : pimAtMRMC;
+        const lerner = hasMono && !monoShutdown && pm > 0.001 ? (pm - mcm) / pm : 0;
+        const edMono = hasMono && !monoShutdown && qm > 0.001 ? pm / (p.b * qm) : null;
+
+        // Competition stats (industry P = MC on same cost structure)
+        const hasComp = qc !== null && qc > 0;
+        const pc = hasComp ? calcAR(p, qc) : p.a;
+        const avcc = hasComp ? calcAVC(p, qc) : calcAVC(p, 0);
+        const atcc = hasComp ? calcATC(p, qc) : Infinity;
+        const picAtPMC = hasComp ? pc * qc - calcTC(p, qc) : -p.fc;
+        const compShortShutdown = !hasComp || pc < avcc - 1e-4 || pc <= 0;
+        const compLongExit = !hasComp || pc < atcc - 0.05 || pc <= 0;
+        const compShutdown = isLongRun ? compLongExit : compShortShutdown;
+        const qcAct = compShutdown ? 0 : qc;
+        const pic = compShutdown ? (isLongRun ? 0 : -p.fc) : picAtPMC;
+
+        // Exact Welfare Integrals
+        // Reference short-run competitive surplus (if operating at P = MC)
+        const csCompPot = compShortShutdown ? 0 : 0.5 * (p.a - pc) * qc;
+        const psCompPot = compShortShutdown ? 0 : Math.max(0, pc * qc - calcVC(p, qc));
+        const tsCompPot = csCompPot + psCompPot;
+
+        const csComp = compShutdown ? 0 : 0.5 * (p.a - pc) * qcAct;
+        const psComp = compShutdown ? 0 : Math.max(0, pc * qcAct - calcVC(p, qcAct));
+        const tsComp = csComp + psComp;
+
+        const csMono = monoShutdown ? 0 : 0.5 * (p.a - pm) * qmAct;
+        const psMono = monoShutdown ? 0 : Math.max(0, pm * qmAct - calcVC(p, qmAct));
+        const tsMono = csMono + psMono;
+
+        const transfer = (!monoShutdown && !compShutdown) ? Math.max(0, (pm - pc) * qmAct) : 0;
+        const dwl = (!compShutdown && tsComp > tsMono) ? Math.max(0, tsComp - tsMono) : 0;
+        const dwlTheory = (!monoShortShutdown && !compShortShutdown && qc > qm)
+          ? Math.max(0, tsCompPot - (0.5 * (p.a - pm) * qm + Math.max(0, pm * qm - calcVC(p, qm))))
+          : 0;
+        const dwlCS = (!monoShutdown && !compShutdown && qcAct > qmAct)
+          ? Math.max(0, 0.5 * (pm - pc) * (qcAct - qmAct))
+          : 0;
+        const dwlPS = Math.max(0, dwl - dwlCS);
+
+        let monoStatus = "profit";
+        if (monoShutdown) monoStatus = "shutdown";
+        else if (Math.abs(pim) < 12) monoStatus = "breakeven";
+        else if (pim < 0) monoStatus = "loss";
+
+        return {
+          isLongRun,
+          hasMono, hasComp,
+          monoShutdown, compShutdown, monoLongExit, compLongExit, monoStatus,
+          qmRaw: qm || 0, qm: qmAct, pm, mcm, avcm, atcm, pim, pimAtMRMC, lerner, edMono,
+          qcRaw: qc || 0, qc: qcAct, pc, avcc, atcc, pic, picAtPMC,
+          csComp, psComp, tsComp, tsCompPot,
+          csMono, psMono, tsMono,
+          transfer, dwl, dwlTheory, dwlCS, dwlPS,
+          minATC,
+        };
+      }
+
+      // ---------- SVG Geometry Helpers ----------
+      function makeScaler(box) {
+        return {
+          x: (q) => box.padL + (q / Q_MAX) * (box.w - box.padL - box.padR),
+          y: (p) => box.padT + (1 - p / P_MAX) * (box.h - box.padT - box.padB),
+          invX: (px) => ((px - box.padL) / (box.w - box.padL - box.padR)) * Q_MAX,
+          invY: (py) => (1 - (py - box.padT) / (box.h - box.padT - box.padB)) * P_MAX,
+        };
+      }
+
+      function buildPath(fn, q0, q1, steps, sc, yMin, yMax) {
+        let d = "";
+        let on = false;
+        for (let i = 0; i <= steps; i++) {
+          const q = q0 + ((q1 - q0) * i) / steps;
+          const v = fn(q);
+          if (!Number.isFinite(v) || v < yMin || v > yMax) {
+            on = false;
+            continue;
+          }
+          d += (on ? " L " : " M ") + sc.x(q).toFixed(1) + " " + sc.y(v).toFixed(1);
+          on = true;
+        }
+        return d.trim();
+      }
+
+      // Curved polygon between topFn(q) and botFn(q) over [qStart, qEnd]
+      function buildAreaBetween(topFn, botFn, qStart, qEnd, steps, sc) {
+        if (qEnd <= qStart + 1e-4) return "";
+        let d = "";
+        for (let i = 0; i <= steps; i++) {
+          const q = qStart + ((qEnd - qStart) * i) / steps;
+          const v = Math.max(-15, Math.min(P_MAX + 25, topFn(q)));
+          d += (i === 0 ? "M " : " L ") + sc.x(q).toFixed(1) + " " + sc.y(v).toFixed(1);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const q = qStart + ((qEnd - qStart) * i) / steps;
+          const v = Math.max(-15, Math.min(P_MAX + 25, botFn(q)));
+          d += " L " + sc.x(q).toFixed(1) + " " + sc.y(v).toFixed(1);
+        }
+        return d + " Z";
+      }
+
+      function fmt(n, d = 1) {
+        if (!Number.isFinite(n)) return "—";
+        return n.toFixed(d);
+      }
+
+      function fmtSigned(n, d = 1) {
+        if (!Number.isFinite(n)) return "—";
+        return (n > 0 ? "+" : "") + n.toFixed(d);
+      }
+
+      function renderCurveLabel(sc, fn, text, color, prefQ, dy) {
+        let bestQ = null;
+        for (let q = Math.min(Q_MAX - 6, prefQ); q >= 6; q -= 2) {
+          const v = fn(q);
+          if (Number.isFinite(v) && v >= 8 && v <= P_MAX - 10) {
+            bestQ = q;
+            break;
+          }
+        }
+        if (bestQ === null) return "";
+        return `<text x="${sc.x(bestQ)}" y="${sc.y(fn(bestQ)) + dy}" font-size="11.5" font-weight="800" fill="${color}" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" pointer-events="none">${text}</text>`;
+      }
+
+      // ---------- Render Main Overlay / Profit Chart ----------
+      function renderMainChart(res) {
+        const sc = makeScaler(MAIN);
+        const showATC = els.chkATC.checked;
+        const showAVC = els.chkAVC.checked;
+        const showArrows = els.chkArrows.checked;
+        const showMinATC = els.chkMinATC.checked;
+        const isOverlay = viewMode === "overlay";
+
+        const plotW = MAIN.w - MAIN.padL - MAIN.padR;
+        const plotH = MAIN.h - MAIN.padT - MAIN.padB;
+
+        let svg = `
+          <defs>
+            <clipPath id="mainClip">
+              <rect x="${MAIN.padL}" y="${MAIN.padT}" width="${plotW}" height="${plotH}" />
+            </clipPath>
+            <pattern id="dwlHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="rgba(147,51,234,0.16)"></rect>
+              <line x1="0" y1="0" x2="0" y2="7" stroke="rgba(147,51,234,0.48)" stroke-width="1.6"></line>
+            </pattern>
+            <pattern id="shutdownHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="8" height="8" fill="rgba(225,29,72,0.12)"></rect>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(225,29,72,0.38)" stroke-width="1.8"></line>
+            </pattern>
+            <marker id="arrDark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f172a" />
+            </marker>
+            <marker id="arrMono" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--c-mono)" />
+            </marker>
+          </defs>
+        `;
+
+        // Grid & Axes
+        for (let q = 0; q <= Q_MAX; q += 10) {
+          const x = sc.x(q);
+          svg += `<line x1="${x}" y1="${MAIN.padT}" x2="${x}" y2="${MAIN.h - MAIN.padB}" stroke="${q === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${q === 0 ? 1.5 : 1}" />`;
+          svg += `<text x="${x}" y="${MAIN.h - MAIN.padB + 18}" text-anchor="middle" font-size="11.5" fill="#64748b">${q}</text>`;
+        }
+        for (let p = 0; p <= P_MAX; p += 20) {
+          const y = sc.y(p);
+          svg += `<line x1="${MAIN.padL}" y1="${y}" x2="${MAIN.w - MAIN.padR}" y2="${y}" stroke="${p === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${p === 0 ? 1.5 : 1}" />`;
+          svg += `<text x="${MAIN.padL - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#64748b">${p}</text>`;
+        }
+        svg += `
+          <text x="${MAIN.w - MAIN.padR}" y="${MAIN.h - 7}" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">产量 Q</text>
+          <text x="${MAIN.padL - 44}" y="${MAIN.padT - 9}" text-anchor="start" font-size="12.5" font-weight="700" fill="#334155">价格 / 成本 (P, C)</text>
+        `;
+
+        svg += `<g clip-path="url(#mainClip)">`;
+
+        // Baseline ghost curves
+        if (baseline) {
+          const bp = baseline.params;
+          svg += `<g opacity="0.28">`;
+          svg += `<path d="${buildPath((q) => calcAR(bp, q), 0, Q_MAX, 100, sc, -10, P_MAX + 20)}" fill="none" stroke="var(--c-ar)" stroke-width="2" stroke-dasharray="5 5" />`;
+          svg += `<path d="${buildPath((q) => calcMC(bp, q), 0, Q_MAX, 140, sc, -10, P_MAX + 20)}" fill="none" stroke="var(--c-mc)" stroke-width="2" stroke-dasharray="5 5" />`;
+          svg += `<circle cx="${sc.x(baseline.res.qm)}" cy="${sc.y(baseline.res.pm)}" r="4" fill="var(--c-mono)" />`;
+          svg += `<circle cx="${sc.x(baseline.res.qc)}" cy="${sc.y(baseline.res.pc)}" r="4" fill="var(--c-comp)" />`;
+          svg += `</g>`;
+        }
+
+        // Shaded Areas
+        if (isOverlay) {
+          if (!res.monoShutdown && !res.compShutdown) {
+            // 1) CS_m triangle (0 -> qm, between AR and Pm)
+            const csPoly = `${sc.x(0)},${sc.y(res.pm)} ${sc.x(res.qm)},${sc.y(res.pm)} ${sc.x(0)},${sc.y(state.a)}`;
+            svg += `<polygon points="${csPoly}" fill="var(--c-cs-fill)" stroke="var(--c-cs)" stroke-width="1" stroke-opacity="0.5" />`;
+            if (res.qm > 10 && state.a - res.pm > 10) {
+              svg += `<text x="${sc.x(res.qm * 0.34)}" y="${sc.y(res.pm + (state.a - res.pm) * 0.34) + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1">CS_m</text>`;
+            }
+
+            // 2) Transfer rectangle (0 -> qm, between Pc and Pm)
+            const trX = sc.x(0), trW = sc.x(res.qm) - trX;
+            const trY = sc.y(res.pm), trH = Math.max(1, sc.y(res.pc) - trY);
+            svg += `<rect x="${trX}" y="${trY}" width="${trW}" height="${trH}" fill="var(--c-transfer-fill)" stroke="var(--c-transfer)" stroke-width="1.3" />`;
+            if (trW > 86 && trH > 20) {
+              svg += `<text x="${trX + trW / 2}" y="${trY + trH / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">剩余转移 (CS→PS): +${fmt(res.transfer, 0)}</text>`;
+            }
+
+            // 3) Remaining PS below Pc (0 -> qm, between Pc and MC)
+            const psBasePath = buildAreaBetween(() => res.pc, (q) => calcMC(state, q), 0, res.qm, 45, sc);
+            if (psBasePath) {
+              svg += `<path d="${psBasePath}" fill="var(--c-ps-fill)" stroke="var(--c-ps)" stroke-width="1" stroke-opacity="0.45" />`;
+              if (res.psMono - res.transfer > 60 && res.qm > 12) {
+                const midQ = res.qm * 0.5;
+                const midP = 0.5 * (res.pc + calcMC(state, midQ));
+                if (res.pc - calcMC(state, midQ) > 7) {
+                  svg += `<text x="${sc.x(midQ)}" y="${sc.y(midP) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">原 PS 保留部分</text>`;
+                }
+              }
+            }
+          } else if (!res.monoShutdown && res.compShutdown) {
+            // Long-run case where competitive P=MC exited, only monopoly remains active
+            const csPoly = `${sc.x(0)},${sc.y(res.pm)} ${sc.x(res.qm)},${sc.y(res.pm)} ${sc.x(0)},${sc.y(state.a)}`;
+            svg += `<polygon points="${csPoly}" fill="var(--c-cs-fill)" stroke="var(--c-cs)" stroke-width="1" stroke-opacity="0.5" />`;
+            if (res.qm > 10 && state.a - res.pm > 10) {
+              svg += `<text x="${sc.x(res.qm * 0.34)}" y="${sc.y(res.pm + (state.a - res.pm) * 0.34) + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369a1">CS_m = ${fmt(res.csMono, 0)}</text>`;
+            }
+            const psMonoPath = buildAreaBetween(() => res.pm, (q) => calcMC(state, q), 0, res.qm, 45, sc);
+            if (psMonoPath) {
+              svg += `<path d="${psMonoPath}" fill="var(--c-ps-fill)" stroke="var(--c-ps)" stroke-width="1" stroke-opacity="0.5" />`;
+              const midQ = res.qm * 0.48;
+              const midP = 0.5 * (res.pm + calcMC(state, midQ));
+              svg += `<text x="${sc.x(midQ)}" y="${sc.y(midP) + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">PS_m = ${fmt(res.psMono, 0)}（竞争长期已退出）</text>`;
+            }
+          }
+        } else {
+          // Profit focus mode: Monopoly profit/loss rectangle (Pm - ATCm) * qm
+          if (res.hasMono && res.qmRaw > 0 && res.qmRaw <= Q_MAX + 5) {
+            const qDraw = res.qmRaw;
+            const rx = sc.x(0), rw = sc.x(qDraw) - rx;
+            const pY = sc.y(res.pm), cY = sc.y(Math.min(P_MAX + 30, res.atcm));
+            const topY = Math.min(pY, cY), h = Math.abs(cY - pY);
+            const isPos = !res.monoShutdown && res.pimAtMRMC > 12;
+            const isBE = !res.monoShutdown && Math.abs(res.pimAtMRMC) <= 12;
+            const fill = res.monoShutdown
+              ? "url(#shutdownHatch)"
+              : isPos ? "var(--c-profit-fill)"
+              : isBE ? "rgba(245,158,11,0.16)"
+              : "var(--c-loss-fill)";
+            const stroke = res.monoShutdown
+              ? "var(--c-loss)"
+              : isPos ? "var(--c-profit)"
+              : isBE ? "#d97706"
+              : "var(--c-loss)";
+            svg += `<rect x="${rx}" y="${topY}" width="${rw}" height="${Math.max(1.5, h)}" fill="${fill}" stroke="${stroke}" stroke-width="1.6" ${res.monoShutdown ? 'stroke-dasharray="5 3"' : ""} />`;
+            if (rw > 80 && h > 22) {
+              const lbl = res.monoShutdown
+                ? (res.isLongRun
+                    ? `长期退出市场（若生产亏损 ${fmt(Math.abs(res.pimAtMRMC), 0)}）`
+                    : `若生产亏损 ${fmt(Math.abs(res.pimAtMRMC), 0)} (>FC)`)
+                : isPos ? `垄断利润 Π_m = +${fmt(res.pim, 0)}`
+                : isBE ? `盈亏平衡 Π_m ≈ 0`
+                : `垄断亏损 Π_m = ${fmt(res.pim, 0)}`;
+              svg += `<text x="${rx + rw / 2}" y="${topY + h / 2 + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${isPos ? "#065f46" : isBE ? "#92400e" : "#9f1239"}">${lbl}</text>`;
+            }
+          }
+        }
+
+        // Deadweight Loss (DWL) between qm and qc
+        if (!res.monoShutdown && !res.compShutdown && res.qc > res.qm + 0.5) {
+          const dwlPath = buildAreaBetween((q) => calcAR(state, q), (q) => calcMC(state, q), res.qm, res.qc, 40, sc);
+          svg += `<path d="${dwlPath}" fill="url(#dwlHatch)" stroke="var(--c-dwl)" stroke-width="1.4" stroke-dasharray="4 3" />`;
+          if (res.qc - res.qm > 6) {
+            const dq = res.qm + (res.qc - res.qm) * 0.36;
+            const dp = 0.5 * (calcAR(state, dq) + calcMC(state, dq));
+            svg += `<text x="${sc.x(dq)}" y="${sc.y(dp) + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6" stroke="#fff" stroke-width="3" paint-order="stroke">DWL</text>`;
+          }
+        }
+
+        // Curves
+        if (showAVC) {
+          svg += `<path d="${buildPath((q) => calcAVC(state, q), 0.2, Q_MAX, 140, sc, -10, P_MAX + 25)}" fill="none" stroke="var(--c-avc)" stroke-width="1.9" stroke-dasharray="6 4" opacity="0.88" />`;
+        }
+
+        const mrPath = buildPath((q) => calcMR(state, q), 0, Q_MAX, 120, sc, -10, P_MAX + 25);
+        const arPath = buildPath((q) => calcAR(state, q), 0, Q_MAX, 120, sc, -10, P_MAX + 25);
+        const mcPath = buildPath((q) => calcMC(state, q), 0, Q_MAX, 160, sc, -10, P_MAX + 25);
+        const atcPath = buildPath((q) => calcATC(state, q), 0.5, Q_MAX, 200, sc, -10, P_MAX + 30);
+
+        svg += `<path d="${mrPath}" fill="none" stroke="var(--c-mr)" stroke-width="2.3" stroke-linecap="round" />`;
+
+        svg += `
+          <g>
+            <path d="${arPath}" class="draggable-hit" data-curve="AR" />
+            <path d="${arPath}" class="curve-visual ${draggingCurve === "AR" ? "dragging" : ""}" fill="none" stroke="var(--c-ar)" stroke-width="2.8" stroke-linecap="round" pointer-events="none" />
+          </g>
+        `;
+
+        if (showATC) {
+          svg += `
+            <g>
+              <path d="${atcPath}" class="draggable-hit" data-curve="ATC" />
+              <path d="${atcPath}" class="curve-visual ${draggingCurve === "ATC" ? "dragging" : ""}" fill="none" stroke="var(--c-atc)" stroke-width="2.6" stroke-linecap="round" opacity="${isOverlay ? "0.85" : "1"}" pointer-events="none" />
+            </g>
+          `;
+        }
+
+        svg += `
+          <g>
+            <path d="${mcPath}" class="draggable-hit" data-curve="MC" />
+            <path d="${mcPath}" class="curve-visual ${draggingCurve === "MC" ? "dragging" : ""}" fill="none" stroke="var(--c-mc)" stroke-width="2.8" stroke-linecap="round" pointer-events="none" />
+          </g>
+        `;
+
+        // ATC minimum marker
+        if (showATC && showMinATC && res.minATC.q && res.minATC.q < Q_MAX && res.minATC.atc < P_MAX) {
+          svg += `<circle cx="${sc.x(res.minATC.q)}" cy="${sc.y(res.minATC.atc)}" r="3.6" fill="#fff" stroke="var(--c-atc)" stroke-width="2" />`;
+          svg += `<text x="${sc.x(res.minATC.q) + 6}" y="${sc.y(res.minATC.atc) + 14}" font-size="10.5" font-weight="700" fill="#b45309">min ATC</text>`;
+        }
+
+        // Equilibrium Guides & Key Points (Monopoly + Competition)
+        if (!res.compShutdown && res.qc <= Q_MAX) {
+          const qcx = sc.x(res.qc), pcy = sc.y(res.pc);
+          svg += `<line x1="${qcx}" y1="${sc.y(0)}" x2="${qcx}" y2="${pcy}" stroke="var(--c-comp)" stroke-width="1.4" stroke-dasharray="4 3" />`;
+          svg += `<line x1="${sc.x(0)}" y1="${pcy}" x2="${qcx}" y2="${pcy}" stroke="var(--c-comp)" stroke-width="1.3" stroke-dasharray="4 3" />`;
+          svg += `<circle cx="${qcx}" cy="${pcy}" r="5.6" fill="var(--c-comp)" stroke="#fff" stroke-width="2" />`;
+          svg += `<text x="${qcx + 8}" y="${pcy - 7}" font-size="11.5" font-weight="800" fill="var(--c-comp)" stroke="#fff" stroke-width="3.2" paint-order="stroke">E_c 竞争 (${fmt(res.qc, 1)}, ${fmt(res.pc, 1)})</text>`;
+        }
+
+        if (res.hasMono && res.qmRaw > 0 && res.qmRaw <= Q_MAX) {
+          const qmx = sc.x(res.qmRaw), pmy = sc.y(res.pm), mcmy = sc.y(res.mcm);
+          const atcVis = Number.isFinite(res.atcm) && res.atcm <= P_MAX + 5;
+          const atcy = atcVis ? sc.y(res.atcm) : pmy;
+          const topY = Math.min(pmy, showATC && atcVis ? atcy : pmy);
+          svg += `<line x1="${qmx}" y1="${sc.y(0)}" x2="${qmx}" y2="${topY}" stroke="var(--c-mono)" stroke-width="1.5" stroke-dasharray="4 3" />`;
+          svg += `<line x1="${sc.x(0)}" y1="${pmy}" x2="${qmx}" y2="${pmy}" stroke="var(--c-mono)" stroke-width="1.4" stroke-dasharray="4 3" />`;
+
+          // Horizontal guide line & point B on ATC + vertical profit/loss margin segment
+          if (showATC && atcVis) {
+            svg += `<line x1="${sc.x(0)}" y1="${atcy}" x2="${qmx}" y2="${atcy}" stroke="var(--c-atc)" stroke-width="1.3" stroke-dasharray="4 3" />`;
+            const unitProfit = res.pm - res.atcm;
+            const segCol = unitProfit > 0.3 ? "var(--c-profit)" : unitProfit < -0.3 ? "var(--c-loss)" : "#d97706";
+            if (isOverlay && Math.abs(atcy - pmy) > 3) {
+              // Vivid profit/loss unit margin bar right at Q_m even in overlay mode!
+              svg += `<line x1="${qmx}" y1="${pmy}" x2="${qmx}" y2="${atcy}" stroke="${segCol}" stroke-width="3.6" />`;
+              const midY = 0.5 * (pmy + atcy);
+              const tagTxt = unitProfit >= 0
+                ? `单位利润 +${fmt(unitProfit, 1)} (Π_m=+${fmt(res.pim, 0)})`
+                : `单位亏损 ${fmt(unitProfit, 1)} (Π_m=${fmt(res.pim, 0)})`;
+              svg += `<text x="${qmx + 9}" y="${midY + 4}" font-size="11" font-weight="800" fill="${segCol}" stroke="#fff" stroke-width="3.4" paint-order="stroke">${tagTxt}</text>`;
+            }
+            svg += `<circle cx="${qmx}" cy="${atcy}" r="4.8" fill="var(--c-atc)" stroke="#fff" stroke-width="1.8" />`;
+          }
+
+          // Point Em (MR = MC)
+          svg += `<circle cx="${qmx}" cy="${mcmy}" r="4.6" fill="#fff" stroke="#0f172a" stroke-width="2.2" />`;
+          svg += `<text x="${qmx + 7}" y="${mcmy + 13}" font-size="10.5" font-weight="800" fill="#0f172a" stroke="#fff" stroke-width="3" paint-order="stroke">MR=MC</text>`;
+
+          // Point Am (Monopoly Price)
+          svg += `<circle cx="${qmx}" cy="${pmy}" r="5.8" fill="var(--c-mono)" stroke="#fff" stroke-width="2" />`;
+          svg += `<text x="${qmx + 8}" y="${pmy - 8}" font-size="11.5" font-weight="800" fill="var(--c-mono)" stroke="#fff" stroke-width="3.2" paint-order="stroke">A_m 垄断 (${fmt(res.qmRaw, 1)}, ${fmt(res.pm, 1)})</text>`;
+
+          // Comparison Arrows: Quantity reduction & Price markup
+          if (showArrows && !res.monoShutdown && !res.compShutdown && res.qc - res.qm > 4 && res.pm - res.pc > 4) {
+            const arrY = sc.y(6);
+            svg += `<line x1="${sc.x(res.qc) - 3}" y1="${arrY}" x2="${sc.x(res.qm) + 5}" y2="${arrY}" stroke="#0f172a" stroke-width="2" marker-end="url(#arrDark)" />`;
+            svg += `<text x="${(sc.x(res.qc) + sc.x(res.qm)) / 2}" y="${arrY - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a" stroke="#fff" stroke-width="3" paint-order="stroke">限产 −${fmt(res.qc - res.qm, 1)}</text>`;
+
+            const arrX = sc.x(3.2);
+            svg += `<line x1="${arrX}" y1="${sc.y(res.pc) - 3}" x2="${arrX}" y2="${sc.y(res.pm) + 5}" stroke="var(--c-mono)" stroke-width="2" marker-end="url(#arrMono)" />`;
+            svg += `<text x="${arrX + 7}" y="${(sc.y(res.pc) + sc.y(res.pm)) / 2 + 4}" font-size="10.5" font-weight="800" fill="var(--c-mono)" stroke="#fff" stroke-width="3" paint-order="stroke">提价 +${fmt(res.pm - res.pc, 1)}</text>`;
+          }
+        }
+
+        // End labels
+        svg += renderCurveLabel(sc, (q) => calcAR(state, q), "AR (D)", "var(--c-ar)", 86, -9);
+        svg += renderCurveLabel(sc, (q) => calcMR(state, q), "MR", "var(--c-mr)", Math.min(46, state.a / (2 * state.b) - 3), -8);
+        svg += renderCurveLabel(sc, (q) => calcMC(state, q), "MC (S_c)", "var(--c-mc)", 62, -9);
+        if (showATC) svg += renderCurveLabel(sc, (q) => calcATC(state, q), "ATC", "var(--c-atc)", 78, 14);
+        if (showAVC) svg += renderCurveLabel(sc, (q) => calcAVC(state, q), "AVC", "var(--c-avc)", 82, 13);
+
+        svg += `<g id="mainCrosshair" pointer-events="none"></g>`;
+        svg += `</g>`; // End clip
+
+        // Axis Pills (Qm, Qc, Pm, Pc)
+        if (!res.compShutdown && res.qc <= Q_MAX) {
+          svg += `<rect x="${sc.x(res.qc) - 19}" y="${MAIN.h - MAIN.padB + 4}" width="38" height="19" rx="5" fill="var(--c-comp)" />`;
+          svg += `<text x="${sc.x(res.qc)}" y="${MAIN.h - MAIN.padB + 17}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Qc ${fmt(res.qc, 0)}</text>`;
+          if (res.pc >= 0 && res.pc <= P_MAX) {
+            svg += `<rect x="3" y="${sc.y(res.pc) - 9.5}" width="47" height="19" rx="5" fill="var(--c-comp)" />`;
+            svg += `<text x="26.5" y="${sc.y(res.pc) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Pc ${fmt(res.pc, 0)}</text>`;
+          }
+        }
+        if (res.hasMono && res.qmRaw > 0 && res.qmRaw <= Q_MAX) {
+          svg += `<rect x="${sc.x(res.qmRaw) - 20}" y="${MAIN.h - MAIN.padB + 4}" width="40" height="19" rx="5" fill="var(--c-mono)" />`;
+          svg += `<text x="${sc.x(res.qmRaw)}" y="${MAIN.h - MAIN.padB + 17}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Qm ${fmt(res.qmRaw, 0)}</text>`;
+          if (res.pm >= 0 && res.pm <= P_MAX) {
+            svg += `<rect x="3" y="${sc.y(res.pm) - 9.5}" width="47" height="19" rx="5" fill="var(--c-mono)" />`;
+            svg += `<text x="26.5" y="${sc.y(res.pm) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Pm ${fmt(res.pm, 0)}</text>`;
+          }
+          if (showATC && Number.isFinite(res.atcm) && res.atcm >= 0 && res.atcm <= P_MAX && Math.abs(res.atcm - res.pm) > 6 && Math.abs(res.atcm - res.pc) > 6) {
+            svg += `<rect x="3" y="${sc.y(res.atcm) - 9.5}" width="47" height="19" rx="5" fill="var(--c-atc)" />`;
+            svg += `<text x="26.5" y="${sc.y(res.atcm) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Cm ${fmt(res.atcm, 0)}</text>`;
+          }
+        }
+
+        els.mainChart.innerHTML = svg;
+      }
+
+      // ---------- Render Side-by-Side Twin Charts ----------
+      function renderSplitChart(svgEl, kind, res) {
+        const sc = makeScaler(MINI);
+        const showATC = els.chkATC.checked;
+        const plotW = MINI.w - MINI.padL - MINI.padR;
+        const plotH = MINI.h - MINI.padT - MINI.padB;
+        const clipId = kind === "comp" ? "clipComp" : "clipMono";
+
+        let svg = `
+          <defs>
+            <clipPath id="${clipId}">
+              <rect x="${MINI.padL}" y="${MINI.padT}" width="${plotW}" height="${plotH}" />
+            </clipPath>
+            <pattern id="dwlSplitHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="rgba(147,51,234,0.16)"></rect>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(147,51,234,0.5)" stroke-width="1.5"></line>
+            </pattern>
+          </defs>
+        `;
+
+        // Grid
+        for (let q = 0; q <= Q_MAX; q += 20) {
+          const x = sc.x(q);
+          svg += `<line x1="${x}" y1="${MINI.padT}" x2="${x}" y2="${MINI.h - MINI.padB}" stroke="${q === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${q === 0 ? 1.4 : 1}" />`;
+          svg += `<text x="${x}" y="${MINI.h - MINI.padB + 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${q}</text>`;
+        }
+        for (let p = 0; p <= P_MAX; p += 20) {
+          const y = sc.y(p);
+          svg += `<line x1="${MINI.padL}" y1="${y}" x2="${MINI.w - MINI.padR}" y2="${y}" stroke="${p === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${p === 0 ? 1.4 : 1}" />`;
+          svg += `<text x="${MINI.padL - 7}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#64748b">${p}</text>`;
+        }
+
+        svg += `<g clip-path="url(#${clipId})">`;
+
+        if (kind === "comp" && !res.compShutdown) {
+          // CS_c
+          const csPoly = `${sc.x(0)},${sc.y(res.pc)} ${sc.x(res.qc)},${sc.y(res.pc)} ${sc.x(0)},${sc.y(state.a)}`;
+          svg += `<polygon points="${csPoly}" fill="var(--c-cs-fill)" stroke="var(--c-cs)" stroke-width="1" stroke-opacity="0.5" />`;
+          svg += `<text x="${sc.x(res.qc * 0.34)}" y="${sc.y(res.pc + (state.a - res.pc) * 0.34) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">CS = ${fmt(res.csComp, 0)}</text>`;
+
+          // PS_c
+          const psPath = buildAreaBetween(() => res.pc, (q) => calcMC(state, q), 0, res.qc, 40, sc);
+          svg += `<path d="${psPath}" fill="var(--c-ps-fill)" stroke="var(--c-ps)" stroke-width="1" stroke-opacity="0.5" />`;
+          if (res.psComp > 50) {
+            const mq = res.qc * 0.45;
+            const mp = 0.5 * (res.pc + calcMC(state, mq));
+            svg += `<text x="${sc.x(mq)}" y="${sc.y(mp) + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">PS = ${fmt(res.psComp, 0)}</text>`;
+          }
+        } else if (kind === "mono" && !res.monoShutdown) {
+          // CS_m
+          const csPoly = `${sc.x(0)},${sc.y(res.pm)} ${sc.x(res.qm)},${sc.y(res.pm)} ${sc.x(0)},${sc.y(state.a)}`;
+          svg += `<polygon points="${csPoly}" fill="var(--c-cs-fill)" stroke="var(--c-cs)" stroke-width="1" stroke-opacity="0.5" />`;
+          svg += `<text x="${sc.x(res.qm * 0.34)}" y="${sc.y(res.pm + (state.a - res.pm) * 0.34) + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">CS = ${fmt(res.csMono, 0)}</text>`;
+
+          // PS_m (full area between Pm and MC)
+          const psPath = buildAreaBetween(() => res.pm, (q) => calcMC(state, q), 0, res.qm, 40, sc);
+          svg += `<path d="${psPath}" fill="var(--c-ps-fill)" stroke="var(--c-ps)" stroke-width="1" stroke-opacity="0.5" />`;
+          // Highlight transfer inside PS_m
+          if (!res.compShutdown && res.pm > res.pc) {
+            svg += `<rect x="${sc.x(0)}" y="${sc.y(res.pm)}" width="${sc.x(res.qm) - sc.x(0)}" height="${sc.y(res.pc) - sc.y(res.pm)}" fill="var(--c-transfer-fill)" stroke="var(--c-transfer)" stroke-width="1" />`;
+          }
+          const mq = res.qm * 0.5;
+          const mp = 0.5 * (res.pm + calcMC(state, mq));
+          svg += `<text x="${sc.x(mq)}" y="${sc.y(mp) + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">PS = ${fmt(res.psMono, 0)}</text>`;
+
+          // DWL
+          if (!res.compShutdown && res.qc > res.qm + 0.5) {
+            const dwlPath = buildAreaBetween((q) => calcAR(state, q), (q) => calcMC(state, q), res.qm, res.qc, 30, sc);
+            svg += `<path d="${dwlPath}" fill="url(#dwlSplitHatch)" stroke="var(--c-dwl)" stroke-width="1.3" stroke-dasharray="3 2" />`;
+            const dq = res.qm + (res.qc - res.qm) * 0.38;
+            const dp = 0.5 * (calcAR(state, dq) + calcMC(state, dq));
+            svg += `<text x="${sc.x(dq)}" y="${sc.y(dp) + 3}" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6" stroke="#fff" stroke-width="2.5" paint-order="stroke">DWL</text>`;
+          }
+        }
+
+        // Curves
+        svg += `<path d="${buildPath((q) => calcAR(state, q), 0, Q_MAX, 100, sc, -10, P_MAX + 25)}" fill="none" stroke="var(--c-ar)" stroke-width="2.4" />`;
+        if (kind === "mono") {
+          svg += `<path d="${buildPath((q) => calcMR(state, q), 0, Q_MAX, 100, sc, -10, P_MAX + 25)}" fill="none" stroke="var(--c-mr)" stroke-width="2" />`;
+        }
+        if (showATC) {
+          svg += `<path d="${buildPath((q) => calcATC(state, q), 0.6, Q_MAX, 140, sc, -10, P_MAX + 30)}" fill="none" stroke="var(--c-atc)" stroke-width="2" opacity="0.85" />`;
+        }
+        svg += `<path d="${buildPath((q) => calcMC(state, q), 0, Q_MAX, 120, sc, -10, P_MAX + 25)}" fill="none" stroke="var(--c-mc)" stroke-width="2.4" />`;
+
+        // Key equilibrium guides + Profit/Loss unit margin bar on ATC
+        if (kind === "comp" && !res.compShutdown) {
+          svg += `<line x1="${sc.x(res.qc)}" y1="${sc.y(0)}" x2="${sc.x(res.qc)}" y2="${sc.y(Math.max(res.pc, showATC && res.atcc <= P_MAX ? res.atcc : res.pc))}" stroke="var(--c-comp)" stroke-width="1.3" stroke-dasharray="3 3" />`;
+          svg += `<line x1="${sc.x(0)}" y1="${sc.y(res.pc)}" x2="${sc.x(res.qc)}" y2="${sc.y(res.pc)}" stroke="var(--c-comp)" stroke-width="1.3" stroke-dasharray="3 3" />`;
+          if (showATC && Number.isFinite(res.atcc) && res.atcc <= P_MAX) {
+            const col = res.pic >= 0 ? "var(--c-profit)" : "var(--c-loss)";
+            svg += `<line x1="${sc.x(res.qc)}" y1="${sc.y(res.pc)}" x2="${sc.x(res.qc)}" y2="${sc.y(res.atcc)}" stroke="${col}" stroke-width="3.2" />`;
+            svg += `<circle cx="${sc.x(res.qc)}" cy="${sc.y(res.atcc)}" r="3.8" fill="var(--c-atc)" stroke="#fff" stroke-width="1.4" />`;
+          }
+          svg += `<circle cx="${sc.x(res.qc)}" cy="${sc.y(res.pc)}" r="5" fill="var(--c-comp)" stroke="#fff" stroke-width="1.8" />`;
+        } else if (kind === "mono" && !res.monoShutdown) {
+          svg += `<line x1="${sc.x(res.qm)}" y1="${sc.y(0)}" x2="${sc.x(res.qm)}" y2="${sc.y(Math.max(res.pm, showATC && res.atcm <= P_MAX ? res.atcm : res.pm))}" stroke="var(--c-mono)" stroke-width="1.3" stroke-dasharray="3 3" />`;
+          svg += `<line x1="${sc.x(0)}" y1="${sc.y(res.pm)}" x2="${sc.x(res.qm)}" y2="${sc.y(res.pm)}" stroke="var(--c-mono)" stroke-width="1.3" stroke-dasharray="3 3" />`;
+          if (showATC && Number.isFinite(res.atcm) && res.atcm <= P_MAX) {
+            const col = res.pim >= 0 ? "var(--c-profit)" : "var(--c-loss)";
+            svg += `<line x1="${sc.x(res.qm)}" y1="${sc.y(res.pm)}" x2="${sc.x(res.qm)}" y2="${sc.y(res.atcm)}" stroke="${col}" stroke-width="3.2" />`;
+            svg += `<circle cx="${sc.x(res.qm)}" cy="${sc.y(res.atcm)}" r="3.8" fill="var(--c-atc)" stroke="#fff" stroke-width="1.4" />`;
+          }
+          svg += `<circle cx="${sc.x(res.qm)}" cy="${sc.y(res.mcm)}" r="4" fill="#fff" stroke="#0f172a" stroke-width="2" />`;
+          svg += `<circle cx="${sc.x(res.qm)}" cy="${sc.y(res.pm)}" r="5" fill="var(--c-mono)" stroke="#fff" stroke-width="1.8" />`;
+        }
+
+        svg += `<g id="${kind}Crosshair" pointer-events="none"></g>`;
+        svg += `</g>`;
+        svgEl.innerHTML = svg;
+      }
+
+      function renderCrosshairs() {
+        if (viewMode !== "split") {
+          const g = document.getElementById("mainCrosshair");
+          if (!g) return;
+          if (hoverQ === null) { g.innerHTML = ""; return; }
+          const sc = makeScaler(MAIN);
+          const hx = sc.x(hoverQ);
+          let s = `<line x1="${hx}" y1="${MAIN.padT}" x2="${hx}" y2="${MAIN.h - MAIN.padB}" stroke="#475569" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.7" />`;
+          const pts = [
+            { v: calcAR(state, hoverQ), c: "var(--c-ar)" },
+            { v: calcMR(state, hoverQ), c: "var(--c-mr)" },
+            { v: calcMC(state, hoverQ), c: "var(--c-mc)" },
+          ];
+          if (els.chkATC.checked && hoverQ > 0.5) pts.push({ v: calcATC(state, hoverQ), c: "var(--c-atc)" });
+          for (const pt of pts) {
+            if (Number.isFinite(pt.v) && pt.v >= 0 && pt.v <= P_MAX) {
+              s += `<circle cx="${hx}" cy="${sc.y(pt.v)}" r="3.5" fill="${pt.c}" stroke="#fff" stroke-width="1.4" />`;
+            }
+          }
+          g.innerHTML = s;
+        } else {
+          const sc = makeScaler(MINI);
+          for (const id of ["compCrosshair", "monoCrosshair"]) {
+            const g = document.getElementById(id);
+            if (!g) continue;
+            if (hoverQ === null) { g.innerHTML = ""; continue; }
+            const hx = sc.x(hoverQ);
+            g.innerHTML = `<line x1="${hx}" y1="${MINI.padT}" x2="${hx}" y2="${MINI.h - MINI.padB}" stroke="#475569" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.7" />`;
+          }
+        }
+      }
+
+      // ---------- Legend, KPIs, Welfare Bars, Table, Analysis ----------
+      function updateLegend(res) {
+        let html = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--c-ar)"></i>AR (需求 D)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--c-mr)"></i>MR</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--c-mc)"></i>MC (竞争供给)</span>
+        `;
+        if (els.chkATC.checked) html += `<span class="legend-item"><i class="legend-swatch" style="background:var(--c-atc)"></i>ATC</span>`;
+        if (els.chkAVC.checked && viewMode !== "split") html += `<span class="legend-item"><i class="legend-swatch dashed"></i>AVC</span>`;
+
+        if (viewMode === "profit") {
+          const pos = res.pim >= 0;
+          html += `<span class="legend-item"><i class="legend-box" style="background:${pos ? "var(--c-profit-fill)" : "var(--c-loss-fill)"}; border:1.5px solid ${pos ? "var(--c-profit)" : "var(--c-loss)"}"></i>${pos ? "垄断利润" : "垄断亏损"}</span>`;
+        } else {
+          html += `<span class="legend-item"><i class="legend-box" style="background:var(--c-cs-fill); border:1.5px solid var(--c-cs)"></i>消费者剩余 CS</span>`;
+          html += `<span class="legend-item"><i class="legend-box" style="background:var(--c-transfer-fill); border:1.5px solid var(--c-transfer)"></i>CS→PS 转移</span>`;
+          html += `<span class="legend-item"><i class="legend-box" style="background:var(--c-ps-fill); border:1.5px solid var(--c-ps)"></i>生产者剩余 PS</span>`;
+        }
+        html += `<span class="legend-item"><i class="legend-box" style="background:var(--c-dwl-fill); border:1.5px dashed var(--c-dwl)"></i>无谓损失 DWL</span>`;
+        els.chartLegend.innerHTML = html;
+      }
+
+      function updateMetrics(res) {
+        // Status badge
+        els.statusBadge.className = "badge " + res.monoStatus;
+        if (res.monoStatus === "profit") {
+          const compTag = res.compShutdown && res.isLongRun
+            ? "竞争长期退出"
+            : `竞争 Π_c = ${fmtSigned(res.pic, 0)}`;
+          els.statusBadge.textContent = `垄断超额利润（Π_m = +${fmt(res.pim, 0)} ｜ ${compTag}）`;
+        } else if (res.monoStatus === "breakeven") {
+          const compTag = res.compShutdown && res.isLongRun
+            ? "竞争长期退出"
+            : `竞争 Π_c = ${fmtSigned(res.pic, 0)}`;
+          els.statusBadge.textContent = `垄断盈亏平衡（Π_m ≈ 0 ｜ ${compTag}）`;
+        } else if (res.monoStatus === "loss") {
+          els.statusBadge.textContent = `垄断短期亏损继续经营（Π_m = ${fmt(res.pim, 0)}）`;
+        } else {
+          els.statusBadge.textContent = res.isLongRun
+            ? `长期退出市场（P_m < ATC_m，Q = 0，Π = 0）`
+            : `触发短期停产（P < AVC，损失 FC = ${state.fc}）`;
+        }
+
+        // KPIs
+        els.kpiQm.textContent = res.monoShutdown ? "0" : fmt(res.qm, 1);
+        els.kpiQc.textContent = `vs ${res.compShutdown ? "0(退)" : fmt(res.qc, 1)}`;
+        const qDropPct = res.qc > 0.01 ? ((res.qm - res.qc) / res.qc) * 100 : 0;
+        if (res.monoShutdown && res.compShutdown) {
+          els.kpiQSub.innerHTML = `<span class="delta-neg">${res.isLongRun ? "两者均因 P < ATC 长期退出" : "两者均停产"}</span>`;
+        } else if (res.compShutdown && !res.monoShutdown) {
+          els.kpiQSub.innerHTML = `<span class="delta-pos">竞争长期退出，仅垄断继续供给</span>`;
+        } else {
+          els.kpiQSub.innerHTML = `<span class="delta-neg">垄断减产 ${fmt(res.qc - res.qm, 1)} (${qDropPct.toFixed(1)}%)</span>`;
+        }
+
+        els.kpiPm.textContent = res.monoShutdown ? "—" : fmt(res.pm, 1);
+        els.kpiPc.textContent = `vs ${res.compShutdown ? "—" : fmt(res.pc, 1)}`;
+        const pRisePct = res.pc > 0.01 && !res.monoShutdown && !res.compShutdown ? ((res.pm - res.pc) / res.pc) * 100 : 0;
+        els.kpiPSub.innerHTML = !res.monoShutdown && !res.compShutdown
+          ? `<span class="delta-warn">垄断提价 +${fmt(res.pm - res.pc, 1)} (+${pRisePct.toFixed(1)}%)</span>`
+          : (res.compShutdown && !res.monoShutdown ? "P = MC 亏损退出，无竞争价" : "市场无交易");
+
+        els.kpiProfitCard.className = "kpi-card " + (res.pim >= 0 ? "profit-card" : "loss-card");
+        els.kpiPim.textContent = res.monoShutdown && res.isLongRun ? "0（退出）" : fmtSigned(res.pim, 0);
+        els.kpiPim.style.color = res.pim >= 0 ? "var(--c-profit)" : "var(--c-loss)";
+        els.kpiPic.textContent = `vs ${res.compShutdown && res.isLongRun ? "0(退)" : fmtSigned(res.pic, 0)}`;
+        els.kpiPiSub.textContent = res.isLongRun
+          ? `长期视角：P < ATC 则退出避免 FC`
+          : `超额利差 +${fmt(res.pim - res.pic, 0)}（短期 FC 沉没）`;
+
+        els.kpiTransfer.textContent = `+${fmt(res.transfer, 0)}`;
+        const trPct = res.csComp > 1 ? (res.transfer / res.csComp) * 100 : 0;
+        els.kpiTransferSub.textContent = res.compShutdown
+          ? "竞争市场已退出，无对照转移"
+          : `占原竞争 CS 的 ${trPct.toFixed(1)}%`;
+
+        els.kpiDWL.textContent = res.compShutdown && res.isLongRun ? "—" : fmt(res.dwl, 0);
+        const eff = res.tsComp > 1 ? (res.tsMono / res.tsComp) * 100 : 100;
+        els.kpiDWLSub.textContent = res.compShutdown && res.isLongRun
+          ? (res.monoShutdown ? "双双退出，总剩余归零" : `竞争无补贴已退出（补贴基准 DWL=${fmt(res.dwlTheory, 0)}）`)
+          : `垄断配置效率 ${eff.toFixed(1)}%（竞争 100%）`;
+
+        els.splitCompTag.textContent = res.compShutdown
+          ? `${res.isLongRun ? "长期退出" : "短期停产"} | Q_c=0 | Π_c=${fmtSigned(res.pic, 0)}`
+          : `Q_c=${fmt(res.qc, 1)} | P_c=${fmt(res.pc, 1)} | Π_c=${fmtSigned(res.pic, 0)}`;
+        els.splitMonoTag.textContent = res.monoShutdown
+          ? `${res.isLongRun ? "长期退出" : "短期停产"} | Q_m=0 | Π_m=${fmtSigned(res.pim, 0)}`
+          : `Q_m=${fmt(res.qm, 1)} | P_m=${fmt(res.pm, 1)} | Π_m=${fmtSigned(res.pim, 0)}`;
+
+        // Welfare Stacked Bars (supports PS = Π + FC breakdown & Long-Run exit)
+        const splitPS = els.chkSplitPS.checked;
+        const denom = Math.max(1, res.tsComp, res.tsMono, res.tsCompPot);
+
+        const renderPSParts = (psVal, fcVal, piVal, isExited) => {
+          if (isExited || psVal <= 0.1) return "";
+          const fcCovered = Math.min(psVal, fcVal);
+          const posProfit = Math.max(0, piVal);
+          const fcPct = (fcCovered / denom) * 100;
+          const piPct = (posProfit / denom) * 100;
+          const isShortfall = piVal < -0.5;
+          let html = "";
+          if (fcCovered > 0.5) {
+            const bg = isShortfall ? "#e11d48" : "#64748b";
+            const label = isShortfall
+              ? (fcPct > 18 ? `仅覆FC ${fmt(fcCovered, 0)} (亏${fmt(Math.abs(piVal), 0)})` : fcPct > 10 ? `亏${fmt(Math.abs(piVal), 0)}` : "")
+              : (fcPct > 12 ? `抵FC ${fmt(fcCovered, 0)}` : "");
+            html += `<div class="bar-seg" style="width:${fcPct}%; background:${bg};">${label}</div>`;
+          }
+          if (posProfit > 0.5) {
+            html += `<div class="bar-seg" style="width:${piPct}%; background:var(--c-profit);">${piPct > 12 ? `利润 +${fmt(posProfit, 0)}` : ""}</div>`;
+          }
+          return html;
+        };
+
+        // Competition Bar
+        if (res.compShutdown) {
+          els.barComp.innerHTML = `<div class="bar-empty">${res.isLongRun ? `长期退出市场（P_c=${fmt(res.pc, 1)} < ATC_c=${fmt(res.atcc, 1)}）→ CS=0, PS=0` : "短期停产 → CS=0, PS=0"}</div>`;
+          els.barCompTotal.textContent = "TS 0";
+        } else {
+          const cCS = (res.csComp / denom) * 100;
+          const cPS = (res.psComp / denom) * 100;
+          if (splitPS) {
+            els.barComp.innerHTML =
+              `<div class="bar-seg" style="width:${cCS}%; background:var(--c-cs);">${cCS > 13 ? `CS ${fmt(res.csComp, 0)}` : ""}</div>` +
+              renderPSParts(res.psComp, state.fc, res.pic, false);
+          } else {
+            els.barComp.innerHTML = `
+              <div class="bar-seg" style="width:${cCS}%; background:var(--c-cs);">${cCS > 14 ? `CS ${fmt(res.csComp, 0)}` : ""}</div>
+              <div class="bar-seg" style="width:${cPS}%; background:var(--c-ps);">${cPS > 14 ? `PS ${fmt(res.psComp, 0)}` : ""}</div>
+            `;
+          }
+          els.barCompTotal.textContent = `TS ${fmt(res.tsComp, 0)}`;
+        }
+
+        // Monopoly Bar
+        if (res.monoShutdown) {
+          els.barMono.innerHTML = `<div class="bar-empty">${res.isLongRun ? `长期退出市场（P_m=${fmt(res.pm, 1)} < ATC_m=${fmt(res.atcm, 1)}）→ CS=0, PS=0` : "短期停产 → CS=0, PS=0"}</div>`;
+          els.barMonoTotal.textContent = "TS 0";
+        } else {
+          const mCS = (res.csMono / denom) * 100;
+          const mDWL = (res.dwl / denom) * 100;
+          if (splitPS) {
+            els.barMono.innerHTML =
+              `<div class="bar-seg" style="width:${mCS}%; background:var(--c-cs);">${mCS > 12 ? `CS ${fmt(res.csMono, 0)}` : ""}</div>` +
+              renderPSParts(res.psMono, state.fc, res.pim, false) +
+              (mDWL > 0.2 ? `<div class="bar-seg" style="width:${mDWL}%; background:var(--c-dwl);">${mDWL > 11 ? `DWL ${fmt(res.dwl, 0)}` : ""}</div>` : "");
+          } else {
+            const mTr = (res.transfer / denom) * 100;
+            const mPSRem = (Math.max(0, res.psMono - res.transfer) / denom) * 100;
+            els.barMono.innerHTML = `
+              <div class="bar-seg" style="width:${mCS}%; background:var(--c-cs);">${mCS > 12 ? `CS ${fmt(res.csMono, 0)}` : ""}</div>
+              ${mTr > 0.2 ? `<div class="bar-seg" style="width:${mTr}%; background:var(--c-transfer);">${mTr > 13 ? `转移 ${fmt(res.transfer, 0)}` : ""}</div>` : ""}
+              ${mPSRem > 0.2 ? `<div class="bar-seg" style="width:${mPSRem}%; background:var(--c-ps);">${mPSRem > 12 ? `PS` : ""}</div>` : ""}
+              ${mDWL > 0.2 ? `<div class="bar-seg" style="width:${mDWL}%; background:var(--c-dwl);">${mDWL > 11 ? `DWL ${fmt(res.dwl, 0)}` : ""}</div>` : ""}
+            `;
+          }
+          els.barMonoTotal.textContent = `TS ${fmt(res.tsMono, 0)}`;
+        }
+
+        els.welfareRatioNote.textContent = res.isLongRun
+          ? "长期模式：P < ATC 的市场将自动退出（Q = 0）"
+          : (splitPS ? "短期等式：PS = 利润 Π + 抵扣 FC（总和不受 FC 影响）" : "短期等式：CS_m + PS_m + DWL = CS_c + PS_c");
+
+        if (splitPS) {
+          els.welfareBarLegend.innerHTML = `
+            <span><i style="background:var(--c-cs)"></i>CS：竞争 ${fmt(res.csComp, 0)} → 垄断 ${fmt(res.csMono, 0)}</span>
+            <span><i style="background:#64748b"></i>PS 中抵扣 FC（盈亏平衡线）：上限 ${state.fc}</span>
+            <span><i style="background:var(--c-profit)"></i>经济利润 Π：竞争 ${fmtSigned(res.pic, 0)} → 垄断 ${fmtSigned(res.pim, 0)}</span>
+            <span><i style="background:#e11d48"></i>PS 不足覆 FC（短期亏损）</span>
+            <span><i style="background:var(--c-dwl)"></i>DWL：${res.compShutdown && res.isLongRun ? "—" : fmt(res.dwl, 0)}</span>
+          `;
+        } else {
+          els.welfareBarLegend.innerHTML = `
+            <span><i style="background:var(--c-cs)"></i>CS：竞争 ${fmt(res.csComp, 0)} → 垄断 ${fmt(res.csMono, 0)}（${fmtSigned(res.csMono - res.csComp, 0)}）</span>
+            <span><i style="background:var(--c-transfer)"></i>CS→PS 转移：+${fmt(res.transfer, 0)}</span>
+            <span><i style="background:var(--c-ps)"></i>PS：竞争 ${fmt(res.psComp, 0)} → 垄断 ${fmt(res.psMono, 0)}（${fmtSigned(res.psMono - res.psComp, 0)}）</span>
+            <span><i style="background:var(--c-dwl)"></i>DWL：${res.compShutdown && res.isLongRun ? "—" : fmt(res.dwl, 0)}</span>
+          `;
+        }
+
+        els.welfareHorizonNote.innerHTML = res.isLongRun
+          ? `<strong>当前为【长期视角】：</strong>固定成本 FC 可避免，一旦移动 ATC 使 <strong>P &lt; ATC（Π &lt; 0）</strong>，对应市场会直接<strong>退出（Q = 0，CS 与 PS 归零，退出利润为 0）</strong>；因此拖动 ATC 跨过竞争价 P_c 或垄断价 P_m 时，上方福利横条会立刻归零。`
+          : `<strong>当前为【短期视角】：</strong>生产者剩余 <strong>PS = TR − VC = Π + FC</strong>，仅移动 ATC（改变固定成本 FC）属于沉没成本，<strong>不改变 CS、PS 总额与 DWL</strong>，但会直接改变 PS 内部<strong>「利润 Π」与「抵扣 FC」</strong>的切分比例（切换右上角<strong>「长期」</strong>可观察 P &lt; ATC 退出时的福利归零）。`;
+
+        // Comparison Table
+        const rows = [
+          ["均衡条件", `<span class="pill-comp">P = MC</span>`, `<span class="pill-mono">MR = MC → P &gt; MC</span>`, res.isLongRun ? "长期中需同时满足 P ≥ ATC，否则退出市场" : "垄断者考虑降价对全部销量的边际收益稀释"],
+          ["均衡产量 Q", res.compShutdown ? "0（退出/停产）" : fmt(res.qc, 1), res.monoShutdown ? "0（退出/停产）" : fmt(res.qm, 1), res.compShutdown && !res.monoShutdown ? "<strong>竞争 P=MC 亏损退出，仅垄断维持供给</strong>" : `<strong class="delta-neg">${fmtSigned(res.qm - res.qc, 1)}（${qDropPct.toFixed(1)}%）</strong>`],
+          ["市场价格 P", res.compShutdown ? "—" : fmt(res.pc, 1), res.monoShutdown ? "—" : fmt(res.pm, 1), !res.monoShutdown && !res.compShutdown ? `<strong class="delta-warn">${fmtSigned(res.pm - res.pc, 1)}（+${pRisePct.toFixed(1)}%）</strong>` : "—"],
+          ["勒纳指数 (P−MC)/P", "0.0%", `${(res.lerner * 100).toFixed(1)}%`, res.edMono ? `垄断均衡处 |E_d| = ${res.edMono.toFixed(2)}（必大于 1）` : "—"],
+          ["单位总成本 ATC", fmt(res.atcc, 1), fmt(res.atcm, 1), res.minATC.atc ? `min ATC = ${fmt(res.minATC.atc, 1)}（Q=${fmt(res.minATC.q, 1)}）` : "恒定 MC 下 ATC 持续递减（规模经济）"],
+          ["经济利润 Π = PS − FC", res.compShutdown && res.isLongRun ? "0（退出避免 FC）" : `${fmtSigned(res.pic, 0)}`, res.monoShutdown && res.isLongRun ? "0（退出避免 FC）" : fmtSigned(res.pim, 0), res.isLongRun ? `未退出前理论利润：竞争 ${fmtSigned(res.picAtPMC, 0)} vs 垄断 ${fmtSigned(res.pimAtMRMC, 0)}` : `垄断多赚 ${fmtSigned(res.pim - res.pic, 0)}；竞争长期自由进出 Π=0`],
+          ["消费者剩余 CS", fmt(res.csComp, 0), fmt(res.csMono, 0), `<span class="${res.csMono >= res.csComp ? "delta-pos" : "delta-neg"}">${fmtSigned(res.csMono - res.csComp, 0)}</span>${!res.compShutdown && !res.monoShutdown ? `（含转移 −${fmt(res.transfer, 0)} 与损失 −${fmt(res.dwlCS, 0)}）` : ""}`],
+          ["生产者剩余 PS", fmt(res.psComp, 0), fmt(res.psMono, 0), `<span class="${res.psMono >= res.psComp ? "delta-pos" : "delta-neg"}">${fmtSigned(res.psMono - res.psComp, 0)}</span>（PS = 利润 Π + 抵扣 FC）`],
+          ["无谓损失 DWL", "0", `<strong style="color:var(--c-dwl)">${res.compShutdown && res.isLongRun ? "—" : fmt(res.dwl, 0)}</strong>`, res.compShutdown && res.isLongRun ? `竞争市场因 P_c < ATC_c 无法在无补贴下存续` : `社会配置效率由 100% 降至 <strong>${eff.toFixed(1)}%</strong>`],
+        ];
+        els.compareTableBody.innerHTML = rows.map(([a, b, c, d]) =>
+          `<tr><td><strong>${a}</strong></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`
+        ).join("");
+
+        // Live CS / PS & Profit Formula Substitution
+        const vcC = res.compShutdown ? 0 : calcVC(state, res.qc);
+        const vcM = res.monoShutdown ? 0 : calcVC(state, res.qm);
+        els.formulaBanner.innerHTML =
+          `<strong>通用公式：</strong>` +
+          `CS = ∫₀<sup>Q</sup> [AR(q) − P] dq = ½(a − P)·Q &nbsp;｜&nbsp; ` +
+          `PS = ∫₀<sup>Q</sup> [P − MC(q)] dq = P·Q − VC(Q) &nbsp;｜&nbsp; ` +
+          `Π = PS − FC<br>` +
+          `<strong>当前函数：</strong>` +
+          `AR(Q) = ${state.a} − ${state.b.toFixed(2)}Q &nbsp;｜&nbsp; ` +
+          `MC(Q) = ${state.cMin} + ${state.k.toFixed(3)}(Q − ${state.qm})² &nbsp;｜&nbsp; ` +
+          `VC(Q) = ∫₀<sup>Q</sup> MC(q) dq &nbsp;｜&nbsp; FC = ${state.fc}`;
+
+        if (res.compShutdown) {
+          els.formulaCompBody.innerHTML =
+            `状态：<strong>${res.isLongRun ? `长期退出（P_c=${fmt(res.pc, 1)} &lt; ATC_c=${fmt(res.atcc, 1)}）` : "短期停产（P_c &lt; AVC_c）"}</strong><br>` +
+            `Q<sub>c</sub> = <strong>0</strong> &nbsp;⇒&nbsp; CS<sub>c</sub> = <strong>0</strong>，PS<sub>c</sub> = <strong>0</strong><br>` +
+            `Π<sub>c</sub> = <strong>${res.isLongRun ? "0（退出避免固定成本 FC）" : `−FC = −${state.fc}`}</strong>`;
+        } else {
+          const trC = res.pc * res.qc;
+          els.formulaCompBody.innerHTML =
+            `CS<sub>c</sub> = ½ × (${state.a} − ${fmt(res.pc, 1)}) × ${fmt(res.qc, 1)} = <strong style="color:#0284c7;">${fmt(res.csComp, 1)}</strong><br>` +
+            `PS<sub>c</sub> = P<sub>c</sub>·Q<sub>c</sub> − VC(Q<sub>c</sub>) = ${fmt(trC, 1)} − ${fmt(vcC, 1)} = <strong style="color:#059669;">${fmt(res.psComp, 1)}</strong><br>` +
+            `Π<sub>c</sub> = PS<sub>c</sub> − FC = ${fmt(res.psComp, 1)} − ${state.fc} = <strong style="color:${res.pic >= 0 ? "#059669" : "#e11d48"};">${fmtSigned(res.pic, 1)}</strong><br>` +
+            `TS<sub>c</sub> = CS<sub>c</sub> + PS<sub>c</sub> = <strong>${fmt(res.tsComp, 1)}</strong>（DWL = 0）`;
+        }
+
+        if (res.monoShutdown) {
+          els.formulaMonoBody.innerHTML =
+            `状态：<strong>${res.isLongRun ? `长期退出（P_m=${fmt(res.pm, 1)} &lt; ATC_m=${fmt(res.atcm, 1)}）` : "短期停产（P_m &lt; AVC_m）"}</strong><br>` +
+            `Q<sub>m</sub> = <strong>0</strong> &nbsp;⇒&nbsp; CS<sub>m</sub> = <strong>0</strong>，PS<sub>m</sub> = <strong>0</strong><br>` +
+            `Π<sub>m</sub> = <strong>${res.isLongRun ? "0（退出避免固定成本 FC）" : `−FC = −${state.fc}`}</strong>`;
+        } else {
+          const trM = res.pm * res.qm;
+          const trLine = !res.compShutdown
+            ? `转移 = (${fmt(res.pm, 1)} − ${fmt(res.pc, 1)}) × ${fmt(res.qm, 1)} = <strong style="color:#d97706;">+${fmt(res.transfer, 1)}</strong> &nbsp;｜&nbsp; DWL = ${fmt(res.tsComp, 1)} − ${fmt(res.tsMono, 1)} = <strong style="color:var(--c-dwl);">${fmt(res.dwl, 1)}</strong>`
+            : `TS<sub>m</sub> = CS<sub>m</sub> + PS<sub>m</sub> = <strong>${fmt(res.tsMono, 1)}</strong>（竞争长期已退出）`;
+          els.formulaMonoBody.innerHTML =
+            `CS<sub>m</sub> = ½ × (${state.a} − ${fmt(res.pm, 1)}) × ${fmt(res.qm, 1)} = <strong style="color:#0284c7;">${fmt(res.csMono, 1)}</strong><br>` +
+            `PS<sub>m</sub> = P<sub>m</sub>·Q<sub>m</sub> − VC(Q<sub>m</sub>) = ${fmt(trM, 1)} − ${fmt(vcM, 1)} = <strong style="color:#059669;">${fmt(res.psMono, 1)}</strong><br>` +
+            `Π<sub>m</sub> = PS<sub>m</sub> − FC = ${fmt(res.psMono, 1)} − ${state.fc} = <strong style="color:${res.pim >= 0 ? "#059669" : "#e11d48"};">${fmtSigned(res.pim, 1)}</strong><br>` +
+            trLine;
+        }
+
+        // Live Analysis
+        const notes = [];
+        if (state.k < 1e-6) {
+          notes.push(`<p><strong>恒定边际成本经典结论（k = 0）：</strong>在直线需求与水平 MC 下，严格满足 <strong>Q<sub>m</sub> = ½ Q<sub>c</sub></strong>（${fmt(res.qm, 1)} vs ${fmt(res.qc, 1)}）；原竞争消费者剩余中有 <strong>50%</strong> 转化为垄断利润（PS）、<strong>25%</strong> 留给消费者、<strong>25%</strong> 沦为无谓损失！</p>`);
+        } else {
+          notes.push(`<p><strong>限产提价机制：</strong>相比完全竞争（<strong>Q<sub>c</sub> = ${fmt(res.qc, 1)}, P<sub>c</sub> = ${fmt(res.pc, 1)}</strong>），垄断者将产量压缩至 <strong>Q<sub>m</sub> = ${fmt(res.qm, 1)}</strong>，价格抬升至 <strong>P<sub>m</sub> = ${fmt(res.pm, 1)}</strong>，勒纳加价率达 <strong>${(res.lerner * 100).toFixed(1)}%</strong>。</p>`);
+        }
+
+        notes.push(`<p><strong>福利去向拆解：</strong>消费者剩余总共减少了 <strong>${fmt(res.csComp - res.csMono, 0)}</strong>，其中 <strong>${fmt(res.transfer, 0)}</strong>（黄色矩形）被垄断者攫取为生产者剩余，其余部分与放弃的边际产出共同形成 <strong>DWL = ${fmt(res.dwl, 0)}</strong> 的纯社会损失。</p>`);
+
+        if (res.pim >= -10 && res.pic < -10) {
+          notes.push(`<p><strong>高固定成本 / 自然垄断洞察：</strong>当前固定成本 FC = ${state.fc} 较高，垄断定价可维持盈利/持平（Π<sub>m</sub> = ${fmtSigned(res.pim, 0)}），但若强制执行完全竞争的边际成本定价（P = MC），企业反而会<strong>亏损 ${fmt(Math.abs(res.pic), 0)}</strong>，需政府补贴或平均成本定价（P = ATC）才能存续。</p>`);
+        }
+
+        if (baseline) {
+          const dDWL = res.dwl - baseline.res.dwl;
+          const dPi = res.pim - baseline.res.pim;
+          notes.push(`<p style="padding-top:6px; border-top:1px solid var(--border);"><strong>较锁定基准变化：</strong>垄断利润变化 <strong>${fmtSigned(dPi, 0)}</strong>，无谓损失变化 <strong>${fmtSigned(dDWL, 0)}</strong>。</p>`);
+        }
+
+        els.analysisBox.innerHTML = notes.join("");
+      }
+
+      // ---------- Sync & Render All ----------
+      function syncControls() {
+        els.viewTabs.forEach((b) => b.classList.toggle("active", b.dataset.view === viewMode));
+        els.horizonBtns.forEach((b) => b.classList.toggle("active", b.dataset.horizon === horizon));
+        els.singleChartWrap.style.display = viewMode === "split" ? "none" : "block";
+        els.splitChartWrap.style.display = viewMode === "split" ? "grid" : "none";
+
+        els.sliderA.value = state.a;      els.valA.textContent = Math.round(state.a);
+        els.sliderB.value = state.b;      els.valB.textContent = state.b.toFixed(2);
+        els.sliderCMin.value = state.cMin; els.valCMin.textContent = Math.round(state.cMin);
+        els.sliderK.value = state.k;      els.valK.textContent = state.k.toFixed(3);
+        els.sliderQm.value = state.qm;    els.valQm.textContent = Math.round(state.qm);
+        els.sliderFC.value = state.fc;    els.valFC.textContent = Math.round(state.fc);
+      }
+
+      function clearPresets() {
+        els.presetBtns.forEach((b) => b.classList.remove("active"));
+      }
+
+      let lastRes = null;
+      function renderAll() {
+        syncControls();
+        lastRes = solveBoth(state);
+        updateLegend(lastRes);
+        if (viewMode === "split") {
+          renderSplitChart(els.compChart, "comp", lastRes);
+          renderSplitChart(els.monoChart, "mono", lastRes);
+        } else {
+          renderMainChart(lastRes);
+        }
+        renderCrosshairs();
+        updateMetrics(lastRes);
+      }
+
+      // ---------- Events ----------
+      els.viewTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          viewMode = tab.dataset.view;
+          hoverQ = null;
+          els.tooltip.classList.remove("visible");
+          renderAll();
+        });
+      });
+
+      function bindSlider(el, key) {
+        el.addEventListener("input", () => {
+          state[key] = Number(el.value);
+          clearPresets();
+          renderAll();
+        });
+      }
+      bindSlider(els.sliderA, "a");
+      bindSlider(els.sliderB, "b");
+      bindSlider(els.sliderCMin, "cMin");
+      bindSlider(els.sliderK, "k");
+      bindSlider(els.sliderQm, "qm");
+      bindSlider(els.sliderFC, "fc");
+
+      els.horizonBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          horizon = btn.dataset.horizon;
+          renderAll();
+        });
+      });
+
+      [els.chkATC, els.chkAVC, els.chkArrows, els.chkMinATC, els.chkSplitPS].forEach((c) => {
+        c.addEventListener("change", renderAll);
+      });
+
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          clearPresets();
+          btn.classList.add("active");
+          renderAll();
+        });
+      });
+
+      els.btnLockBaseline.addEventListener("click", () => {
+        if (baseline) {
+          baseline = null;
+          els.btnLockBaseline.classList.remove("active-lock");
+          els.lockLabel.textContent = "锁定对比基准";
+        } else {
+          baseline = { params: { ...state }, res: solveBoth(state) };
+          els.btnLockBaseline.classList.add("active-lock");
+          els.lockLabel.textContent = "已锁定对比（点击清除）";
+        }
+        renderAll();
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        Object.assign(state, PRESETS.standard);
+        horizon = "short";
+        baseline = null;
+        els.btnLockBaseline.classList.remove("active-lock");
+        els.lockLabel.textContent = "锁定对比基准";
+        clearPresets();
+        els.presetBtns[0].classList.add("active");
+        renderAll();
+      });
+
+      // ---------- Direct Curve Drag & Tooltip ----------
+      function getCoords(svgEl, box, e) {
+        const rect = svgEl.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * box.w,
+          y: ((e.clientY - rect.top) / rect.height) * box.h,
+          relX: e.clientX - rect.left,
+          relY: e.clientY - rect.top,
+          rect,
+        };
+      }
+
+      function updateTooltip(q, relX, relY, rect) {
+        const ar = calcAR(state, q);
+        const mr = calcMR(state, q);
+        const mc = calcMC(state, q);
+        const atc = q > 0.4 ? calcATC(state, q) : Infinity;
+        const margin = ar - mc;
+        const piAtQ = ar * q - calcTC(state, q);
+
+        els.tooltip.innerHTML = `
+          <div style="font-weight:700; margin-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:3px;">
+            产量 Q = ${fmt(q, 1)}
+          </div>
+          <div class="tooltip-row"><span><i class="tooltip-dot" style="background:var(--c-ar)"></i>支付意愿 AR (P)</span><strong>${fmt(ar, 1)}</strong></div>
+          <div class="tooltip-row"><span><i class="tooltip-dot" style="background:var(--c-mr)"></i>垄断边际收益 MR</span><strong>${fmt(mr, 1)}</strong></div>
+          <div class="tooltip-row"><span><i class="tooltip-dot" style="background:var(--c-mc)"></i>边际成本 MC</span><strong>${fmt(mc, 1)}</strong></div>
+          <div class="tooltip-row"><span><i class="tooltip-dot" style="background:var(--c-atc)"></i>平均总成本 ATC</span><strong>${fmt(atc, 1)}</strong></div>
+          <div class="tooltip-row" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.16);">
+            <span>该产量利润 Π(Q)</span>
+            <strong style="color:${piAtQ >= 0 ? "#34d399" : "#fb7185"}">${fmtSigned(piAtQ, 0)}</strong>
+          </div>
+          <div class="tooltip-row">
+            <span>社会边际净收益 (P−MC)</span>
+            <strong style="color:${margin >= 0 ? "#34d399" : "#fb7185"}">${fmtSigned(margin, 1)}</strong>
+          </div>
+        `;
+
+        const tipW = 212, tipH = 166;
+        let left = relX + 16, top = relY - 12;
+        if (left + tipW > rect.width - 8) left = relX - tipW - 16;
+        if (top + tipH > rect.height - 8) top = rect.height - tipH - 8;
+        if (top < 6) top = 6;
+        els.tooltip.style.left = left + "px";
+        els.tooltip.style.top = top + "px";
+        els.tooltip.classList.add("visible");
+      }
+
+      const mainSc = makeScaler(MAIN);
+      els.mainChart.addEventListener("pointerdown", (e) => {
+        const t = e.target;
+        if (t && t.dataset && t.dataset.curve) {
+          draggingCurve = t.dataset.curve;
+          const pt = getCoords(els.mainChart, MAIN, e);
+          dragStart = {
+            q: Math.max(5, Math.min(Q_MAX, mainSc.invX(pt.x))),
+            p: mainSc.invY(pt.y),
+            a: state.a,
+            cMin: state.cMin,
+            fc: state.fc,
+          };
+          els.mainChart.setPointerCapture(e.pointerId);
+          els.tooltip.classList.remove("visible");
+          clearPresets();
+          e.preventDefault();
+        }
+      });
+
+      els.mainChart.addEventListener("pointermove", (e) => {
+        const pt = getCoords(els.mainChart, MAIN, e);
+        if (draggingCurve && dragStart) {
+          const dP = mainSc.invY(pt.y) - dragStart.p;
+          if (draggingCurve === "AR") {
+            state.a = Math.max(45, Math.min(135, Math.round(dragStart.a + dP)));
+          } else if (draggingCurve === "MC") {
+            state.cMin = Math.max(5, Math.min(65, Math.round(dragStart.cMin + dP)));
+          } else if (draggingCurve === "ATC") {
+            state.fc = Math.max(0, Math.min(3500, Math.round(dragStart.fc + dP * dragStart.q)));
+          }
+          renderAll();
+          return;
+        }
+        const q = mainSc.invX(pt.x);
+        const pVal = mainSc.invY(pt.y);
+        if (q >= 0 && q <= Q_MAX && pVal >= 0 && pVal <= P_MAX) {
+          hoverQ = q;
+          renderCrosshairs();
+          updateTooltip(q, pt.relX, pt.relY, pt.rect);
+        } else {
+          if (hoverQ !== null) { hoverQ = null; renderCrosshairs(); }
+          els.tooltip.classList.remove("visible");
+        }
+      });
+
+      function endDrag() {
+        if (draggingCurve) { draggingCurve = null; dragStart = null; renderAll(); }
+      }
+      els.mainChart.addEventListener("pointerup", endDrag);
+      els.mainChart.addEventListener("pointercancel", endDrag);
+      els.mainChart.addEventListener("pointerleave", () => {
+        if (!draggingCurve) {
+          hoverQ = null;
+          els.tooltip.classList.remove("visible");
+          renderCrosshairs();
+        }
+      });
+
+      // Synchronized hover on split charts
+      const miniSc = makeScaler(MINI);
+      for (const svgEl of [els.compChart, els.monoChart]) {
+        svgEl.addEventListener("pointermove", (e) => {
+          const pt = getCoords(svgEl, MINI, e);
+          const q = miniSc.invX(pt.x);
+          if (q >= 0 && q <= Q_MAX) {
+            hoverQ = q;
+            renderCrosshairs();
+          }
+        });
+        svgEl.addEventListener("pointerleave", () => {
+          hoverQ = null;
+          renderCrosshairs();
+        });
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
