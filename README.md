@@ -76,6 +76,47 @@ tags:
 `tags` 会展示在标签页并可被搜索；正文用 `<!--more-->` 控制列表页摘要截断位置。
 
 
+## 添加独立 HTML 页面（AI作品集）
+
+独立单页 HTML（如 AI 生成的 3D 交互、可视化模拟器等）通过 **`static/ai-works/` 原样托管 + `content/ai-works/` 元数据挂载** 的方式接入：构建后不会套用主题样式或被 `--minify` 改写，同时会自动出现在**首页最近文章**、**顶栏「AI作品集」**、**标签页**和**站内搜索**中。
+
+### 文件对应关系
+
+```
+static/ai-works/<slug>.html      # 原始独立 HTML 文件（访问地址：/ai-works/<slug>.html）
+content/ai-works/<slug>/
+├── index.md                     # 列表元数据（通过 externalUrl 跳转到上面的 HTML）
+└── feature.png                  # 可选：封面图，放入即自动生效
+```
+
+> 命名规范：`<slug>` 推荐使用小写英文加连字符（如 `dougong-3d`），静态文件直接命名为 `<slug>.html`（不要建成 `<slug>/index.html`，否则会与 `content/ai-works/<slug>/index.md` 路径冲突；也不要在 `index.md` 中设置 `build.render: never`，否则标签不会生效）。
+
+### 添加步骤
+
+1. **放入 HTML 文件**：将单体 HTML 复制到 `static/ai-works/<slug>.html`（注意忽略 Windows 的 `:Zone.Identifier` 等附属文件）。
+2. **创建元数据文件**：新建 `content/ai-works/<slug>/index.md`，模板如下：
+
+```yaml
+---
+title: "作品标题"
+date: 2026-12-07T12:00:00+08:00
+description: "一句话简介（用于 SEO 和摘要）"
+summary: "展示在首页和作品集列表中的摘要说明。"
+tags: ["AI生成", "标签1", "标签2"]
+externalUrl: "/ai-works/<slug>.html"
+showSummary: true
+showReadingTime: false
+showWordCount: false
+---
+```
+
+3. **本地验证**：运行 `hugo --gc --minify` 确认构建无报错，或用 `hugo server` 打开 `http://localhost:1313/ai-works/` 检查列表、标签和点击跳转效果。
+
+### 更新已有 HTML 页面
+
+直接覆盖 `static/ai-works/<slug>.html` 即可；若标题或简介有变化，再同步修改对应的 `content/ai-works/<slug>/index.md`。
+
+
 ## 常用命令
 
 | 命令 | 说明 |
@@ -92,14 +133,19 @@ tags:
 .
 ├── .github/workflows/deploy.yml  # GitHub Actions 部署配置
 ├── archetypes/                   # 文章模板
+├── assets/css/custom.css         # 自定义样式覆盖
 ├── config/_default/              # Hugo + Blowfish 配置
 │   ├── hugo.toml                 # 站点基础配置（baseURL、taxonomies 等）
-│   ├── params.toml               # Blowfish 主题参数
+│   ├── params.toml               # Blowfish 主题参数（mainSections 包含 posts 和 ai-works）
 │   ├── markup.toml               # Markdown 渲染配置
 │   ├── module.toml               # 主题 module（blowfish v3）
 │   ├── languages.zh-cn.toml      # 站点标题/描述/作者信息
 │   └── menus.zh-cn.toml          # 导航菜单
-├── content/posts/                # 文章 (Markdown + 图片)
+├── content/
+│   ├── posts/                    # 个人博客文章 (Markdown + 图片)
+│   └── ai-works/                 # AI作品集元数据 (externalUrl 挂载与标签)
+├── layouts/                      # 自定义模板片段（如百度统计注入）
+├── static/ai-works/              # 独立托管的单体 HTML 作品
 ├── go.mod / go.sum               # Go module 依赖
 └── README.md
 ```
