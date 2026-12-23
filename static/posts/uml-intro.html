@@ -3,33 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>UML 介绍 [v1.5.1 · 2026-12-07]</title>
+  <title>UML 介绍 [v1.7 · 2026-12-23]</title>
   <style>
     :root {
-      --bg: #f4f6fa;
+      --bg: #eef2f7;
       --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --surface-subtle: #f7f9fc;
+      --border: #dfe6f0;
+      --border-strong: #c5d1e0;
       --text: #0f172a;
-      --text-secondary: #475569;
+      --text-secondary: #42546a;
       --text-muted: #64748b;
 
-      --primary: #2563eb;
-      --primary-deep: #1e3a5f;
-      --primary-soft: #eff6ff;
-      --structure: #0d9488;
-      --structure-soft: #f0fdfa;
-      --behavior: #7c3aed;
-      --behavior-soft: #f5f3ff;
-      --data: #d97706;
-      --data-soft: #fffbeb;
-      --case: #0284c7;
-      --case-soft: #f0f9ff;
+      /* Unified executive navy / slate-blue palette (aligned with demo.html) */
+      --navy: #16325c;
+      --primary: #2b568c;
+      --primary-deep: #16325c;
+      --primary-soft: #eff4fa;
+      --primary-line: #c0d2e8;
+
+      /* Subtle semantic differentiators (restrained, never jarring) */
+      --structure: #234d70;
+      --structure-soft: #edf3f8;
+      --behavior: #3d5278;
+      --behavior-soft: #f0f3f8;
+      --data: #8a5a19;
+      --data-soft: #faf5eb;
+      --case: #1e4b7a;
+      --case-soft: #eff4fa;
+      --accent-teal: #2e6b72;
+      --accent-amber: #b4690e;
 
       --radius: 16px;
       --radius-sm: 10px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --shadow: 0 1px 3px rgba(15, 33, 58, 0.05), 0 8px 24px rgba(15, 33, 58, 0.04);
       --header-h: 58px;
     }
 
@@ -58,12 +65,30 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 115;
       height: var(--header-h);
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .slide-only {
+      display: none;
+    }
+
+    body.slide-mode .slide-only {
+      display: inline-flex;
+    }
+
+    .topbar-counter {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      padding: 0 6px;
+      white-space: nowrap;
     }
 
     .topbar-inner {
@@ -101,7 +126,7 @@
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      background: linear-gradient(135deg, var(--navy), var(--primary));
       color: #fff;
       font-weight: 800;
       font-size: 12px;
@@ -134,7 +159,7 @@
       font-weight: 700;
       color: var(--primary);
       background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary-line);
       padding: 1px 7px;
       border-radius: 999px;
       line-height: 1.4;
@@ -186,13 +211,13 @@
     }
 
     .btn-primary:hover {
-      background: #1d4ed8;
-      border-color: #1d4ed8;
+      background: var(--navy);
+      border-color: var(--navy);
     }
 
     .btn.active {
       background: var(--primary-soft);
-      border-color: #bfdbfe;
+      border-color: var(--primary-line);
       color: var(--primary);
     }
 
@@ -202,7 +227,7 @@
       bottom: -1px;
       height: 2.5px;
       width: 0%;
-      background: linear-gradient(90deg, #2563eb, #0d9488);
+      background: linear-gradient(90deg, var(--primary), #6b8fbe);
       transition: width 0.12s ease-out;
     }
 
@@ -266,35 +291,35 @@
       border-radius: 999px;
     }
 
-    .badge-overview { background: var(--primary-soft); color: var(--primary); }
-    .badge-think { background: #fef2f2; color: #dc2626; }
-    .badge-behavior { background: var(--behavior-soft); color: var(--behavior); }
-    .badge-structure { background: var(--structure-soft); color: var(--structure); }
-    .badge-data { background: var(--data-soft); color: var(--data); }
-    .badge-case { background: var(--case-soft); color: var(--case); }
-    .badge-dim { background: #eef2ff; color: #4338ca; font-variant-numeric: tabular-nums; }
-    .badge-guide { background: #ecfdf5; color: #059669; }
+    .badge-overview { background: var(--primary-soft); color: var(--primary); border: 1px solid #d5e2f0; }
+    .badge-think { background: #f3f0eb; color: #7c4a1d; border: 1px solid #e6dac8; }
+    .badge-behavior { background: var(--behavior-soft); color: var(--behavior); border: 1px solid #d5dce8; }
+    .badge-structure { background: var(--structure-soft); color: var(--structure); border: 1px solid #cfe0ec; }
+    .badge-data { background: var(--data-soft); color: var(--data); border: 1px solid #ebdcb9; }
+    .badge-case { background: var(--case-soft); color: var(--case); border: 1px solid #c9daec; }
+    .badge-dim { background: #f1f5f9; color: #334e68; border: 1px solid #d8e1eb; font-variant-numeric: tabular-nums; }
+    .badge-guide { background: #eef5f4; color: var(--accent-teal); border: 1px solid #cbe0de; }
 
-    /* Boundary Notice (Item 1) */
+    /* Boundary Notice (Item 1) — restrained warm ochre accent for true warning/boundary */
     .boundary-note {
       margin-top: 14px;
       margin-bottom: 14px;
       padding: 11px 14px;
       border-radius: 10px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-left: 4px solid #d97706;
+      background: #fbf7ef;
+      border: 1px solid #eadab8;
+      border-left: 3.5px solid var(--accent-amber);
       font-size: 13.5px;
-      color: #78350f;
+      color: #6b4312;
       line-height: 1.55;
     }
 
     /* Collapsible Think Summary (Item 5) */
     .think-summary {
       margin-top: 18px;
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary-line);
       border-radius: 12px;
-      background: #f8fafc;
+      background: var(--surface-subtle);
       overflow: hidden;
     }
 
@@ -431,18 +456,18 @@
     .uc-explorer .rel-strength {
       background: var(--behavior-soft);
       color: var(--behavior);
-      border-color: #ddd6fe;
+      border-color: #d5dce8;
     }
 
     .uc-tip-bar {
       margin-top: 12px;
       padding: 10px 14px;
       border-radius: 10px;
-      background: #f5f3ff;
-      border: 1px solid #ddd6fe;
-      border-left: 4px solid var(--behavior);
+      background: #f3f6fa;
+      border: 1px solid #d5e0ec;
+      border-left: 3.5px solid var(--primary);
       font-size: 13px;
-      color: #4c1d95;
+      color: var(--navy);
       line-height: 1.55;
     }
 
@@ -459,13 +484,13 @@
     }
 
     .strength-bar.uc-strength {
-      background: #faf5ff;
-      border-color: #e9d5ff;
+      background: #f5f7fb;
+      border-color: #d5e0ec;
     }
 
     .strength-bar.cls-strength {
-      background: #f0fdfa;
-      border-color: #99f6e4;
+      background: #f4f7fb;
+      border-color: #d1deec;
     }
 
     .strength-chain {
@@ -500,15 +525,16 @@
       color: var(--text-muted);
     }
 
-    .s-step.lv-1 { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
-    .s-step.lv-2 { background: #f5f3ff; border-color: #ddd6fe; color: #6d28d9; }
-    .s-step.lv-3 { background: #ffffff; border-color: #cbd5e1; color: #475569; }
+    /* Smooth navy-to-slate tonal ramp for relationship strength */
+    .s-step.lv-1 { background: #dce6f3; border-color: #8fb0d4; color: #16325c; }
+    .s-step.lv-2 { background: #e9eff7; border-color: #b7cae0; color: #234778; }
+    .s-step.lv-3 { background: #f3f6fa; border-color: #d1dce8; color: #42546a; }
     .s-step.lv-4 { background: #f8fafc; border-color: #e2e8f0; color: #64748b; }
 
-    .cls-strength .s-step.lv-1 { background: #ccfbf1; border-color: #5eead4; color: #115e59; }
-    .cls-strength .s-step.lv-2 { background: #e6fffa; border-color: #99f6e4; color: #0f766e; }
-    .cls-strength .s-step.lv-3 { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
-    .cls-strength .s-step.lv-4 { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+    .cls-strength .s-step.lv-1 { background: #dbe6f2; border-color: #86a9cf; color: #16325c; }
+    .cls-strength .s-step.lv-2 { background: #e8f0f7; border-color: #b3c8df; color: #234778; }
+    .cls-strength .s-step.lv-3 { background: #f2f6fa; border-color: #cfdbe8; color: #3d5270; }
+    .cls-strength .s-step.lv-4 { background: #f8fafc; border-color: #e2e8f0; color: #64748b; }
 
     .s-gt {
       font-weight: 800;
@@ -580,7 +606,7 @@
       border-radius: 999px;
       background: var(--structure-soft);
       color: var(--structure);
-      border: 1px solid #99f6e4;
+      border: 1px solid #cfe0ec;
     }
 
     .rel-desc {
@@ -765,7 +791,7 @@
 
     .persp-pill.current {
       background: var(--primary-soft);
-      border-color: #93c5fd;
+      border-color: var(--primary-line);
       color: var(--primary);
       font-weight: 700;
     }
@@ -846,12 +872,13 @@
     }
 
     .principle-bar {
-      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
-      border: 1px solid #a7f3d0;
+      background: linear-gradient(135deg, #f3f7fa 0%, #eff4fa 100%);
+      border: 1px solid #c9d9e8;
+      border-left: 3.5px solid var(--accent-teal);
       border-radius: 12px;
       padding: 14px 18px;
       font-size: 14px;
-      color: #065f46;
+      color: var(--navy);
       font-weight: 600;
     }
 
@@ -873,8 +900,8 @@
     }
 
     .tool-card.recommended {
-      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
-      border-color: #93c5fd;
+      background: linear-gradient(180deg, var(--primary-soft) 0%, #ffffff 100%);
+      border-color: var(--primary-line);
     }
 
     .tool-cat {
@@ -919,31 +946,32 @@
       margin-bottom: 16px;
     }
 
-    /* Cover Hero (Slide 1) */
+    /* Cover Hero (Slide 1) — Deep Executive Navy with Minimalist UML Vector Texture */
     .slide-cover {
       background:
-        radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.22), transparent 45%),
-        radial-gradient(circle at 12% 85%, rgba(13, 148, 136, 0.18), transparent 45%),
-        linear-gradient(135deg, #0f2440 0%, #1a365d 55%, #1e40af 100%);
+        radial-gradient(circle at 82% 24%, rgba(107, 143, 190, 0.22), transparent 46%),
+        radial-gradient(circle at 12% 88%, rgba(46, 107, 114, 0.16), transparent 48%),
+        linear-gradient(135deg, #102642 0%, #16325c 52%, #234778 100%);
       color: #ffffff;
       border: none;
       padding: 52px 40px 44px;
     }
 
-    .cover-grid-bg {
+    .cover-uml-bg {
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-      background-size: 32px 32px;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
+      opacity: 0.9;
+      mask-image: linear-gradient(90deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.35) 38%, rgba(0,0,0,1) 68%);
+      -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.35) 38%, rgba(0,0,0,1) 68%);
     }
 
     .cover-content {
       position: relative;
       z-index: 1;
-      max-width: 760px;
+      max-width: 720px;
     }
 
     .cover-kicker {
@@ -954,7 +982,7 @@
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #bfdbfe;
+      color: #dbe6f5;
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 5px 12px;
@@ -1109,7 +1137,7 @@
       top: 50%;
       height: 2.5px;
       border-radius: 99px;
-      background: linear-gradient(90deg, #93c5fd 0%, #2563eb 50%, #0d9488 100%);
+      background: linear-gradient(90deg, #9db8d8 0%, var(--primary) 55%, var(--navy) 100%);
       transform: translateY(-50%);
     }
 
@@ -1120,8 +1148,8 @@
       top: 50%;
       width: 8px;
       height: 8px;
-      border-top: 2.5px solid #0d9488;
-      border-right: 2.5px solid #0d9488;
+      border-top: 2.5px solid var(--navy);
+      border-right: 2.5px solid var(--navy);
       transform: translateY(-50%) rotate(45deg);
     }
 
@@ -1223,7 +1251,7 @@
       font-weight: 700;
       color: var(--primary);
       background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--primary-line);
       padding: 1px 6px;
       border-radius: 999px;
       margin-top: 2px;
@@ -1373,8 +1401,8 @@
     .tax-sub {
       margin-top: 10px;
       padding: 10px 11px;
-      background: rgba(124, 58, 237, 0.04);
-      border: 1px dashed #c4b5fd;
+      background: rgba(43, 86, 140, 0.04);
+      border: 1px dashed #b7cae0;
       border-radius: 10px;
     }
 
@@ -1624,8 +1652,8 @@
     }
 
     .diagram-stage:hover {
-      border-color: #93c5fd;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);
+      border-color: var(--primary-line);
+      box-shadow: 0 6px 20px rgba(22, 50, 92, 0.08);
     }
 
     .diagram-canvas {
@@ -1658,8 +1686,8 @@
 
     /* Scenario Card (Slide 16) */
     .scenario-box {
-      background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
-      border: 1px solid #bae6fd;
+      background: linear-gradient(135deg, #f3f7fb 0%, var(--primary-soft) 100%);
+      border: 1px solid var(--primary-line);
       border-radius: 14px;
       padding: 22px 24px;
     }
@@ -1667,7 +1695,7 @@
     .scenario-q {
       font-size: 19px;
       font-weight: 800;
-      color: #0c4a6e;
+      color: var(--navy);
       margin-bottom: 16px;
     }
 
@@ -1683,8 +1711,8 @@
       align-items: center;
       gap: 7px;
       background: #ffffff;
-      border: 1px solid #7dd3fc;
-      color: #0369a1;
+      border: 1px solid var(--primary-line);
+      color: var(--primary);
       font-weight: 700;
       font-size: 14px;
       padding: 7px 14px;
@@ -1889,71 +1917,617 @@
       color: var(--primary);
     }
 
-    /* Presentation / Slide Mode */
+    /* Slide Body & Footer (hidden footer in Reading Mode, active 16:9 structure in Slide Mode) */
+    .slide-body {
+      display: block;
+    }
+
+    .slide-foot {
+      display: none;
+    }
+
+    /* Floating Side Arrows (Slide Mode Desktop, inspired by demo.html) */
+    .nav-arrow {
+      position: fixed;
+      top: 52%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 64px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.42);
+      color: #ffffff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      transition: all 0.18s ease;
+      opacity: 0.2;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(22, 50, 92, 0.92);
+      opacity: 1;
+    }
+
+    .nav-arrow.prev { left: 12px; }
+    .nav-arrow.next { right: 12px; }
+    .nav-arrow:disabled { opacity: 0.05; cursor: not-allowed; }
+
+    /* Presentation / Slide Mode (Uniform 16:9 Scaled Stage, inspired by demo.html) */
+    body.slide-mode {
+      background: #e9eff6;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    body.slide-mode .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+    }
+
+    body.slide-mode .topbar-inner {
+      max-width: none;
+      padding: 0 16px;
+    }
+
+    body.slide-mode .brand-sub {
+      display: none;
+    }
+
+    body.slide-mode .mobile-toc-btn,
+    body.slide-mode .toc-close-btn {
+      display: inline-flex;
+    }
+
+    body.slide-mode .toc-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(310px, 85vw);
+      max-height: none;
+      border-radius: 0;
+      border: none;
+      border-right: 1px solid var(--border);
+      z-index: 130;
+      transform: translateX(-100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 10px 0 34px rgba(15, 33, 58, 0.16);
+    }
+
+    body.slide-mode .toc-drawer.open {
+      transform: translateX(0);
+    }
+
+    body.slide-mode .drawer-backdrop {
+      z-index: 120;
+    }
+
+    body.slide-mode .nav-arrow {
+      display: flex;
+    }
+
+    body.slide-mode.is-fullscreen:not(.show-topbar) .topbar {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.slide-mode .app-layout {
+      position: fixed;
+      top: 48px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: none;
+      margin: 0;
+      padding: 12px 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 10;
+      transition: top 0.22s ease, padding 0.22s ease;
+    }
+
+    body.slide-mode.toc-open .app-layout {
+      z-index: 125;
+    }
+
+    body.slide-mode.is-fullscreen .app-layout {
+      top: 0;
+      padding: 0;
+    }
+
     body.slide-mode .container {
-      padding-bottom: 92px;
+      flex: none;
+      width: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0;
     }
 
     body.slide-mode .slide-card {
       display: none;
-      min-height: calc(100vh - var(--header-h) - 110px);
+      width: 1280px;
+      height: 720px;
+      min-height: 720px;
+      max-height: 720px;
+      padding: 16px 36px 13px;
+      border: 1px solid #dbe5f0;
+      border-radius: 12px;
+      box-shadow: 0 12px 36px rgba(15, 33, 58, 0.1);
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    body.slide-mode.is-fullscreen .slide-card {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     body.slide-mode .slide-card.is-current {
-      display: block;
-      animation: fadeSlide 0.22s ease;
+      display: flex;
+      animation: fadeSlide 0.18s ease;
     }
 
     @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0.55; }
+      to { opacity: 1; }
     }
 
-    .deck-nav {
-      position: fixed;
-      left: calc(50% + 146px);
-      bottom: max(16px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 60;
+    /* Chapter Stepper Bar (shown ONLY in PC Slide Mode on slides 2..25) */
+    .chapter-stepper {
       display: none;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 999px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.28);
-      backdrop-filter: blur(10px);
     }
 
-    body.slide-mode .deck-nav {
+    body.slide-mode .chapter-stepper {
       display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f6fa;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 5px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
-    .deck-nav button {
+    .ch-step {
       appearance: none;
-      border: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
       font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4.5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: all 0.15s ease;
     }
 
-    .deck-nav button:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
+    .ch-step:hover {
+      background: #e4ecf5;
+      color: var(--navy);
     }
 
-    .deck-counter {
-      font-size: 13px;
+    .ch-step.done {
+      background: #e6eef7;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .ch-step.current {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(22, 50, 92, 0.22);
+    }
+
+    .ch-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ch-pos {
+      font-size: 10.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      min-width: 58px;
-      text-align: center;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0 5px;
+      border-radius: 999px;
+      line-height: 1.5;
+      flex-shrink: 0;
+    }
+
+    .ch-prog {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(155, 192, 232, 0.9);
+      pointer-events: none;
+    }
+
+    /* Uniform Slide Header, Centered Flex Body & Pinned Footer in Slide Mode */
+    body.slide-mode .slide-head {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #e6ecef;
+      flex-shrink: 0;
+    }
+
+    body.slide-mode .slide-meta {
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    body.slide-mode .slide-title {
+      font-size: 24px;
+      line-height: 1.22;
+      color: var(--primary-deep);
+    }
+
+    body.slide-mode .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: safe center;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    body.slide-mode .slide-body-cover {
+      position: relative;
+      z-index: 1;
+      justify-content: center;
+    }
+
+    body.slide-mode .slide-body-center {
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.slide-mode .slide-cover {
+      padding: 40px 52px 22px;
+    }
+
+    body.slide-mode .slide-thanks {
+      padding: 36px 48px 20px;
+    }
+
+    body.slide-mode .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid #edf2f7;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    body.slide-mode .slide-foot-cover {
+      border-top-color: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    /* Compact Slide-Mode Fit Rules so all 26 slides sit cleanly inside 720px */
+    body.slide-mode .slide-lead {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    body.slide-mode .classify-layout {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr) !important;
+      gap: 18px;
+      align-items: center;
+    }
+
+    body.slide-mode .classify-panels {
+      display: flex !important;
+      flex-direction: column !important;
+      order: 0 !important;
+      gap: 10px;
+    }
+
+    body.slide-mode .classify-diagram .diagram-canvas img {
+      max-height: 375px;
+    }
+
+    body.slide-mode .tax-card {
+      padding: 9px 12px;
+    }
+
+    body.slide-mode .tax-head {
+      margin-bottom: 6px;
+    }
+
+    body.slide-mode .tax-grid {
+      gap: 5px 7px;
+    }
+
+    body.slide-mode .tax-item {
+      padding: 4px 8px;
+    }
+
+    body.slide-mode .tax-item-name {
+      font-size: 12.8px;
+    }
+
+    body.slide-mode .tax-sub {
+      margin-top: 6px;
+      padding: 6px 8px;
+    }
+
+    body.slide-mode .tax-sub-head {
+      margin-bottom: 5px;
+    }
+
+    /* Slide 12: place Class & Interface cards side-by-side in Slide Mode */
+    body.slide-mode #slide-12 .sym-card.wide {
+      grid-column: span 1;
+    }
+
+    body.slide-mode #slide-12 .sym-canvas img {
+      max-height: 78px;
+    }
+
+    /* Slide 16: clean 2-column horizontal split (Scenario Left | 7-View Switcher Right) */
+    body.slide-mode #slide-16 .slide-body {
+      display: grid;
+      grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    body.slide-mode #slide-16 .scenario-box {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 18px;
+    }
+
+    body.slide-mode #slide-16 .mv-box {
+      margin-top: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    body.slide-mode #slide-16 .mv-canvas img {
+      max-height: 268px;
+    }
+
+    body.slide-mode .code-panel pre {
+      padding: 13px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    body.slide-mode .think-summary {
+      margin-top: 12px;
+    }
+
+    body.slide-mode .sym-grid {
+      gap: 9px;
+    }
+
+    body.slide-mode .sym-card {
+      padding: 8px 8px 7px;
+      gap: 5px;
+    }
+
+    body.slide-mode .sym-canvas {
+      min-height: 52px;
+      padding: 6px;
+    }
+
+    body.slide-mode .sym-canvas img {
+      max-height: 88px;
+    }
+
+    body.slide-mode .sym-card.tall .sym-canvas img {
+      max-height: 116px;
+    }
+
+    body.slide-mode .rel-explorer {
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+
+    body.slide-mode .rel-exp-head {
+      margin-bottom: 7px;
+    }
+
+    body.slide-mode .rel-tabs {
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    body.slide-mode .rel-tab {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    body.slide-mode .rel-detail-card {
+      padding: 10px 12px;
+      gap: 12px;
+    }
+
+    body.slide-mode .rel-svg-box {
+      padding: 8px 10px;
+      gap: 4px;
+    }
+
+    body.slide-mode .rel-svg-box svg {
+      max-width: 280px;
+    }
+
+    body.slide-mode .rel-desc {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    body.slide-mode .rel-analogy {
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+
+    body.slide-mode .rel-code {
+      padding: 7px 10px;
+      font-size: 11.8px;
+    }
+
+    body.slide-mode .strength-bar,
+    body.slide-mode .uc-tip-bar {
+      margin-top: 7px;
+      padding: 7px 11px;
+      font-size: 12px;
+      gap: 4px;
+    }
+
+    body.slide-mode .scenario-box {
+      padding: 12px 16px;
+    }
+
+    body.slide-mode .scenario-q {
+      font-size: 16.5px;
+      margin-bottom: 8px;
+    }
+
+    body.slide-mode .role-chips {
+      margin-top: 8px;
+    }
+
+    body.slide-mode .role-chip {
+      padding: 4px 11px;
+      font-size: 13px;
+    }
+
+    body.slide-mode .mv-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+    }
+
+    body.slide-mode .mv-head {
+      margin-bottom: 8px;
+    }
+
+    body.slide-mode .mv-tabs {
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    body.slide-mode .mv-tab {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    body.slide-mode .mv-panel-desc {
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+
+    body.slide-mode .mv-canvas img {
+      max-height: 225px;
+    }
+
+    body.slide-mode .diagram-stage {
+      padding: 9px 11px;
+    }
+
+    body.slide-mode .diagram-canvas {
+      padding: 8px;
+    }
+
+    body.slide-mode .diagram-canvas img {
+      max-height: 340px;
+      width: auto;
+      max-width: 100%;
+    }
+
+    body.slide-mode #slide-23 .diagram-canvas img {
+      max-height: 295px;
+    }
+
+    body.slide-mode .zoom-hint {
+      margin-top: 5px;
+      font-size: 11.5px;
+    }
+
+    body.slide-mode .boundary-note {
+      margin-top: 6px;
+      margin-bottom: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    body.slide-mode .persp-strip {
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+
+    body.slide-mode .stage-grid {
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+
+    body.slide-mode .stage-card {
+      padding: 12px 15px;
+      gap: 6px;
+    }
+
+    body.slide-mode .tool-grid {
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+
+    body.slide-mode .tool-card {
+      padding: 12px 14px;
+      gap: 6px;
+    }
+
+    /* Mobile Bottom Slide Nav Bar (shown only <= 900px in Slide Mode) */
+    .deck-nav {
+      display: none;
     }
 
     /* Interactive Lightbox */
@@ -2046,10 +2620,6 @@
         width: 224px;
       }
 
-      .deck-nav {
-        left: calc(50% + 122px);
-      }
-
       .classify-layout {
         grid-template-columns: 1fr;
         gap: 16px;
@@ -2064,6 +2634,136 @@
 
       .tax-grid.cols-3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Tablet & Mobile Slide Mode Responsive Adaptation (<= 900px, matching demo.html) */
+    @media (max-width: 900px) {
+      .hide-sm {
+        display: none !important;
+      }
+
+      body.slide-mode {
+        overflow-y: auto;
+        height: auto;
+      }
+
+      body.slide-mode .app-layout {
+        position: static;
+        display: block;
+        padding: 58px 12px 72px;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      body.slide-mode .container {
+        width: 100%;
+        display: block;
+      }
+
+      body.slide-mode .slide-card {
+        width: 100% !important;
+        height: auto !important;
+        min-height: calc(100dvh - 134px);
+        max-height: none !important;
+        transform: none !important;
+        padding: 20px 16px 16px;
+        overflow: visible;
+      }
+
+      body.slide-mode .chapter-stepper {
+        display: none !important;
+      }
+
+      body.slide-mode .slide-head {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      body.slide-mode .slide-body {
+        overflow: visible;
+        justify-content: flex-start;
+      }
+
+      body.slide-mode .classify-layout {
+        grid-template-columns: 1fr !important;
+      }
+
+      body.slide-mode .classify-panels {
+        display: grid !important;
+        order: -1 !important;
+      }
+
+      body.slide-mode #slide-16 .slide-body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      body.slide-mode #slide-16 .mv-box {
+        margin-top: 14px;
+      }
+
+      body.slide-mode #slide-12 .sym-card.wide {
+        grid-column: span 2;
+      }
+
+      body.slide-mode .diagram-canvas img,
+      body.slide-mode .mv-canvas img {
+        max-height: none;
+      }
+
+      body.slide-mode .nav-arrow {
+        display: none !important;
+      }
+
+      body.slide-mode .deck-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 56px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px env(safe-area-inset-bottom, 0px);
+        gap: 8px;
+        z-index: 95;
+      }
+
+      .deck-nav button {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 7px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .deck-nav button.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+      }
+
+      .deck-nav button:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
+      .deck-counter {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--primary);
+        font-variant-numeric: tabular-nums;
       }
     }
 
@@ -2102,8 +2802,8 @@
         transform: translateX(0);
       }
 
-      .deck-nav {
-        left: 50%;
+      .hide-xs {
+        display: none !important;
       }
 
       .container {
@@ -2162,7 +2862,7 @@
         width: 2px;
         height: auto;
         transform: none;
-        background: linear-gradient(180deg, #93c5fd 0%, #2563eb 50%, #0d9488 100%);
+        background: linear-gradient(180deg, #9db8d8 0%, var(--primary) 55%, var(--navy) 100%);
       }
 
       .tl-track::after {
@@ -2222,15 +2922,36 @@
       }
 
       .brand-sub { display: none; }
+      .brand-icon { width: 26px; height: 26px; font-size: 10px; border-radius: 7px; }
+      .brand-title { font-size: 13.5px; gap: 5px; }
+      .topbar-inner { padding: 0 10px; gap: 6px; }
+      .topbar .btn { padding: 5px 8px; font-size: 12px; gap: 4px; }
       .btn-label-hide { display: none; }
       .code-panel pre { font-size: 12.5px; padding: 14px; }
     }
 
     @media print {
-      .topbar, .deck-nav, .lightbox, .toc-drawer, .drawer-backdrop, .zoom-hint {
+      @page { size: landscape; margin: 8mm; }
+      body { background: #ffffff !important; overflow: visible !important; height: auto !important; }
+      .topbar, .deck-nav, .nav-arrow, .lightbox, .toc-drawer, .drawer-backdrop, .zoom-hint {
         display: none !important;
       }
-      body.slide-mode .slide-card { display: block !important; min-height: auto; }
+      body.slide-mode .app-layout { position: static !important; display: block !important; padding: 0 !important; overflow: visible !important; }
+      body.slide-mode .container { display: block !important; width: 100% !important; }
+      body.slide-mode .slide-card {
+        display: flex !important;
+        width: 100% !important;
+        height: 185mm !important;
+        min-height: 185mm !important;
+        max-height: none !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border: 1px solid #dde4ea;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 0 !important;
+      }
+      body.slide-mode .slide-card:last-child { page-break-after: auto; break-after: auto; }
       .slide-card { break-inside: avoid; box-shadow: none; margin-bottom: 16px; }
     }
   </style>
@@ -2246,8 +2967,8 @@
         <a class="brand" href="#slide-1">
           <div class="brand-icon">UML</div>
           <div class="brand-text">
-            <div class="brand-title"><span>UML 介绍</span><span class="ver-badge">v1.5.1</span></div>
-            <div class="brand-sub">统一建模语言 · 26 页完整版 · 2026-12-07</div>
+            <div class="brand-title"><span>UML 介绍</span><span class="ver-badge">v1.7</span></div>
+            <div class="brand-sub">统一建模语言 · 26 页完整版 · 2026-12-23</div>
           </div>
         </a>
       </div>
@@ -2256,14 +2977,20 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
           <span id="modeToggleLabel">幻灯片模式</span>
         </button>
+        <button class="btn slide-only hide-sm" id="fullBtn" type="button" title="全屏演示（快捷键 F）">全屏 (F)</button>
+        <button class="btn slide-only hide-sm" type="button" onclick="window.print()" title="打印或导出 PDF">打印 / PDF</button>
+        <span class="topbar-counter slide-only hide-sm" id="topCounter">01 / 26</span>
+        <button class="btn slide-only hide-xs" id="topPrevBtn" type="button">上一页</button>
+        <button class="btn btn-primary slide-only hide-xs" id="topNextBtn" type="button">下一页</button>
       </div>
     </div>
     <div class="progress-bar" id="progressBar"></div>
   </header>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-
-  <div class="app-layout">
+  <div class="app-layout" id="appLayout">
+    <button class="nav-arrow prev" id="floatPrevBtn" type="button" aria-label="上一页">‹</button>
+    <button class="nav-arrow next" id="floatNextBtn" type="button" aria-label="下一页">›</button>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
     <!-- Left Persistent TOC Sidebar -->
     <aside class="toc-drawer" id="tocDrawer" aria-label="目录导航">
       <div class="toc-head">
@@ -2303,14 +3030,85 @@
     <main class="container" id="slidesRoot">
     <!-- SLIDE 1: Cover -->
     <section class="slide-card slide-cover is-current" id="slide-1" data-slide="1" data-title="UML 介绍">
-      <div class="cover-grid-bg"></div>
-      <div class="cover-content">
-        <div class="cover-kicker">Unified Modeling Language · 技术分享 · v1.5.1</div>
+      <svg class="cover-uml-bg" viewBox="0 0 1280 720" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke="#dbeafe" stroke-linecap="round" stroke-linejoin="round" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+          <!-- Subtle Class Diagram cluster (top right) -->
+          <g transform="translate(760, 74)" opacity="0.22">
+            <!-- Interface Box -->
+            <rect x="115" y="0" width="190" height="78" rx="6" fill="rgba(255,255,255,0.06)" stroke-width="1.6"/>
+            <line x1="115" y1="36" x2="305" y2="36" stroke-width="1.2"/>
+            <text x="210" y="16" text-anchor="middle" fill="#e2e8f0" stroke="none" font-size="11">«interface»</text>
+            <text x="210" y="30" text-anchor="middle" fill="#ffffff" stroke="none" font-size="13" font-weight="700">Payment</text>
+            <text x="129" y="56" fill="#dbeafe" stroke="none" font-size="11">+ pay(amount): boolean</text>
+
+            <!-- Concrete Class Left -->
+            <rect x="0" y="142" width="176" height="90" rx="6" fill="rgba(255,255,255,0.04)" stroke-width="1.5"/>
+            <line x1="0" y1="170" x2="176" y2="170" stroke-width="1.1"/>
+            <line x1="0" y1="200" x2="176" y2="200" stroke-width="1.1"/>
+            <text x="88" y="161" text-anchor="middle" fill="#ffffff" stroke="none" font-size="12.5" font-weight="700">CardCheckout</text>
+            <text x="12" y="190" fill="#cbd5e1" stroke="none" font-size="10.5">- cardId: String</text>
+            <text x="12" y="218" fill="#dbeafe" stroke="none" font-size="10.5">+ pay(double): boolean</text>
+
+            <!-- Concrete Class Right -->
+            <rect x="234" y="142" width="176" height="90" rx="6" fill="rgba(255,255,255,0.04)" stroke-width="1.5"/>
+            <line x1="234" y1="170" x2="410" y2="170" stroke-width="1.1"/>
+            <line x1="234" y1="200" x2="410" y2="200" stroke-width="1.1"/>
+            <text x="322" y="161" text-anchor="middle" fill="#ffffff" stroke="none" font-size="12.5" font-weight="700">WeChatPay</text>
+            <text x="246" y="190" fill="#cbd5e1" stroke="none" font-size="10.5">- qrCode: String</text>
+            <text x="246" y="218" fill="#dbeafe" stroke="none" font-size="10.5">+ pay(double): boolean</text>
+
+            <!-- Realization dashed lines + hollow triangles -->
+            <polyline points="88,142 88,112 182,112 182,91" stroke-dasharray="6,5" stroke-width="1.4"/>
+            <polygon points="182,78 174,92 190,92" fill="#183864" stroke-width="1.4"/>
+            <polyline points="322,142 322,112 238,112 238,91" stroke-dasharray="6,5" stroke-width="1.4"/>
+            <polygon points="238,78 230,92 246,92" fill="#183864" stroke-width="1.4"/>
+
+            <!-- Composition diamond to Record -->
+            <rect x="135" y="278" width="150" height="58" rx="6" fill="rgba(255,255,255,0.03)" stroke-width="1.3"/>
+            <line x1="135" y1="302" x2="285" y2="302" stroke-width="1"/>
+            <text x="210" y="294" text-anchor="middle" fill="#e2e8f0" stroke="none" font-size="11.5" font-weight="700">OrderRecord</text>
+            <text x="148" y="320" fill="#cbd5e1" stroke="none" font-size="10.5">- time: DateTime</text>
+            <polygon points="88,232 95,244 88,256 81,244" fill="#dbeafe" stroke-width="1.2"/>
+            <polyline points="88,256 88,307 135,307" stroke-width="1.3"/>
+          </g>
+
+          <!-- Subtle Use Case & Actor motif (bottom right) -->
+          <g transform="translate(830, 466)" opacity="0.18">
+            <rect x="86" y="0" width="286" height="176" rx="10" stroke-dasharray="8,6" stroke-width="1.3"/>
+            <text x="229" y="20" text-anchor="middle" fill="#cbd5e1" stroke="none" font-size="11">«system»</text>
+            <!-- Actor -->
+            <circle cx="24" cy="60" r="11" stroke-width="1.6"/>
+            <line x1="24" y1="71" x2="24" y2="108" stroke-width="1.6"/>
+            <line x1="6" y1="84" x2="42" y2="84" stroke-width="1.6"/>
+            <line x1="24" y1="108" x2="10" y2="134" stroke-width="1.6"/>
+            <line x1="24" y1="108" x2="38" y2="134" stroke-width="1.6"/>
+            <!-- Use cases -->
+            <ellipse cx="164" cy="84" rx="58" ry="26" fill="rgba(255,255,255,0.05)" stroke-width="1.5"/>
+            <ellipse cx="300" cy="126" rx="54" ry="24" fill="rgba(255,255,255,0.04)" stroke-width="1.4"/>
+            <ellipse cx="302" cy="56" rx="46" ry="20" fill="rgba(255,255,255,0.03)" stroke-width="1.3"/>
+            <line x1="42" y1="84" x2="106" y2="84" stroke-width="1.4"/>
+            <line x1="214" y1="100" x2="252" y2="115" stroke-dasharray="5,4" stroke-width="1.3"/>
+            <line x1="216" y1="72" x2="256" y2="60" stroke-dasharray="5,4" stroke-width="1.3"/>
+            <text x="234" y="55" text-anchor="middle" fill="#dbeafe" stroke="none" font-size="9.5">«include»</text>
+          </g>
+
+          <!-- Faint Sequence lifelines accent (far right edge) -->
+          <g transform="translate(1210, 120)" opacity="0.12">
+            <rect x="-18" y="0" width="36" height="20" rx="3" stroke-width="1.2"/>
+            <line x1="0" y1="20" x2="0" y2="480" stroke-dasharray="6,6" stroke-width="1.2"/>
+            <rect x="-5" y="90" width="10" height="82" fill="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+            <rect x="-5" y="250" width="10" height="64" fill="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+          </g>
+        </g>
+      </svg>
+      <div class="slide-body slide-body-cover">
+        <div class="cover-content">
+        <div class="cover-kicker">Unified Modeling Language · 技术分享 · v1.7</div>
         <h1 class="cover-title">UML 介绍</h1>
         <p class="cover-subtitle">统一建模语言核心理念、常用图元与就餐管理系统实战建模</p>
         <div class="cover-meta">
-          <span>版本：<strong>v1.5.1</strong></span>
-          <span>日期：<strong>2026-12-07</strong></span>
+          <span>版本：<strong>v1.7</strong></span>
+          <span>日期：<strong>2026-12-23</strong></span>
           <span>共 <strong>26</strong> 页 · 含全套矢量图示</span>
         </div>
         <div class="cover-chips">
@@ -2322,10 +3120,13 @@
           <a class="cover-chip" href="#slide-24" data-jump="24">工程落地指南</a>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot slide-foot-cover"><span>UML 介绍 · v1.7</span><span>01 / 26</span></footer>
     </section>
 
     <!-- SLIDE 2: UML 简介 -->
     <section class="slide-card" id="slide-2" data-slide="2" data-title="UML 简介">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step current" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span><span class="ch-pos">1/3</span><span class="ch-prog" style="width:33%"></span></button><button type="button" class="ch-step" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#02</span>
@@ -2333,7 +3134,8 @@
         </div>
         <h2 class="slide-title">UML 简介</h2>
       </div>
-      <div class="callout">
+      <div class="slide-body">
+        <div class="callout">
         <div class="callout-title">UML（Unified Modeling Language）统一建模语言</div>
         <div class="callout-sub">诞生于 1994–1995，1997 年 UML 1.1 版本被 OMG（对象管理组织）认定为标准建模语言。</div>
       </div>
@@ -2341,10 +3143,13 @@
         <li>UML 是一种开放的方法，用于说明、可视化、构建和编写一个正在开发的、面向对象的、软件密集系统的制品。</li>
         <li>UML 展现了一系列最佳工程实践，这些最佳实践在对大规模、复杂系统进行建模方面，特别是在软件架构层次已经被验证有效。</li>
       </ul>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>02 / 26</span></footer>
     </section>
 
     <!-- SLIDE 3: UML 版本 -->
     <section class="slide-card" id="slide-3" data-slide="3" data-title="UML 版本（1997-2017）">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step current" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span><span class="ch-pos">2/3</span><span class="ch-prog" style="width:67%"></span></button><button type="button" class="ch-step" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#03</span>
@@ -2352,7 +3157,8 @@
         </div>
         <h2 class="slide-title">UML 版本演进（1997–2017）</h2>
       </div>
-      <p class="slide-lead">从 1997 年 v1.1 成为 OMG 标准到 2017 年 v2.5.1 现行正式标准，历经 14 个重要版本迭代。</p>
+      <div class="slide-body">
+        <p class="slide-lead">从 1997 年 v1.1 成为 OMG 标准到 2017 年 v2.5.1 现行正式标准，历经 14 个重要版本迭代。</p>
       <div class="tl-scroll">
         <div class="tl-track">
           
@@ -2483,10 +3289,13 @@
         </div>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>03 / 26</span></footer>
     </section>
 
     <!-- SLIDE 4: UML 图分类 -->
     <section class="slide-card" id="slide-4" data-slide="4" data-title="UML 图分类">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step current" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span><span class="ch-pos">3/3</span><span class="ch-prog" style="width:100%"></span></button><button type="button" class="ch-step" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#04</span>
@@ -2494,7 +3303,8 @@
         </div>
         <h2 class="slide-title">UML 图分类</h2>
       </div>
-      <div class="classify-layout">
+      <div class="slide-body">
+        <div class="classify-layout">
         <div class="diagram-stage classify-diagram" onclick="openLightbox(this.querySelector('img'))">
           <div class="diagram-canvas">
             <img src="data:image/png;base64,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" alt="UML 2.5 Diagram 分类体系图" loading="lazy" />
@@ -2588,10 +3398,13 @@
           </div>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>04 / 26</span></footer>
     </section>
 
     <!-- SLIDE 5: 三个为什么 -->
     <section class="slide-card" id="slide-5" data-slide="5" data-title="三个为什么">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step current" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span><span class="ch-pos">1/4</span><span class="ch-prog" style="width:25%"></span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#05</span>
@@ -2599,7 +3412,8 @@
         </div>
         <h2 class="slide-title">三个为什么</h2>
       </div>
-      <div class="why-grid">
+      <div class="slide-body">
+        <div class="why-grid">
         <a class="why-card" href="#slide-6" data-jump="6">
           <div class="why-idx">01</div>
           <div class="why-q">为什么需要图？</div>
@@ -2616,10 +3430,13 @@
           <div class="why-go">理解多维视角 →</div>
         </a>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>05 / 26</span></footer>
     </section>
 
     <!-- SLIDE 6: 为什么需要图？ -->
     <section class="slide-card" id="slide-6" data-slide="6" data-title="为什么需要图？">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step current" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span><span class="ch-pos">2/4</span><span class="ch-prog" style="width:50%"></span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#06</span>
@@ -2627,7 +3444,8 @@
         </div>
         <h2 class="slide-title">为什么需要图？</h2>
       </div>
-      <div class="split-grid">
+      <div class="slide-body">
+        <div class="split-grid">
         <div>
           <div class="code-panel">
             <div class="code-bar">
@@ -2671,10 +3489,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
         </div>
       </details>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>06 / 26</span></footer>
     </section>
 
     <!-- SLIDE 7: 为什么需要UML图？ -->
     <section class="slide-card" id="slide-7" data-slide="7" data-title="为什么需要 UML 图？">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step current" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span><span class="ch-pos">3/4</span><span class="ch-prog" style="width:75%"></span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#07</span>
@@ -2682,7 +3503,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">为什么需要 UML 图？</h2>
       </div>
-      <div class="feature-pair">
+      <div class="slide-body">
+        <div class="feature-pair">
         <div class="feature-box">
           <div class="feature-head">
             <div class="feature-icon" aria-hidden="true">
@@ -2704,10 +3526,13 @@ cond(no)-&gt;re-&gt;op</pre>
           <p>聚焦于问题域与系统架构本身，不绑定 Java、C++、Python 或 Go 等具体开发语言与技术栈。</p>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>07 / 26</span></footer>
     </section>
 
     <!-- SLIDE 8: 为什么需要这么多UML图？ -->
     <section class="slide-card" id="slide-8" data-slide="8" data-title="为什么需要这么多 UML 图？">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step current" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span><span class="ch-pos">4/4</span><span class="ch-prog" style="width:100%"></span></button><button type="button" class="ch-step" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#08</span>
@@ -2715,7 +3540,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">为什么需要这么多 UML 图？</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div>
           <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
             <div class="diagram-canvas">
@@ -2735,10 +3561,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </ul>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>08 / 26</span></footer>
     </section>
 
     <!-- SLIDE 9: 行为——用例图 -->
     <section class="slide-card" id="slide-9" data-slide="9" data-title="行为——用例图">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">1/7</span><span class="ch-prog" style="width:14%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#09</span>
@@ -2746,7 +3575,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">行为——用例图（Use Case Diagram）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid">
           
       <figure class="sym-card " onclick="openLightbox(this.querySelector('img'))">
@@ -2826,10 +3656,13 @@ cond(no)-&gt;re-&gt;op</pre>
           <strong>扩展（«extend» · 可选）</strong>＝ 扩展用例 <strong>⇢</strong> 基础用例（满足特定条件时<em>可选</em>切入主流程）。
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>09 / 26</span></footer>
     </section>
 
     <!-- SLIDE 10: 结构——组件图 -->
     <section class="slide-card" id="slide-10" data-slide="10" data-title="结构——组件图">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">2/7</span><span class="ch-prog" style="width:29%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#10</span>
@@ -2837,7 +3670,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">结构——组件图（Component Diagram）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid cols-2">
           
       <figure class="sym-card wide" onclick="openLightbox(this.querySelector('img'))">
@@ -2863,10 +3697,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </ul>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>10 / 26</span></footer>
     </section>
 
     <!-- SLIDE 11: 行为——序列图 -->
     <section class="slide-card" id="slide-11" data-slide="11" data-title="行为——序列图">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">3/7</span><span class="ch-prog" style="width:43%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#11</span>
@@ -2874,7 +3711,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">行为——序列图（Sequence Diagram）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid">
           
       <figure class="sym-card " onclick="openLightbox(this.querySelector('img'))">
@@ -2926,10 +3764,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </ul>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>11 / 26</span></footer>
     </section>
 
     <!-- SLIDE 12: 结构——类图 -->
     <section class="slide-card" id="slide-12" data-slide="12" data-title="结构——类图">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">4/7</span><span class="ch-prog" style="width:57%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#12</span>
@@ -2937,7 +3778,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">结构——类图（Class Diagram）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid cols-2">
           
       <figure class="sym-card wide" onclick="openLightbox(this.querySelector('img'))">
@@ -3008,10 +3850,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>12 / 26</span></footer>
     </section>
 
     <!-- SLIDE 13: 行为——活动图 -->
     <section class="slide-card" id="slide-13" data-slide="13" data-title="行为——活动图">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">5/7</span><span class="ch-prog" style="width:71%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#13</span>
@@ -3019,7 +3864,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">行为——活动图（Activity Diagram）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid">
           
       <figure class="sym-card " onclick="openLightbox(this.querySelector('img'))">
@@ -3064,10 +3910,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </ul>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>13 / 26</span></footer>
     </section>
 
     <!-- SLIDE 14: 结构——部署图 -->
     <section class="slide-card" id="slide-14" data-slide="14" data-title="结构——部署图">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">6/7</span><span class="ch-prog" style="width:86%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#14</span>
@@ -3075,7 +3924,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">结构——部署图（Deployment Diagram）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid cols-2">
           
       <figure class="sym-card " onclick="openLightbox(this.querySelector('img'))">
@@ -3105,10 +3955,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </ul>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>14 / 26</span></footer>
     </section>
 
     <!-- SLIDE 15: 实体关系图（ER图） -->
     <section class="slide-card" id="slide-15" data-slide="15" data-title="实体关系图（ER 图）">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step current" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span><span class="ch-pos">7/7</span><span class="ch-prog" style="width:100%"></span></button><button type="button" class="ch-step" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#15</span>
@@ -3116,7 +3969,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">实体关系图（ER 图）</h2>
       </div>
-      <div class="split-grid media-left">
+      <div class="slide-body">
+        <div class="split-grid media-left">
         <div class="sym-grid">
           
       <figure class="sym-card " onclick="openLightbox(this.querySelector('img'))">
@@ -3151,10 +4005,13 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>15 / 26</span></footer>
     </section>
 
     <!-- SLIDE 16: 场景与七视角总览 -->
     <section class="slide-card" id="slide-16" data-slide="16" data-title="实战场景：就餐管理系统">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">1/8</span><span class="ch-prog" style="width:12%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#16</span>
@@ -3162,7 +4019,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">场景：食堂就餐管理系统（七视角建模）</h2>
       </div>
-      <div class="scenario-box">
+      <div class="slide-body">
+        <div class="scenario-box">
         <div class="scenario-q">食堂开业，食堂需要一个就餐管理系统，如何用 UML 来描述？</div>
         <ul class="prose-list">
           <li><strong>简化问题边界</strong>：只考虑<strong>充值消费</strong>相关问题。</li>
@@ -3338,12 +4196,15 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
         </div>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>16 / 26</span></footer>
     </section>
 
     <!-- SLIDES 17-23: Case Study Diagrams -->
     
       <section class="slide-card" id="slide-17" data-slide="17" data-title="就餐管理系统——用例视图（行为）">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">2/8</span><span class="ch-prog" style="width:25%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#17</span>
             <span class="badge badge-behavior">行为图</span>
@@ -3352,6 +4213,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——用例视图（行为）</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">刻画消费者、收银员、充值管理员三类角色与饭卡充值、结账（刷卡结账 / 微信扫码支付）用例之间的关联与泛化关系。</p>
         
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3367,9 +4229,12 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill current" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>17 / 26</span></footer>
+    </section>
       <section class="slide-card" id="slide-18" data-slide="18" data-title="就餐管理系统——组件视图（结构）">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">3/8</span><span class="ch-prog" style="width:38%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#18</span>
             <span class="badge badge-structure">结构图</span>
@@ -3378,6 +4243,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——组件视图（结构）</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">展示就餐管理系统内部的饭卡充值系统、结账系统以及外部微信支付系统之间的组件依赖与接口契约（余额查询接口、支付接口）。</p>
         
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3393,9 +4259,12 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill current" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>18 / 26</span></footer>
+    </section>
       <section class="slide-card" id="slide-19" data-slide="19" data-title="就餐管理系统——序列图（行为）">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">4/8</span><span class="ch-prog" style="width:50%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#19</span>
             <span class="badge badge-behavior">行为图</span>
@@ -3404,6 +4273,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——序列图（行为）</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">按时间先后顺序描述消费者在结账系统完成称重计算、发起支付、请求微信支付二维码及扫码支付的消息交互流程。</p>
         
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3419,9 +4289,12 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill current" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>19 / 26</span></footer>
+    </section>
       <section class="slide-card" id="slide-20" data-slide="20" data-title="就餐管理系统——活动图（行为）">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">5/8</span><span class="ch-prog" style="width:62%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#20</span>
             <span class="badge badge-behavior">行为图</span>
@@ -3430,6 +4303,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——活动图（行为）</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">描述消费者充值的完整业务活动流，包括是否有卡判断、内部员工身份校验、办理饭卡或拒绝办理等条件分支。</p>
         
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3445,9 +4319,12 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill current" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>20 / 26</span></footer>
+    </section>
       <section class="slide-card" id="slide-21" data-slide="21" data-title="就餐管理系统——类图（结构）">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">6/8</span><span class="ch-prog" style="width:75%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#21</span>
             <span class="badge badge-structure">结构图</span>
@@ -3456,6 +4333,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——类图（结构）</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">抽象系统核心对象结构：交易接口及其实现类（微信结账类、饭卡结账类）、键盘输入组件及方法签名定义。</p>
         
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3471,9 +4349,12 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill current" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>21 / 26</span></footer>
+    </section>
       <section class="slide-card" id="slide-22" data-slide="22" data-title="就餐管理系统——部署图（结构）">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">7/8</span><span class="ch-prog" style="width:88%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#22</span>
             <span class="badge badge-structure">结构图</span>
@@ -3482,6 +4363,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——部署图（结构）</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">描述运行时物理与网络拓扑：用户电脑（浏览器）、防火墙、应用服务器（饭卡充值系统 / 结账系统）与数据库服务器的部署关系。</p>
         
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3497,9 +4379,12 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill current" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>22 / 26</span></footer>
+    </section>
       <section class="slide-card" id="slide-23" data-slide="23" data-title="就餐管理系统——ER图">
-        <div class="slide-head">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step current" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span><span class="ch-pos">8/8</span><span class="ch-prog" style="width:100%"></span></button><button type="button" class="ch-step" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span></button></nav>
+      <div class="slide-head">
           <div class="slide-meta">
             <span class="slide-num">#23</span>
             <span class="badge badge-data">数据建模</span>
@@ -3508,6 +4393,7 @@ cond(no)-&gt;re-&gt;op</pre>
           </div>
           <h2 class="slide-title">就餐管理系统——ER图</h2>
         </div>
+      <div class="slide-body">
         <p class="slide-lead">概念数据模型：描绘消费者、饭卡、消费记录等核心实体及其关键属性（姓名、卡号、余额、公司名称、时间等）与联系。</p>
         <div class="boundary-note"><strong>边界提示：</strong>补充说明：ER 图并非 UML 官方标准图种，但在工程实践中常与 UML 配合，用于完成数据库概念建模。</div>
         <div class="diagram-stage" onclick="openLightbox(this.querySelector('img'))">
@@ -3523,10 +4409,13 @@ cond(no)-&gt;re-&gt;op</pre>
           <span class="persp-strip-label">同场景视角切换：</span>
           <a class="persp-pill" href="#slide-17" data-jump="17"><span class="persp-dim">Who / What</span> 用例视图</a><a class="persp-pill" href="#slide-18" data-jump="18"><span class="persp-dim">Modules</span> 组件视图</a><a class="persp-pill" href="#slide-19" data-jump="19"><span class="persp-dim">When</span> 序列图</a><a class="persp-pill" href="#slide-20" data-jump="20"><span class="persp-dim">How</span> 活动图</a><a class="persp-pill" href="#slide-21" data-jump="21"><span class="persp-dim">Structure</span> 类图</a><a class="persp-pill" href="#slide-22" data-jump="22"><span class="persp-dim">Where</span> 部署图</a><a class="persp-pill current" href="#slide-23" data-jump="23"><span class="persp-dim">Data</span> ER 图</a>
         </div>
-      </section>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>23 / 26</span></footer>
+    </section>
 
     <!-- SLIDE 24: 研发阶段选图指南 (Item 6) -->
     <section class="slide-card" id="slide-24" data-slide="24" data-title="研发阶段选图指南">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step done" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step current" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span><span class="ch-pos">1/2</span><span class="ch-prog" style="width:50%"></span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#24</span>
@@ -3534,7 +4423,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">什么时候该画哪种图？——研发阶段映射表</h2>
       </div>
-      <p class="slide-lead">面对 14 种 UML 图和 ER 图，实际项目不需要全部绘制，而是根据研发阶段与沟通对象按需选取：</p>
+      <div class="slide-body">
+        <p class="slide-lead">面对 14 种 UML 图和 ER 图，实际项目不需要全部绘制，而是根据研发阶段与沟通对象按需选取：</p>
       <div class="stage-grid">
         <div class="stage-card">
           <div class="stage-card-head">
@@ -3584,10 +4474,13 @@ cond(no)-&gt;re-&gt;op</pre>
       <div class="principle-bar">
         核心原则：按需建模、服务沟通、够用即可——每张图只解决一个核心疑问，不必为了「规范」而画全 14 种图。
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>24 / 26</span></footer>
     </section>
 
     <!-- SLIDE 25: 常用绘图工具与最佳实践 (Item 7) -->
     <section class="slide-card" id="slide-25" data-slide="25" data-title="常用绘图工具与最佳实践">
+      <nav class="chapter-stepper" aria-label="章节进度导航"><button type="button" class="ch-step done" data-jump="2" title="跳转到「一、UML 概述」（#02–#04）"><span class="ch-label">一、UML 概述</span></button><button type="button" class="ch-step done" data-jump="5" title="跳转到「二、三个为什么」（#05–#08）"><span class="ch-label">二、三个为什么</span></button><button type="button" class="ch-step done" data-jump="9" title="跳转到「三、核心图示」（#09–#15）"><span class="ch-label">三、核心图示</span></button><button type="button" class="ch-step done" data-jump="16" title="跳转到「四、实战案例」（#16–#23）"><span class="ch-label">四、实战案例</span></button><button type="button" class="ch-step current" data-jump="24" title="跳转到「五、工程落地」（#24–#25）"><span class="ch-label">五、工程落地</span><span class="ch-pos">2/2</span><span class="ch-prog" style="width:100%"></span></button></nav>
       <div class="slide-head">
         <div class="slide-meta">
           <span class="slide-num">#25</span>
@@ -3595,7 +4488,8 @@ cond(no)-&gt;re-&gt;op</pre>
         </div>
         <h2 class="slide-title">常用绘图工具与最佳实践</h2>
       </div>
-      <p class="slide-lead">呼应第 6 页「计算机如何存储图」：现代研发团队越来越倾向于用纯文本描述图形（Diagram as Code），让架构图与代码一起接受 Git 版本管理。</p>
+      <div class="slide-body">
+        <p class="slide-lead">呼应第 6 页「计算机如何存储图」：现代研发团队越来越倾向于用纯文本描述图形（Diagram as Code），让架构图与代码一起接受 Git 版本管理。</p>
       <div class="tool-grid">
         <div class="tool-card recommended">
           <div class="tool-cat">代码即图表 · 推荐日常研发</div>
@@ -3629,25 +4523,30 @@ cond(no)-&gt;re-&gt;op</pre>
   结账系统-&gt;&gt;微信支付系统: 请求支付二维码()
   微信支付系统--&gt;&gt;消费者: 展示二维码并完成扫码支付()</pre>
       </div>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>25 / 26</span></footer>
     </section>
 
     <!-- SLIDE 26: 谢谢！ -->
     <section class="slide-card slide-thanks" id="slide-26" data-slide="26" data-title="谢谢！">
-      <div class="slide-meta" style="justify-content: center; margin-bottom: 14px;">
+      <div class="slide-body slide-body-center">
+        <div class="slide-meta" style="justify-content: center; margin-bottom: 14px;">
         <span class="slide-num">#26</span>
       </div>
       <h2 class="thanks-title">谢谢！</h2>
-      <p class="thanks-sub">UML 介绍 · v1.5.1 · 2026-12-07</p>
+      <p class="thanks-sub">UML 介绍 · v1.7 · 2026-12-23</p>
       <a class="btn btn-primary" href="#slide-1" data-jump="1" style="text-decoration: none;">回到封面 ↑</a>
+      </div>
+      <footer class="slide-foot"><span>UML 介绍 · v1.7</span><span>26 / 26</span></footer>
     </section>
     </main>
   </div>
 
-  <!-- Slide Mode Floating Navigation -->
-  <nav class="deck-nav" aria-label="幻灯片导航">
-    <button id="prevSlideBtn" type="button">← 上一页</button>
-    <span class="deck-counter" id="deckCounter">1 / 26</span>
-    <button id="nextSlideBtn" type="button">下一页 →</button>
+  <!-- Mobile Slide Mode Bottom Navigation -->
+  <nav class="deck-nav" aria-label="移动端幻灯片翻页">
+    <button id="prevSlideBtn" type="button">‹ 上一页</button>
+    <span class="deck-counter" id="deckCounter">01 / 26</span>
+    <button id="nextSlideBtn" class="primary" type="button">下一页 ›</button>
   </nav>
 
   <!-- Interactive Zoom Lightbox -->
@@ -3672,12 +4571,23 @@ cond(no)-&gt;re-&gt;op</pre>
     (function () {
       const slides = Array.from(document.querySelectorAll('.slide-card'));
       const totalSlides = slides.length;
+      const appLayout = document.getElementById('appLayout');
       const progressBar = document.getElementById('progressBar');
       const modeToggleBtn = document.getElementById('modeToggleBtn');
       const modeToggleLabel = document.getElementById('modeToggleLabel');
-      const prevBtn = document.getElementById('prevSlideBtn');
-      const nextBtn = document.getElementById('nextSlideBtn');
+      const fullBtn = document.getElementById('fullBtn');
+      const prevBtns = [
+        document.getElementById('prevSlideBtn'),
+        document.getElementById('topPrevBtn'),
+        document.getElementById('floatPrevBtn')
+      ];
+      const nextBtns = [
+        document.getElementById('nextSlideBtn'),
+        document.getElementById('topNextBtn'),
+        document.getElementById('floatNextBtn')
+      ];
       const deckCounter = document.getElementById('deckCounter');
+      const topCounter = document.getElementById('topCounter');
 
       const tocDrawer = document.getElementById('tocDrawer');
       const tocBody = document.getElementById('tocBody');
@@ -3737,18 +4647,57 @@ cond(no)-&gt;re-&gt;op</pre>
         });
       }
 
+      function isMobileSlideViewport() {
+        return window.innerWidth <= 900;
+      }
+
+      function fitActiveSlide() {
+        if (!isSlideMode || isMobileSlideViewport()) {
+          slides.forEach((s) => {
+            s.style.transform = '';
+            s.style.width = '';
+            s.style.height = '';
+          });
+          return;
+        }
+        const active = slides[currentSlide - 1];
+        if (!active || !appLayout) return;
+        active.style.transform = 'none';
+        const isFs = document.body.classList.contains('is-fullscreen');
+        const padX = isFs ? 0 : 112;
+        const padY = isFs ? 0 : 24;
+        const availW = Math.max(320, appLayout.clientWidth - padX);
+        const availH = Math.max(200, appLayout.clientHeight - padY);
+
+        // Strictly uniform 720px logical height so EVERY slide has the exact same frame height
+        const ratio = availW / availH;
+        const logicalW = Math.round(Math.min(1440, Math.max(1200, 720 * ratio)));
+        const logicalH = 720;
+        active.style.width = logicalW + 'px';
+        active.style.height = logicalH + 'px';
+
+        const scale = Math.min(availW / logicalW, availH / logicalH);
+        active.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
       function goToSlide(num) {
         currentSlide = Math.max(1, Math.min(totalSlides, num));
         setActiveToc(currentSlide);
+        const pageText = String(currentSlide).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+        if (deckCounter) deckCounter.textContent = pageText;
+        if (topCounter) topCounter.textContent = pageText;
+        prevBtns.forEach((b) => { if (b) b.disabled = currentSlide === 1; });
+        nextBtns.forEach((b) => { if (b) b.disabled = currentSlide === totalSlides; });
+
         if (isSlideMode) {
           slides.forEach((s, idx) => {
             s.classList.toggle('is-current', idx + 1 === currentSlide);
           });
-          deckCounter.textContent = currentSlide + ' / ' + totalSlides;
-          prevBtn.disabled = currentSlide === 1;
-          nextBtn.disabled = currentSlide === totalSlides;
           progressBar.style.width = ((currentSlide / totalSlides) * 100) + '%';
-          window.scrollTo({ top: 0, behavior: 'instant' });
+          if (isMobileSlideViewport()) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          requestAnimationFrame(fitActiveSlide);
         } else {
           const el = document.getElementById('slide-' + currentSlide);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3757,13 +4706,23 @@ cond(no)-&gt;re-&gt;op</pre>
 
       function toggleSlideMode() {
         isSlideMode = !isSlideMode;
+        closeToc();
         document.body.classList.toggle('slide-mode', isSlideMode);
         modeToggleBtn.classList.toggle('active', isSlideMode);
         modeToggleLabel.textContent = isSlideMode ? '阅读模式' : '幻灯片模式';
         if (isSlideMode) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
           goToSlide(currentSlide);
         } else {
-          slides.forEach((s) => s.classList.remove('is-current'));
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+          slides.forEach((s) => {
+            s.classList.remove('is-current');
+            s.style.transform = '';
+            s.style.width = '';
+            s.style.height = '';
+          });
           updateScrollProgress();
           const el = document.getElementById('slide-' + currentSlide);
           if (el) setTimeout(() => el.scrollIntoView({ behavior: 'instant', block: 'start' }), 20);
@@ -3771,16 +4730,47 @@ cond(no)-&gt;re-&gt;op</pre>
       }
 
       modeToggleBtn.addEventListener('click', toggleSlideMode);
-      prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
-      nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+      prevBtns.forEach((b) => { if (b) b.addEventListener('click', () => goToSlide(currentSlide - 1)); });
+      nextBtns.forEach((b) => { if (b) b.addEventListener('click', () => goToSlide(currentSlide + 1)); });
 
-      // TOC Drawer (mobile <= 680px only)
+      // Fullscreen support in Slide Mode (matching demo.html)
+      function syncFullscreenState() {
+        const fs = !!document.fullscreenElement;
+        document.body.classList.toggle('is-fullscreen', fs);
+        if (!fs) document.body.classList.remove('show-topbar');
+        if (fullBtn) fullBtn.textContent = fs ? '退出全屏 (Esc)' : '全屏 (F)';
+        requestAnimationFrame(fitActiveSlide);
+      }
+      if (fullBtn) {
+        fullBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen && document.exitFullscreen();
+          }
+        });
+      }
+      document.addEventListener('fullscreenchange', syncFullscreenState);
+      document.addEventListener('mousemove', (e) => {
+        if (!document.body.classList.contains('is-fullscreen')) return;
+        if (e.clientY <= 48) {
+          document.body.classList.add('show-topbar');
+        } else if (e.clientY > 72 && !tocDrawer.classList.contains('open')) {
+          document.body.classList.remove('show-topbar');
+        }
+      });
+
+      window.addEventListener('resize', () => requestAnimationFrame(fitActiveSlide));
+
+      // TOC Drawer (mobile <= 680px in Reading Mode, or ANY viewport in Slide Mode)
       function openToc() {
-        if (window.innerWidth > 680) return;
+        if (!isSlideMode && window.innerWidth > 680) return;
+        document.body.classList.add('toc-open');
         tocDrawer.classList.add('open');
         drawerBackdrop.classList.add('open');
       }
       function closeToc() {
+        document.body.classList.remove('toc-open');
         tocDrawer.classList.remove('open');
         drawerBackdrop.classList.remove('open');
       }
@@ -3834,6 +4824,14 @@ cond(no)-&gt;re-&gt;op</pre>
           } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
             e.preventDefault();
             goToSlide(currentSlide - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            goToSlide(1);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            goToSlide(totalSlides);
+          } else if ((e.key === 'f' || e.key === 'F') && fullBtn) {
+            fullBtn.click();
           }
         }
       });
@@ -3987,10 +4985,10 @@ cond(no)-&gt;re-&gt;op</pre>
           ? `<text x="284" y="31" text-anchor="middle" font-size="10.5" fill="#475569">${rightLines[0]}</text><text x="284" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${rightLines[1]}</text>`
           : `<text x="284" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${item.right}</text>`;
         return `<svg viewBox="0 0 340 72" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="14" width="102" height="44" rx="8" fill="#f8fafc" stroke="#0d9488" stroke-width="1.8"/>
+          <rect x="6" y="14" width="102" height="44" rx="8" fill="#f7f9fc" stroke="#234d70" stroke-width="1.8"/>
           <text x="57" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${item.left}</text>
           ${item.line}
-          <rect x="232" y="14" width="102" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+          <rect x="232" y="14" width="102" height="44" rx="8" fill="#eff4fa" stroke="#2b568c" stroke-width="1.8"/>
           ${rightText}
         </svg>`;
       }
@@ -4029,7 +5027,7 @@ cond(no)-&gt;re-&gt;op</pre>
             </g>
             <text x="52" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">消费者</text>
             <line x1="78" y1="40" x2="212" y2="40" stroke="#0f172a" stroke-width="2"/>
-            <ellipse cx="270" cy="40" rx="58" ry="22" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+            <ellipse cx="270" cy="40" rx="58" ry="22" fill="#eff4fa" stroke="#2b568c" stroke-width="1.8"/>
             <text x="270" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">结账</text>
           </svg>`
         },
@@ -4040,11 +5038,11 @@ cond(no)-&gt;re-&gt;op</pre>
           desc: '表示用例（或参与者）之间的继承特化关系：子用例继承父用例全部行为与约束，并给出具体实现方式。',
           example: '<strong>就餐系统案例：</strong>「刷卡结账」和「微信扫码支付」都是「结账」的子用例（详见第 17 页）。',
           svg: `<svg viewBox="0 0 340 82" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="68" cy="41" rx="60" ry="22" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.8"/>
+            <ellipse cx="68" cy="41" rx="60" ry="22" fill="#f7f9fc" stroke="#3d5278" stroke-width="1.8"/>
             <text x="68" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">微信扫码支付</text>
             <line x1="128" y1="41" x2="206" y2="41" stroke="#0f172a" stroke-width="2"/>
             <polygon points="220,41 204,32 204,50" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
-            <ellipse cx="276" cy="41" rx="54" ry="22" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+            <ellipse cx="276" cy="41" rx="54" ry="22" fill="#eff4fa" stroke="#2b568c" stroke-width="1.8"/>
             <text x="276" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">结账</text>
           </svg>`
         },
@@ -4055,12 +5053,12 @@ cond(no)-&gt;re-&gt;op</pre>
           desc: '基础用例在执行过程中<strong>必然</strong>要调用另一个公共子用例，缺一不可；箭头从「基础用例」指向「被包含用例」。',
           example: '<strong>就餐系统案例：</strong>执行「刷卡结账」时，<strong>必须</strong>包含「余额校验」公共步骤。',
           svg: `<svg viewBox="0 0 340 82" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="64" cy="41" rx="56" ry="22" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+            <ellipse cx="64" cy="41" rx="56" ry="22" fill="#eff4fa" stroke="#2b568c" stroke-width="1.8"/>
             <text x="64" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">刷卡结账</text>
-            <text x="170" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">«include»</text>
-            <line x1="120" y1="41" x2="216" y2="41" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,4"/>
-            <polyline points="207,33 219,41 207,49" fill="none" stroke="#7c3aed" stroke-width="2"/>
-            <ellipse cx="276" cy="41" rx="56" ry="22" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+            <text x="170" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2b568c">«include»</text>
+            <line x1="120" y1="41" x2="216" y2="41" stroke="#2b568c" stroke-width="2" stroke-dasharray="6,4"/>
+            <polyline points="207,33 219,41 207,49" fill="none" stroke="#2b568c" stroke-width="2"/>
+            <ellipse cx="276" cy="41" rx="56" ry="22" fill="#f7f9fc" stroke="#64748b" stroke-width="1.8"/>
             <text x="276" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">余额校验</text>
           </svg>`
         },
@@ -4071,12 +5069,12 @@ cond(no)-&gt;re-&gt;op</pre>
           desc: '基础用例可独立完整执行，扩展用例仅在满足特定条件时<strong>可选地</strong>切入；箭头从「扩展用例」指回「基础用例」。',
           example: '<strong>就餐系统案例：</strong>「打印小票」或「优惠券抵扣」仅在需要时触发，指向基础用例「结账」。',
           svg: `<svg viewBox="0 0 340 82" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="64" cy="41" rx="56" ry="22" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+            <ellipse cx="64" cy="41" rx="56" ry="22" fill="#f7f9fc" stroke="#64748b" stroke-width="1.8"/>
             <text x="64" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">打印小票</text>
-            <text x="170" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0d9488">«extend»</text>
-            <line x1="120" y1="41" x2="216" y2="41" stroke="#0d9488" stroke-width="2" stroke-dasharray="6,4"/>
-            <polyline points="207,33 219,41 207,49" fill="none" stroke="#0d9488" stroke-width="2"/>
-            <ellipse cx="276" cy="41" rx="56" ry="22" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+            <text x="170" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e6b72">«extend»</text>
+            <line x1="120" y1="41" x2="216" y2="41" stroke="#2e6b72" stroke-width="2" stroke-dasharray="6,4"/>
+            <polyline points="207,33 219,41 207,49" fill="none" stroke="#2e6b72" stroke-width="2"/>
+            <ellipse cx="276" cy="41" rx="56" ry="22" fill="#eff4fa" stroke="#2b568c" stroke-width="1.8"/>
             <text x="276" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">结账</text>
           </svg>`
         }
